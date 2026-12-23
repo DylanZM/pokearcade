@@ -1,0 +1,38 @@
+{
+  "name": "pokearcade",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "bun test",
+    "test:e2e": "bun run scripts/smoke.ts",
+    "sync:data": "bun run scripts/sync-pokeapi.ts"
+  },
+  "dependencies": {
+    "@astrojs/react": "7.1.11",
+    "@fontsource-variable/baloo-2": "^5.3.1",
+    "@fontsource-variable/nunito-sans": "^5.3.1",
+    "@fontsource-variable/pixelify-sans": "^5.3.1",
+    "@phosphor-icons/react": "2.1.10",
+    "@tailwindcss/vite": "4.3.5",
+    "astro": "7.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwindcss": "4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/bun": "^1.5.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
+    "prettier-plugin-astro": "^1.1.2",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "typescript": "6.0.3"
+  }
+}
