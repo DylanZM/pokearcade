@@ -6,6 +6,7 @@ export interface HubRecords {
   whoIsThat: number;
   impostor: number;
   typeQuiz: number;
+  statStack: number;
 }
 
 const WHO_IS_THAT_MODES = ['silhouette', 'stats', 'pokedex', 'pixel'] as const;
@@ -25,5 +26,6 @@ export function getHubRecords(): HubRecords {
     whoIsThat,
     impostor: readBest(STORAGE_KEYS.impostor),
     typeQuiz: readBest(STORAGE_KEYS.typeQuiz),
+    statStack: readBest(STORAGE_KEYS.statStack),
   };
 }

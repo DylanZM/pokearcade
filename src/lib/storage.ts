@@ -5,6 +5,7 @@ export const STORAGE_KEYS = {
   whoIsThat: (mode: string) => `${PREFIX}:who-is-that:${mode}`,
   impostor: `${PREFIX}:impostor:best-streak`,
   typeQuiz: `${PREFIX}:type-quiz:best-hits`,
+  statStack: `${PREFIX}:stat-stack:best-rounds`,
 } as const;
 
 function storage(): Storage | null {

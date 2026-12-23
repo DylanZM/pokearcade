@@ -8,6 +8,7 @@ const HigherLower = lazy(() => import('@/components/games/higher-or-lower/Higher
 const WhoIsThat = lazy(() => import('@/components/games/whos-that-pokemon/WhoIsThat'));
 const Impostor = lazy(() => import('@/components/games/impostor/Impostor'));
 const TypeQuiz = lazy(() => import('@/components/games/type-quiz/TypeQuiz'));
+const StatStack = lazy(() => import('@/components/games/stat-stack/StatStack'));
 
 function usePageTitle(title: string) {
   useEffect(() => {
@@ -108,6 +109,14 @@ export default function App() {
           element={
             <GameRoute title="Type Quiz">
               <TypeQuiz />
+            </GameRoute>
+          }
+        />
+        <Route
+          path="/games/stat-stack"
+          element={
+            <GameRoute title="Stat Stack">
+              <StatStack />
             </GameRoute>
           }
         />

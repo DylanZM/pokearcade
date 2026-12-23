@@ -1,0 +1,15 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import App from '@/app/App';
+---
+
+<BaseLayout
+  title="Stat Stack"
+  description="Four Pokémon, one stat. Tap the cards from lowest to highest value, protect your three lives and chase a personal best across six rotating stats."
+>
+  <App client:only="react">
+    <div class="flex min-h-dvh items-center justify-center font-pixel text-sm uppercase tracking-widest text-ink-faint">
+      Loading Stat Stack…
+    </div>
+  </App>
+</BaseLayout>
