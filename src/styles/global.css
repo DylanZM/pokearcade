@@ -3,7 +3,7 @@
 @import '@fontsource-variable/pixelify-sans/index.css';
 @import 'tailwindcss';
 
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:is(.dark, .dark *));
 
 :root {
   color-scheme: light;
@@ -84,6 +84,8 @@
   --color-danger-soft: var(--danger-soft);
   --color-info: var(--info);
   --color-focus: var(--focus);
+  --color-night: #101828;
+  --color-cream: #fff8f0;
 
   --shadow-hard: 6px 6px 0 0 var(--shadow-color);
   --shadow-hard-sm: 3px 3px 0 0 var(--shadow-color);

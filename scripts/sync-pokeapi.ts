@@ -242,7 +242,6 @@ async function main() {
   const chainById = new Map<number, RawEvolutionChain>(
     chainIds.map((id, index) => [id, chainList[index]]),
   );
-  const speciesById = new Map(speciesList.map((species) => [species.id, species]));
 
   const rows: Array<Record<string, unknown>> = [];
   const entries: Record<string, string> = {};
