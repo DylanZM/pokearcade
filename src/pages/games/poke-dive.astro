@@ -1,0 +1,15 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import App from '@/app/App';
+---
+
+<BaseLayout
+  title="Poké Dive"
+  description="Seven prompts and twenty seconds each. Name any Pokémon that fits, and the rarer your answer the deeper your sub dives toward 7,000 m."
+>
+  <App client:only="react">
+    <div class="flex min-h-dvh items-center justify-center font-pixel text-sm uppercase tracking-widest text-ink-faint">
+      Loading Poké Dive…
+    </div>
+  </App>
+</BaseLayout>

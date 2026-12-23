@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type SubmitEvent } from 'react';
 import {
   ArrowClockwiseIcon,
   ArrowRightIcon,
@@ -164,7 +164,7 @@ export default function Pokedoku() {
     setPhase('setup');
   }, []);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (phase !== 'playing' || !puzzle || !pool || selectedCell === null) return;
 

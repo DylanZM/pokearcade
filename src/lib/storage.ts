@@ -6,6 +6,8 @@ export const STORAGE_KEYS = {
   impostor: `${PREFIX}:impostor:best-streak`,
   typeQuiz: `${PREFIX}:type-quiz:best-hits`,
   statStack: `${PREFIX}:stat-stack:best-rounds`,
+  pokedoku: `${PREFIX}:pokedoku:solved`,
+  pokeDive: `${PREFIX}:poke-dive:best-depth`,
 } as const;
 
 function storage(): Storage | null {

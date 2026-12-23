@@ -7,6 +7,8 @@ const gameLinks = [
   { to: '/games/impostor', label: 'The Impostor' },
   { to: '/games/type-quiz', label: 'Type Quiz' },
   { to: '/games/stat-stack', label: 'Stat Stack' },
+  { to: '/games/pokedoku', label: 'Pokédoku' },
+  { to: '/games/poke-dive', label: 'Poké Dive' },
 ];
 
 export default function SiteFooter() {
@@ -24,7 +26,7 @@ export default function SiteFooter() {
             </span>
           </Link>
           <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-ink-soft">
-            Five quick games for anyone who thinks they know the Pokédex by heart. No account, no
+            Seven quick games for anyone who thinks they know the Pokédex by heart. No account, no
             downloads — just your instincts and a local high score.
           </p>
         </div>

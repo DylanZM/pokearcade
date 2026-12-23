@@ -14,18 +14,30 @@ import TypeBadge from '@/components/ui/TypeBadge';
 import { getHubRecords, type HubRecords } from '@/lib/records';
 import { GAMES, type GameSlug } from './games';
 
-const RECORD_META: Record<GameSlug, { key: keyof HubRecords; label: string }> = {
+const RECORD_META: Record<
+  GameSlug,
+  { key: keyof HubRecords; label: string; suffix?: string }
+> = {
   'higher-or-lower': { key: 'higherLower', label: 'Best streak' },
   'whos-that-pokemon': { key: 'whoIsThat', label: 'Best score' },
   impostor: { key: 'impostor', label: 'Best streak' },
   'type-quiz': { key: 'typeQuiz', label: 'Best hits' },
   'stat-stack': { key: 'statStack', label: 'Best rounds' },
+  pokedoku: { key: 'pokedoku', label: 'Grids solved' },
+  'poke-dive': { key: 'pokeDive', label: 'Best depth', suffix: 'm' },
 };
+
+function recordText(slug: GameSlug, value: number): string {
+  const suffix = RECORD_META[slug].suffix;
+  return suffix ? `${value} ${suffix}` : String(value);
+}
 
 const CARD_SPANS = [
   'lg:col-span-2',
   'lg:col-span-2',
   'lg:col-span-2',
+  'lg:col-span-3',
+  'lg:col-span-3',
   'lg:col-span-3',
   'md:col-span-2 lg:col-span-3',
 ];
@@ -90,7 +102,7 @@ export default function HomePage() {
             <div className="animate-fade-up">
               <div className="flex flex-wrap items-center gap-2.5">
                 <span className="chip border-line bg-sun text-sun-ink">Fan-made arcade</span>
-                <span className="pixel-label text-ink-faint">5 games · no downloads</span>
+                <span className="pixel-label text-ink-faint">7 games · no downloads</span>
               </div>
 
               <h1 className="mt-5 font-display text-[3.4rem] font-extrabold leading-[0.9] tracking-tight text-ink sm:text-6xl lg:text-[4.6rem]">
@@ -101,9 +113,9 @@ export default function HomePage() {
               </h1>
 
               <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-soft sm:text-lg">
-                Five fast Pokémon mini-games built to test your instincts. Compare stats, read
-                silhouettes, spot the impostor, master the type chart and stack stats — all in
-                short bursts.
+                Seven fast Pokémon mini-games built to test your instincts. Compare stats, read
+                silhouettes, spot the impostor, master the type chart, stack stats, solve a grid and
+                dive into the abyss — all in short bursts.
               </p>
 
               <div className="mt-7 flex flex-col gap-3 sm:flex-row">
@@ -120,7 +132,7 @@ export default function HomePage() {
               <dl className="mt-8 grid max-w-lg grid-cols-3 divide-x-2 divide-line-soft overflow-hidden rounded-2xl border-2 border-line bg-surface/80">
                 {[
                   { value: '1,025', label: 'Pokémon' },
-                  { value: '5', label: 'Games' },
+                  { value: '7', label: 'Games' },
                   { value: '0', label: 'Accounts' },
                 ].map((stat) => (
                   <div key={stat.label} className="flex flex-col-reverse px-3 py-3.5 sm:px-5">
@@ -205,7 +217,7 @@ export default function HomePage() {
                 <div className="flex items-center justify-between gap-3 border-t-2 border-line bg-night px-5 py-3">
                   <span className="pixel-label text-cream/70">Free play · no account</span>
                   <span className="chip border-transparent bg-sun text-sun-ink">
-                    <ListChecksIcon size={14} weight="bold" aria-hidden="true" />5 cabinets
+                    <ListChecksIcon size={14} weight="bold" aria-hidden="true" />7 cabinets
                   </span>
                 </div>
               </div>
@@ -238,7 +250,7 @@ export default function HomePage() {
               <div>
                 <span className="pixel-label text-brand-strong">Choose your cabinet</span>
                 <h2 className="mt-2 font-display text-4xl font-extrabold leading-[0.98] tracking-tight text-ink sm:text-5xl">
-                  Five games, one Pokédex.
+                  Seven games, one Pokédex.
                 </h2>
               </div>
               <p className="max-w-sm text-[15px] leading-relaxed text-ink-soft sm:text-right">
@@ -289,7 +301,7 @@ export default function HomePage() {
                             <>
                               {RECORD_META[game.slug].label}:{' '}
                               <strong className="font-pixel text-base leading-none text-ink">
-                                {best}
+                                {recordText(game.slug, best)}
                               </strong>
                             </>
                           ) : (
@@ -379,7 +391,7 @@ export default function HomePage() {
                 <span className="chip border-line bg-surface text-ink">This device only</span>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 sm:p-6 lg:grid-cols-5">
+              <div className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-4 sm:p-6 lg:grid-cols-7">
                 {GAMES.map((game) => (
                   <div
                     key={game.slug}
@@ -389,7 +401,7 @@ export default function HomePage() {
                       {RECORD_META[game.slug].label}
                     </span>
                     <span className="mt-1 font-pixel text-4xl font-bold leading-none text-ink">
-                      {records ? records[RECORD_META[game.slug].key] : '—'}
+                      {records ? recordText(game.slug, records[RECORD_META[game.slug].key]) : '—'}
                     </span>
                     <Link
                       to={`/games/${game.slug}`}
@@ -428,7 +440,7 @@ export default function HomePage() {
                     <ArrowRightIcon size={18} weight="bold" aria-hidden="true" />
                   </Link>
                   <a href="#games" className="btn border-cream/30 bg-transparent text-cream shadow-none">
-                    See all five games
+                    See all seven games
                   </a>
                 </div>
               </div>

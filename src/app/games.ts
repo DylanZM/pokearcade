@@ -2,9 +2,11 @@ import type { Icon } from '@phosphor-icons/react';
 import {
   ChartBarIcon,
   GaugeIcon,
+  GridFourIcon,
   MagnifyingGlassIcon,
   SquaresFourIcon,
   TargetIcon,
+  WavesIcon,
 } from '@phosphor-icons/react';
 
 export type GameSlug =
@@ -12,7 +14,9 @@ export type GameSlug =
   | 'whos-that-pokemon'
   | 'impostor'
   | 'type-quiz'
-  | 'stat-stack';
+  | 'stat-stack'
+  | 'pokedoku'
+  | 'poke-dive';
 
 export interface GameMeta {
   slug: GameSlug;
@@ -74,6 +78,26 @@ export const GAMES: GameMeta[] = [
       'Four Pokémon, one stat. Tap them from lowest to highest value without losing all three lives.',
     icon: GaugeIcon,
     accent: 'bg-[#A78BFA] text-[#1E1245]',
+  },
+  {
+    slug: 'pokedoku',
+    number: '06',
+    meta: '3×3 grid',
+    title: 'Pokédoku',
+    description:
+      'Fill the 3×3 grid with Pokémon that fit both the row and the column. Each pick can be used only once.',
+    icon: GridFourIcon,
+    accent: 'bg-[#FB923C] text-[#3B1602]',
+  },
+  {
+    slug: 'poke-dive',
+    number: '07',
+    meta: '7 prompts · 20s',
+    title: 'Poké Dive',
+    description:
+      'Seven prompts, twenty seconds each. Rarer answers take your sub deeper, all the way to 7,000 m.',
+    icon: WavesIcon,
+    accent: 'bg-[#38BDF8] text-[#041826]',
   },
 ];
 

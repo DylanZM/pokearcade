@@ -1,0 +1,15 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import App from '@/app/App';
+---
+
+<BaseLayout
+  title="Pokédoku"
+  description="Fill a 3×3 grid with Pokémon that fit both the row and the column. Types, generations, sizes, stats and evolution families cross in every cell."
+>
+  <App client:only="react">
+    <div class="flex min-h-dvh items-center justify-center font-pixel text-sm uppercase tracking-widest text-ink-faint">
+      Loading Pokédoku…
+    </div>
+  </App>
+</BaseLayout>

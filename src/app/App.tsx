@@ -9,6 +9,8 @@ const WhoIsThat = lazy(() => import('@/components/games/whos-that-pokemon/WhoIsT
 const Impostor = lazy(() => import('@/components/games/impostor/Impostor'));
 const TypeQuiz = lazy(() => import('@/components/games/type-quiz/TypeQuiz'));
 const StatStack = lazy(() => import('@/components/games/stat-stack/StatStack'));
+const Pokedoku = lazy(() => import('@/components/games/pokedoku/Pokedoku'));
+const PokeDive = lazy(() => import('@/components/games/poke-dive/PokeDive'));
 
 function usePageTitle(title: string) {
   useEffect(() => {
@@ -16,10 +18,18 @@ function usePageTitle(title: string) {
   }, [title]);
 }
 
-function GameRoute({ title, children }: { title: string; children: ReactNode }) {
+function GameRoute({
+  slug,
+  title,
+  children,
+}: {
+  slug: string;
+  title: string;
+  children: ReactNode;
+}) {
   usePageTitle(title);
   return (
-    <>
+    <div className="game-theme min-h-dvh" data-game={slug}>
       <GameTopBar />
       <main id="main" className="min-h-[calc(100dvh-4rem)]">
         <Suspense
@@ -38,7 +48,7 @@ function GameRoute({ title, children }: { title: string; children: ReactNode }) 
           {children}
         </Suspense>
       </main>
-    </>
+    </div>
   );
 }
 
@@ -86,7 +96,7 @@ export default function App() {
         <Route
           path="/games/higher-or-lower"
           element={
-            <GameRoute title="Higher or Lower">
+            <GameRoute slug="higher-or-lower" title="Higher or Lower">
               <HigherLower />
             </GameRoute>
           }
@@ -94,7 +104,7 @@ export default function App() {
         <Route
           path="/games/whos-that-pokemon"
           element={
-            <GameRoute title="Who’s That Pokémon?">
+            <GameRoute slug="whos-that-pokemon" title="Who’s That Pokémon?">
               <WhoIsThat />
             </GameRoute>
           }
@@ -102,7 +112,7 @@ export default function App() {
         <Route
           path="/games/impostor"
           element={
-            <GameRoute title="The Impostor">
+            <GameRoute slug="impostor" title="The Impostor">
               <Impostor />
             </GameRoute>
           }
@@ -110,7 +120,7 @@ export default function App() {
         <Route
           path="/games/type-quiz"
           element={
-            <GameRoute title="Type Quiz">
+            <GameRoute slug="type-quiz" title="Type Quiz">
               <TypeQuiz />
             </GameRoute>
           }
@@ -118,8 +128,24 @@ export default function App() {
         <Route
           path="/games/stat-stack"
           element={
-            <GameRoute title="Stat Stack">
+            <GameRoute slug="stat-stack" title="Stat Stack">
               <StatStack />
+            </GameRoute>
+          }
+        />
+        <Route
+          path="/games/pokedoku"
+          element={
+            <GameRoute slug="pokedoku" title="Pokédoku">
+              <Pokedoku />
+            </GameRoute>
+          }
+        />
+        <Route
+          path="/games/poke-dive"
+          element={
+            <GameRoute slug="poke-dive" title="Poké Dive">
+              <PokeDive />
             </GameRoute>
           }
         />
