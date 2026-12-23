@@ -64,10 +64,7 @@ export default function SiteHeader() {
           </span>
         </Link>
 
-        <nav
-          aria-label="Main"
-          className="hidden items-center gap-1.5 rounded-2xl border-2 border-line-soft/70 bg-surface-2/50 p-1.5 md:flex"
-        >
+        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
           {NAV.map((item) => {
             const ItemIcon = item.icon;
             const isActive = active === item.id;
@@ -77,10 +74,8 @@ export default function SiteHeader() {
                 href={`#${item.id}`}
                 aria-current={isActive ? 'location' : undefined}
                 onClick={() => setActive(item.id)}
-                className={`inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-1.5 font-display text-[15px] font-bold no-underline transition-[transform,box-shadow,background-color,color,border-color] duration-150 ${
-                  isActive
-                    ? 'border-line bg-surface text-ink shadow-hard-sm'
-                    : 'border-transparent text-ink-soft hover:border-line-soft hover:bg-surface hover:text-ink'
+                className={`relative inline-flex items-center gap-1.5 rounded-lg px-3 py-2 font-display text-[15px] font-bold no-underline transition-colors duration-150 ${
+                  isActive ? 'text-ink' : 'text-ink-soft hover:text-ink'
                 }`}
               >
                 <ItemIcon
@@ -90,6 +85,12 @@ export default function SiteHeader() {
                   className={isActive ? 'text-brand-strong' : 'text-ink-faint'}
                 />
                 {item.label}
+                {isActive && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-3 -bottom-[3px] h-[3px] rounded-full bg-brand"
+                  />
+                )}
               </a>
             );
           })}
@@ -113,7 +114,7 @@ export default function SiteHeader() {
       {/* Mobile section menu */}
       <nav
         aria-label="Sections"
-        className="flex items-center gap-1.5 overflow-x-auto border-t-2 border-line-soft px-4 py-2 md:hidden"
+        className="flex items-center gap-4 overflow-x-auto border-t-2 border-line-soft px-5 py-2 md:hidden"
       >
         {NAV.map((item) => {
           const ItemIcon = item.icon;
@@ -124,13 +125,16 @@ export default function SiteHeader() {
               href={`#${item.id}`}
               aria-current={isActive ? 'location' : undefined}
               onClick={() => setActive(item.id)}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border-2 px-2.5 py-1.5 font-display text-sm font-bold no-underline transition-colors ${
-                isActive
-                  ? 'border-line bg-surface text-ink shadow-hard-sm'
-                  : 'border-transparent text-ink-soft hover:bg-surface-2 hover:text-ink'
+              className={`inline-flex shrink-0 items-center gap-1.5 font-display text-sm font-bold no-underline transition-colors ${
+                isActive ? 'text-ink' : 'text-ink-soft'
               }`}
             >
-              <ItemIcon size={14} weight="bold" aria-hidden="true" />
+              <ItemIcon
+                size={14}
+                weight="bold"
+                aria-hidden="true"
+                className={isActive ? 'text-brand-strong' : 'text-ink-faint'}
+              />
               {item.label}
             </a>
           );

@@ -20,6 +20,10 @@ interface PokemonAutocompleteProps {
   disabled?: boolean;
   error?: string | null;
   inputRef?: RefObject<HTMLInputElement | null>;
+  label?: string;
+  helper?: string;
+  placeholder?: string;
+  onEnterWithoutSelection?: () => void;
 }
 
 /**
@@ -35,6 +39,10 @@ export default function PokemonAutocomplete({
   disabled = false,
   error = null,
   inputRef,
+  label = 'Your answer',
+  helper = 'Type a name, then pick it from the list. Accents are optional.',
+  placeholder = 'Start typing, e.g. Pikachu',
+  onEnterWithoutSelection,
 }: PokemonAutocompleteProps) {
   const generatedId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const inputId = `pokemon-answer-${generatedId}`;
@@ -115,6 +123,12 @@ export default function PokemonAutocomplete({
         event.preventDefault();
         choose(highlighted);
       }
+      return;
+    }
+
+    if (event.key === 'Enter' && onEnterWithoutSelection) {
+      event.preventDefault();
+      onEnterWithoutSelection();
     }
   };
 
@@ -124,10 +138,10 @@ export default function PokemonAutocomplete({
   return (
     <div ref={wrapperRef} className="relative">
       <label htmlFor={inputId} className="block font-display text-lg font-extrabold text-ink">
-        Your answer
+        {label}
       </label>
       <p id={helperId} className="mt-0.5 text-sm leading-snug text-ink-soft">
-        Type a name, then pick it from the list. Accents are optional.
+        {helper}
       </p>
 
       <div className="relative mt-2.5">
@@ -151,7 +165,7 @@ export default function PokemonAutocomplete({
           autoComplete="off"
           autoCapitalize="off"
           spellCheck={false}
-          placeholder="Start typing, e.g. Pikachu"
+          placeholder={placeholder}
           value={query}
           disabled={disabled}
           onChange={(event) => {
