@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRightIcon,
-  CheckCircleIcon,
   ClockIcon,
   ListChecksIcon,
   PlayIcon,
@@ -197,20 +196,6 @@ export default function HomePage() {
                       ))}
                     </div>
 
-                    <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border-2 border-line bg-surface px-3 py-2.5 text-ink">
-                      <span className="inline-flex items-center gap-1.5 text-sm font-semibold">
-                        <CheckCircleIcon
-                          size={17}
-                          weight="fill"
-                          className="shrink-0 text-success"
-                          aria-hidden="true"
-                        />
-                        Ice → Dragon/Flying
-                      </span>
-                      <span className="font-pixel text-lg font-bold leading-none text-success">
-                        x4
-                      </span>
-                    </div>
                   </div>
                 </div>
 

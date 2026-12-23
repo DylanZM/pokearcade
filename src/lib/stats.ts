@@ -6,7 +6,6 @@ export type HigherLowerStatId =
   | 'attack'
   | 'speed'
   | 'hp'
-  | 'capture'
   | 'random';
 
 export interface HigherLowerStatDef {
@@ -62,14 +61,6 @@ export const HIGHER_LOWER_STATS: HigherLowerStatDef[] = [
     format: (raw) => String(raw),
     helper: 'Raw HP stat, before EV training or level scaling.',
   },
-  {
-    id: 'capture',
-    label: 'Catch Rate',
-    shortLabel: 'Catch rate',
-    value: (pokemon) => pokemon.capture,
-    format: (raw) => String(raw),
-    helper: 'Higher numbers are easier to catch. Ties happen often!',
-  },
 ];
 
 export const STAT_IDS: HigherLowerStatId[] = [
@@ -83,7 +74,7 @@ const RANDOM_STAT_DEF: HigherLowerStatDef = {
   shortLabel: 'Random',
   value: () => 0,
   format: (raw) => String(raw),
-  helper: 'One of the six stats is picked for you when the run starts.',
+  helper: 'One of the five stats is picked for you when the run starts.',
 };
 
 export function getStatDef(id: HigherLowerStatId): HigherLowerStatDef {

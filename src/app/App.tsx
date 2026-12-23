@@ -18,18 +18,10 @@ function usePageTitle(title: string) {
   }, [title]);
 }
 
-function GameRoute({
-  slug,
-  title,
-  children,
-}: {
-  slug: string;
-  title: string;
-  children: ReactNode;
-}) {
+function GameRoute({ title, children }: { title: string; children: ReactNode }) {
   usePageTitle(title);
   return (
-    <div className="game-theme min-h-dvh" data-game={slug}>
+    <>
       <GameTopBar />
       <main id="main" className="min-h-[calc(100dvh-4rem)]">
         <Suspense
@@ -48,7 +40,7 @@ function GameRoute({
           {children}
         </Suspense>
       </main>
-    </div>
+    </>
   );
 }
 
@@ -96,7 +88,7 @@ export default function App() {
         <Route
           path="/games/higher-or-lower"
           element={
-            <GameRoute slug="higher-or-lower" title="Higher or Lower">
+            <GameRoute title="Higher or Lower">
               <HigherLower />
             </GameRoute>
           }
@@ -104,7 +96,7 @@ export default function App() {
         <Route
           path="/games/whos-that-pokemon"
           element={
-            <GameRoute slug="whos-that-pokemon" title="Who’s That Pokémon?">
+            <GameRoute title="Who’s That Pokémon?">
               <WhoIsThat />
             </GameRoute>
           }
@@ -112,7 +104,7 @@ export default function App() {
         <Route
           path="/games/impostor"
           element={
-            <GameRoute slug="impostor" title="The Impostor">
+            <GameRoute title="The Impostor">
               <Impostor />
             </GameRoute>
           }
@@ -120,7 +112,7 @@ export default function App() {
         <Route
           path="/games/type-quiz"
           element={
-            <GameRoute slug="type-quiz" title="Type Quiz">
+            <GameRoute title="Type Quiz">
               <TypeQuiz />
             </GameRoute>
           }
@@ -128,7 +120,7 @@ export default function App() {
         <Route
           path="/games/stat-stack"
           element={
-            <GameRoute slug="stat-stack" title="Stat Stack">
+            <GameRoute title="Stat Stack">
               <StatStack />
             </GameRoute>
           }
@@ -136,7 +128,7 @@ export default function App() {
         <Route
           path="/games/pokedoku"
           element={
-            <GameRoute slug="pokedoku" title="Pokédoku">
+            <GameRoute title="Pokédoku">
               <Pokedoku />
             </GameRoute>
           }
@@ -144,7 +136,7 @@ export default function App() {
         <Route
           path="/games/poke-dive"
           element={
-            <GameRoute slug="poke-dive" title="Poké Dive">
+            <GameRoute title="Poké Dive">
               <PokeDive />
             </GameRoute>
           }

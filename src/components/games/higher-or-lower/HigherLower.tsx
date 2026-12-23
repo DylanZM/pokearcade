@@ -46,7 +46,6 @@ const STAT_ICONS: Record<HigherLowerStatId, Icon> = {
   attack: SwordIcon,
   speed: LightningIcon,
   hp: HeartIcon,
-  capture: TargetIcon,
   random: ShuffleIcon,
 };
 
@@ -56,7 +55,6 @@ const STAT_TAGLINES: Record<HigherLowerStatId, string> = {
   attack: 'Base Atk',
   speed: 'Base Spe',
   hp: 'Base HP',
-  capture: '3–255',
   random: 'Surprise me',
 };
 
@@ -415,7 +413,7 @@ export default function HigherLower() {
                 </p>
                 <p className="mt-1 text-sm leading-relaxed text-ink-soft">
                   {selected === 'random'
-                    ? 'One of the six stats is picked for you when the run starts. Ties count as Equal.'
+                    ? 'One of the five stats is picked for you when the run starts. Ties count as Equal.'
                     : `${selectedDef.helper} Ties count as Equal.`}
                 </p>
               </div>

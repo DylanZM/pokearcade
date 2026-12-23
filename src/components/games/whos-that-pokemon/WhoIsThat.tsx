@@ -817,6 +817,7 @@ export default function WhoIsThat() {
                         disabled={!hidden}
                         error={inputError}
                         inputRef={inputRef}
+                        showSprites={false}
                       />
                       <button
                         type="submit"

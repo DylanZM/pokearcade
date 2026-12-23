@@ -38,7 +38,6 @@ const STAT_ICONS: Record<StackStatId, Icon> = {
   attack: SwordIcon,
   speed: LightningIcon,
   hp: HeartIcon,
-  capture: TargetIcon,
 };
 
 type Phase = 'setup' | 'playing' | 'gameover';
@@ -300,8 +299,8 @@ export default function StatStack() {
                 },
                 {
                   icon: LightningIcon,
-                  title: 'Six stats',
-                  body: 'Weight, height, Attack, Speed, HP and catch rate rotate as you play.',
+                  title: 'Five stats',
+                  body: 'Weight, height, Attack, Speed and HP rotate as you play.',
                 },
               ].map((rule) => {
                 const RuleIcon = rule.icon;

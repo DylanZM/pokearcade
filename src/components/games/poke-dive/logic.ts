@@ -106,24 +106,6 @@ const SPECIAL_PROMPTS: DivePrompt[] = [
     kind: 'special',
     matches: (pokemon) => pokemon.stats[0] >= 100,
   },
-  {
-    id: 'hard-catch',
-    label: 'a Pokémon with a catch rate of 45 or lower',
-    kind: 'special',
-    matches: (pokemon) => pokemon.capture <= 45,
-  },
-  {
-    id: 'easy-catch',
-    label: 'a Pokémon with a catch rate of 200 or higher',
-    kind: 'special',
-    matches: (pokemon) => pokemon.capture >= 200,
-  },
-  {
-    id: 'long-name',
-    label: 'a Pokémon whose name has 10 or more letters',
-    kind: 'special',
-    matches: (pokemon) => pokemon.name.replace(/[^A-Za-z]/g, '').length >= 10,
-  },
 ];
 
 export const DIVE_PROMPTS: DivePrompt[] = [

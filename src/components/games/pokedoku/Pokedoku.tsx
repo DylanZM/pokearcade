@@ -9,6 +9,7 @@ import {
   PlayIcon,
   TrophyIcon,
   XCircleIcon,
+  XIcon,
 } from '@phosphor-icons/react';
 import LoadError from '@/components/ui/LoadError';
 import Sprite from '@/components/ui/Sprite';
@@ -98,8 +99,10 @@ export default function Pokedoku() {
   const [result, setResult] = useState<{ won: boolean; cellsFilled: number; solved: number } | null>(
     null,
   );
+  const [modalOpen, setModalOpen] = useState(false);
 
   const resultHeadingRef = useRef<HTMLHeadingElement>(null);
+  const answerInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (state.status === 'ready' && phase === 'setup') {
@@ -124,7 +127,8 @@ export default function Pokedoku() {
       const next = pickPokedokuPuzzle(pool);
       setPuzzle(next);
       setFilled({});
-      setSelectedCell(0);
+      setSelectedCell(null);
+      setModalOpen(false);
       setQuery('');
       setSelectedId(null);
       setError(null);
@@ -146,6 +150,7 @@ export default function Pokedoku() {
     }
     setSolvedCount(solved);
     setResult({ won, cellsFilled, solved });
+    setModalOpen(false);
     setFeedback(null);
     setError(null);
     setPhase('gameover');
@@ -155,6 +160,7 @@ export default function Pokedoku() {
     setPuzzle(null);
     setFilled({});
     setSelectedCell(null);
+    setModalOpen(false);
     setQuery('');
     setSelectedId(null);
     setError(null);
@@ -214,15 +220,30 @@ export default function Pokedoku() {
       return;
     }
 
-    // Move to the next empty cell, wrapping around the grid.
-    for (let step = 1; step <= GRID_CELLS; step++) {
-      const candidate = (selectedCell + step) % GRID_CELLS;
-      if (!(candidate in nextFilled)) {
-        setSelectedCell(candidate);
-        break;
-      }
-    }
+    setModalOpen(false);
+    setSelectedCell(null);
   };
+
+  const closeModal = () => {
+    setModalOpen(false);
+    setSelectedCell(null);
+    setQuery('');
+    setSelectedId(null);
+    setError(null);
+  };
+
+  useEffect(() => {
+    if (!modalOpen) return;
+    const focusTimer = window.setTimeout(() => answerInputRef.current?.focus(), 30);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setModalOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [modalOpen]);
 
   const activeRow = selectedCell !== null ? Math.floor(selectedCell / GRID_SIZE) : null;
   const activeCol = selectedCell !== null ? selectedCell % GRID_SIZE : null;
@@ -402,7 +423,7 @@ export default function Pokedoku() {
                     {puzzle.cols.map((_, col) => {
                       const index = cellIndex(row, col);
                       const answer = filled[index];
-                      const isSelected = selectedCell === index && answer === undefined;
+                      const isSelected = modalOpen && selectedCell === index && answer === undefined;
                       return (
                         <button
                           key={index}
@@ -410,7 +431,9 @@ export default function Pokedoku() {
                           disabled={answer !== undefined}
                           onClick={() => {
                             setSelectedCell(index);
+                            setModalOpen(true);
                             setError(null);
+                            setFeedback(null);
                             setQuery('');
                             setSelectedId(null);
                           }}
@@ -465,59 +488,9 @@ export default function Pokedoku() {
             </div>
 
             <div className="mx-auto mt-5 max-w-[760px]">
-              {selectedCell !== null && activeRowCategory && activeColCategory ? (
-                <form
-                  onSubmit={handleSubmit}
-                  className="rounded-2xl border-2 border-line bg-surface p-4 shadow-hard-sm sm:p-5"
-                  noValidate
-                >
-                  <div className="mb-3 flex flex-wrap items-center gap-2 text-sm font-semibold text-ink-soft">
-                    <span className="pixel-label text-ink-faint">Selected cell</span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-line bg-canvas px-2.5 py-1">
-                      {activeRowCategory.type ? (
-                        <TypeBadge type={activeRowCategory.type} size="sm" />
-                      ) : (
-                        activeRowCategory.shortLabel
-                      )}
-                    </span>
-                    <span aria-hidden="true">×</span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-line bg-canvas px-2.5 py-1">
-                      {activeColCategory.type ? (
-                        <TypeBadge type={activeColCategory.type} size="sm" />
-                      ) : (
-                        activeColCategory.shortLabel
-                      )}
-                    </span>
-                  </div>
-
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-                    <div className="min-w-0 flex-1">
-                      <PokemonAutocomplete
-                        pool={pool ?? []}
-                        query={query}
-                        onQueryChange={setQuery}
-                        selectedId={selectedId}
-                        onSelect={(pokemon) => {
-                          setSelectedId(pokemon?.id ?? null);
-                          if (pokemon) setError(null);
-                        }}
-                        error={error}
-                        label="Your pick for this cell"
-                        helper="Type a name and pick it from the list. Each Pokémon can be used once."
-                        placeholder="e.g. Charizard"
-                      />
-                    </div>
-                    <button type="submit" className="btn btn-primary shrink-0 sm:mb-1">
-                      Lock in
-                      <ArrowRightIcon size={17} weight="bold" aria-hidden="true" />
-                    </button>
-                  </div>
-                </form>
-              ) : (
-                <p className="rounded-2xl border-2 border-line-soft bg-surface px-4 py-4 text-center text-sm font-semibold text-ink-soft">
-                  Select an empty square to keep filling the grid.
-                </p>
-              )}
+              <p className="rounded-2xl border-2 border-line-soft bg-surface px-4 py-3 text-center text-sm font-semibold text-ink-soft">
+                Tap any empty square to open the answer box.
+              </p>
 
               <div className="mt-3 min-h-[2.5rem]" aria-live="polite">
                 {feedback && (
@@ -557,6 +530,94 @@ export default function Pokedoku() {
           </div>
         </div>
       )}
+
+      {state.status === 'ready' &&
+        phase === 'playing' &&
+        modalOpen &&
+        selectedCell !== null &&
+        activeRowCategory &&
+        activeColCategory && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-night/65 p-4 backdrop-blur-sm"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) closeModal();
+            }}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="pokedoku-modal-title"
+              className="panel animate-pop w-full max-w-lg overflow-hidden"
+            >
+              <div className="arena-bg flex items-center justify-between gap-3 border-b-2 border-line px-5 py-4">
+                <div>
+                  <span className="pixel-label text-ink-faint">Pokédoku</span>
+                  <h2 id="pokedoku-modal-title" className="font-pixel text-xl font-bold text-ink">
+                    Name a Pokémon
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={closeModal}
+                  aria-label="Close answer box"
+                  className="inline-flex size-10 items-center justify-center rounded-xl border-2 border-line bg-surface text-ink shadow-hard-sm transition-[transform,box-shadow,background-color] duration-150 hover:-translate-y-0.5 hover:bg-surface-2 hover:shadow-hard-sm active:translate-y-0 active:shadow-none"
+                >
+                  <XIcon size={18} weight="bold" aria-hidden="true" />
+                </button>
+              </div>
+
+              <form onSubmit={handleSubmit} noValidate className="grid gap-4 p-5 sm:p-6">
+                <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-ink-soft">
+                  <span className="pixel-label text-ink-faint">This square</span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-line bg-canvas px-2.5 py-1">
+                    {activeRowCategory.type ? (
+                      <TypeBadge type={activeRowCategory.type} size="sm" />
+                    ) : (
+                      activeRowCategory.shortLabel
+                    )}
+                  </span>
+                  <span aria-hidden="true">×</span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-line bg-canvas px-2.5 py-1">
+                    {activeColCategory.type ? (
+                      <TypeBadge type={activeColCategory.type} size="sm" />
+                    ) : (
+                      activeColCategory.shortLabel
+                    )}
+                  </span>
+                </div>
+
+                <PokemonAutocomplete
+                  pool={pool ?? []}
+                  query={query}
+                  onQueryChange={(value) => {
+                    setQuery(value);
+                    if (error) setError(null);
+                  }}
+                  selectedId={selectedId}
+                  onSelect={(pokemon) => {
+                    setSelectedId(pokemon?.id ?? null);
+                    if (pokemon) setError(null);
+                  }}
+                  error={error}
+                  inputRef={answerInputRef}
+                  label="Your pick for this cell"
+                  helper="Type a name and pick it from the list. Each Pokémon can be used once."
+                  placeholder="e.g. Charizard"
+                />
+
+                <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                  <button type="button" onClick={closeModal} className="btn bg-surface">
+                    Cancel
+                  </button>
+                  <button type="submit" className="btn btn-primary">
+                    Lock in
+                    <ArrowRightIcon size={17} weight="bold" aria-hidden="true" />
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
 
       {state.status === 'ready' && phase === 'gameover' && puzzle && result && (
         <div className="panel animate-fade-up overflow-hidden">

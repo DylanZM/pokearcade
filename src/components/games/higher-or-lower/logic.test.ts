@@ -43,7 +43,7 @@ describe('resolveStat', () => {
 
   test('keeps a chosen stat untouched', () => {
     expect(resolveStat('speed').id).toBe('speed');
-    expect(resolveStat('capture').id).toBe('capture');
+    expect(resolveStat('attack').id).toBe('attack');
   });
 });
 

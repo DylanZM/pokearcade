@@ -21,7 +21,7 @@ describe('prompt catalog', () => {
   test('has unique ids, readable labels and valid answers', () => {
     const ids = DIVE_PROMPTS.map((prompt) => prompt.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids.length).toBeGreaterThanOrEqual(40);
+    expect(ids.length).toBeGreaterThanOrEqual(36);
     for (const prompt of DIVE_PROMPTS) {
       expect(prompt.label.startsWith('a ')).toBe(true);
       expect(validAnswers(pool, prompt).length).toBeGreaterThan(0);

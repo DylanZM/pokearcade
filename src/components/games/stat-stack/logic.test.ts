@@ -15,14 +15,13 @@ import {
 } from './logic';
 
 describe('stat metadata', () => {
-  test('offers the six concrete stats', () => {
+  test('offers the five concrete stats', () => {
     expect(STACK_STATS.map((stat) => stat.id)).toEqual([
       'weight',
       'height',
       'attack',
       'speed',
       'hp',
-      'capture',
     ]);
   });
 

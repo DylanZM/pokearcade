@@ -8,6 +8,7 @@ import {
   type RefObject,
 } from 'react';
 import { MagnifyingGlassIcon, XIcon } from '@phosphor-icons/react';
+import Sprite from '@/components/ui/Sprite';
 import { versionedNumber, type Pokemon } from '@/lib/pokemon';
 import { matchesPokemon, searchPokemon } from './logic';
 
@@ -23,6 +24,7 @@ interface PokemonAutocompleteProps {
   label?: string;
   helper?: string;
   placeholder?: string;
+  showSprites?: boolean;
   onEnterWithoutSelection?: () => void;
 }
 
@@ -42,6 +44,7 @@ export default function PokemonAutocomplete({
   label = 'Your answer',
   helper = 'Type a name, then pick it from the list. Accents are optional.',
   placeholder = 'Start typing, e.g. Pikachu',
+  showSprites = true,
   onEnterWithoutSelection,
 }: PokemonAutocompleteProps) {
   const generatedId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
@@ -222,15 +225,25 @@ export default function PokemonAutocomplete({
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => choose(pokemon)}
                   onMouseEnter={() => setActiveIndex(index)}
-                  className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2.5 transition-colors ${
+                  className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2 transition-colors ${
                     isActive ? 'bg-sun text-sun-ink' : 'text-ink hover:bg-surface-2'
                   }`}
                 >
-                  <span className="font-display text-[17px] font-bold leading-tight">
-                    {pokemon.name}
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    {showSprites && (
+                      <Sprite
+                        id={pokemon.spriteId}
+                        alt=""
+                        eager
+                        className="size-9 shrink-0"
+                      />
+                    )}
+                    <span className="truncate font-display text-[17px] font-bold leading-tight">
+                      {pokemon.name}
+                    </span>
                   </span>
                   <span
-                    className={`pixel-label text-[0.62rem] ${
+                    className={`pixel-label shrink-0 text-[0.62rem] ${
                       isActive ? 'text-sun-ink/70' : 'text-ink-faint'
                     }`}
                   >

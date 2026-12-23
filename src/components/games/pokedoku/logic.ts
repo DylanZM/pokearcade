@@ -125,27 +125,6 @@ const SPECIAL_CATEGORIES: PokedokuCategory[] = [
     kind: 'special',
     matches: (pokemon) => pokemon.stats[0] >= 100,
   },
-  {
-    id: 'hard-catch',
-    label: 'Catch rate 45 or lower',
-    shortLabel: 'Catch 45 or less',
-    kind: 'special',
-    matches: (pokemon) => pokemon.capture <= 45,
-  },
-  {
-    id: 'easy-catch',
-    label: 'Catch rate 200 or higher',
-    shortLabel: 'Catch 200 or more',
-    kind: 'special',
-    matches: (pokemon) => pokemon.capture >= 200,
-  },
-  {
-    id: 'long-name',
-    label: 'Name with 10 or more letters',
-    shortLabel: 'Long name (10+)',
-    kind: 'special',
-    matches: (pokemon) => pokemon.name.replace(/[^A-Za-z]/g, '').length >= 10,
-  },
 ];
 
 export const POKEDOKU_CATEGORIES: PokedokuCategory[] = [

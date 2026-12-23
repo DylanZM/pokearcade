@@ -10,7 +10,7 @@ export const FEEDBACK_MS = {
   wrong: 1900,
 } as const;
 
-export type StackStatId = 'weight' | 'height' | 'attack' | 'speed' | 'hp' | 'capture';
+export type StackStatId = 'weight' | 'height' | 'attack' | 'speed' | 'hp';
 
 export const STACK_STATS = HIGHER_LOWER_STATS as (HigherLowerStatDef & { id: StackStatId })[];
 
@@ -32,7 +32,7 @@ export function formatStatValue(stat: HigherLowerStatDef, pokemon: Pokemon): str
   return stat.format(stat.value(pokemon));
 }
 
-/** Picks one of the six concrete stats, avoiding the previous round's stat when it can. */
+/** Picks one of the five concrete stats, avoiding the previous round's stat when it can. */
 export function pickStat(previous: StackStatId | undefined, rng: Rng = Math.random): HigherLowerStatDef {
   const choices = previous ? STACK_STATS.filter((stat) => stat.id !== previous) : STACK_STATS;
   return pickOne(choices, rng);

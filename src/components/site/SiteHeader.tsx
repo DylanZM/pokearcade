@@ -2,15 +2,18 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   GithubLogoIcon,
+  HouseIcon,
   LightbulbIcon,
   SquaresFourIcon,
   TrophyIcon,
 } from '@phosphor-icons/react';
 import type { Icon } from '@phosphor-icons/react';
 import ThemeToggle from './ThemeToggle';
+import Tooltip from '@/components/ui/Tooltip';
 import { baseUrl } from '@/lib/pokemon';
 
 const NAV: { id: string; label: string; icon: Icon }[] = [
+  { id: 'top', label: 'Home', icon: HouseIcon },
   { id: 'games', label: 'Games', icon: SquaresFourIcon },
   { id: 'how-it-works', label: 'How it works', icon: LightbulbIcon },
   { id: 'records', label: 'Records', icon: TrophyIcon },
@@ -23,12 +26,13 @@ const ICON_BUTTON =
 
 export default function SiteHeader() {
   const base = baseUrl();
-  const [active, setActive] = useState<string | null>(null);
+  const [active, setActive] = useState<string>('top');
 
   useEffect(() => {
     const update = () => {
-      let current: string | null = null;
+      let current = 'top';
       for (const item of NAV) {
+        if (item.id === 'top') continue;
         const section = document.getElementById(item.id);
         if (section && section.getBoundingClientRect().top <= 140) current = item.id;
       }
@@ -45,7 +49,10 @@ export default function SiteHeader() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 border-b-2 border-line bg-canvas/92 backdrop-blur-md">
+    <header
+      id="top"
+      className="sticky top-0 z-40 border-b-2 border-line bg-canvas/92 backdrop-blur-md"
+    >
       <div className="mx-auto flex h-[68px] max-w-[1240px] items-center justify-between gap-3 px-5 sm:px-8">
         <Link
           to="/"
@@ -74,7 +81,7 @@ export default function SiteHeader() {
                 href={`#${item.id}`}
                 aria-current={isActive ? 'location' : undefined}
                 onClick={() => setActive(item.id)}
-                className={`relative inline-flex items-center gap-1.5 rounded-lg px-3 py-2 font-display text-[15px] font-bold no-underline transition-colors duration-150 ${
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 font-display text-[15px] font-bold no-underline transition-colors duration-150 ${
                   isActive ? 'text-ink' : 'text-ink-soft hover:text-ink'
                 }`}
               >
@@ -82,32 +89,29 @@ export default function SiteHeader() {
                   size={16}
                   weight="bold"
                   aria-hidden="true"
-                  className={isActive ? 'text-brand-strong' : 'text-ink-faint'}
+                  className={`transition-colors duration-150 ${
+                    isActive ? 'text-brand-strong' : 'text-ink-faint group-hover:text-ink'
+                  }`}
                 />
                 {item.label}
-                {isActive && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-3 -bottom-[3px] h-[3px] rounded-full bg-brand"
-                  />
-                )}
               </a>
             );
           })}
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
-          <a
-            href={GITHUB_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Source on GitHub"
-            title="Source on GitHub"
-            className={ICON_BUTTON}
-          >
-            <GithubLogoIcon size={20} weight="bold" aria-hidden="true" />
-          </a>
           <ThemeToggle />
+          <Tooltip content="GitHub">
+            <a
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub"
+              className={ICON_BUTTON}
+            >
+              <GithubLogoIcon size={20} weight="bold" aria-hidden="true" />
+            </a>
+          </Tooltip>
         </div>
       </div>
 
@@ -126,7 +130,7 @@ export default function SiteHeader() {
               aria-current={isActive ? 'location' : undefined}
               onClick={() => setActive(item.id)}
               className={`inline-flex shrink-0 items-center gap-1.5 font-display text-sm font-bold no-underline transition-colors ${
-                isActive ? 'text-ink' : 'text-ink-soft'
+                isActive ? 'text-ink' : 'text-ink-soft hover:text-ink'
               }`}
             >
               <ItemIcon
