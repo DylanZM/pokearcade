@@ -15,8 +15,6 @@ export const MULTIPLIER_LABELS: Record<MultiplierKey, string> = {
   '4': 'x4',
 };
 
-const UNITS = [0, 1, 2, 4, 8, 16] as const;
-
 /**
  * Gen VI+ type chart. Only non-neutral matchups are listed; everything else is x1.
  * Rows are attacking types, keys are defending types.
@@ -111,16 +109,20 @@ export function singleTypeUnits(attack: PokemonType, defense: PokemonType): Atta
   return 4;
 }
 
-/** Exact effectiveness in quarter units, so dual-type math never touches floats. */
+/**
+ * Exact effectiveness in quarter units, so dual-type math never touches floats.
+ * One unit is 0.25x, four units are neutral (1x). Every single-type matchup is
+ * 0x, 0.5x, 1x or 2x, so one or two defenders always land on a whole unit.
+ */
 export function getEffectivenessUnits(
   attack: PokemonType,
   defenders: readonly PokemonType[],
 ): AttackUnits {
-  const combined = defenders.reduce(
-    (total, defense) => total * singleTypeUnits(attack, defense),
-    1,
-  );
-  return UNITS.includes(combined as AttackUnits) ? (combined as AttackUnits) : 0;
+  let combined = 4; // neutral: 4 x 0.25
+  for (const defense of defenders) {
+    combined = (combined * singleTypeUnits(attack, defense)) / 4;
+  }
+  return combined as AttackUnits;
 }
 
 export function unitsToMultiplier(units: AttackUnits): AttackMultiplier {
