@@ -17,6 +17,33 @@ const CONCURRENCY = 14;
 const CACHE_DIR = join(process.cwd(), '.cache', 'pokeapi');
 const OUT_DIR = join(process.cwd(), 'public', 'data');
 
+type FormKind = 'mega' | 'gmax' | 'regional';
+
+const FORM_LABELS: Record<string, string> = {
+  male: 'Male',
+  female: 'Female',
+  curly: 'Curly',
+  droopy: 'Droopy',
+  stretchy: 'Stretchy',
+  original: 'Original Color',
+  amped: 'Amped',
+  'low-key': 'Low Key',
+  'single-strike': 'Single Strike',
+  'rapid-strike': 'Rapid Strike',
+  standard: 'Standard',
+  zen: 'Zen',
+  'combat-breed': 'Combat Breed',
+  'blaze-breed': 'Blaze Breed',
+  'aqua-breed': 'Aqua Breed',
+};
+
+const REGION_PREFIXES: Record<string, string> = {
+  alola: 'Alolan',
+  galar: 'Galarian',
+  hisui: 'Hisuian',
+  paldea: 'Paldean',
+};
+
 type NamedResource = { name: string; url: string };
 
 type RawSpecies = {
@@ -173,6 +200,60 @@ function englishGenus(species: RawSpecies): string {
   );
 }
 
+function titleCase(slug: string): string {
+  return slug
+    .split('-')
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ');
+}
+
+/**
+ * Which alternate forms belong in the local dex: Mega Evolutions, Gigantamax
+ * forms and the Alolan/Galarian/Hisuian/Paldean regional forms. Cosmetic caps
+ * and totem duplicates are left out.
+ */
+function classifyForm(slug: string): FormKind | null {
+  if (/-mega(-[xyz])?$/.test(slug)) return 'mega';
+  if (/-gmax$/.test(slug)) return 'gmax';
+  if (/-(alola|galar|hisui|paldea)(?:-|$)/.test(slug) && !/-totem|-cap/.test(slug)) {
+    return 'regional';
+  }
+  return null;
+}
+
+/** Friendly display name for an alternate form, e.g. "Mega Charizard X". */
+function formDisplayName(species: RawSpecies, slug: string, kind: FormKind): string {
+  const base = englishName(species);
+  const speciesSlug = species.name;
+
+  if (kind === 'mega') {
+    const suffix = slug.match(/-mega(?:-([xyz]))?$/)?.[1]?.toUpperCase() ?? '';
+    const core = slug.replace(/-mega(?:-[xyz])?$/, '');
+    const rawVariant = core.startsWith(`${speciesSlug}-`)
+      ? core.slice(speciesSlug.length + 1)
+      : '';
+    const variant = rawVariant ? (FORM_LABELS[rawVariant] ?? titleCase(rawVariant)) : '';
+    return `Mega ${base}${variant ? ` (${variant})` : ''}${suffix ? ` ${suffix}` : ''}`;
+  }
+
+  if (kind === 'gmax') {
+    const core = slug.replace(/-gmax$/, '');
+    const rawVariant = core.startsWith(`${speciesSlug}-`)
+      ? core.slice(speciesSlug.length + 1)
+      : '';
+    const variant = rawVariant ? (FORM_LABELS[rawVariant] ?? titleCase(rawVariant)) : '';
+    return `Gigantamax ${base}${variant ? ` (${variant})` : ''}`;
+  }
+
+  const match = slug.match(/-(alola|galar|hisui|paldea)(?:-(.+))?$/);
+  if (!match) return `${titleCase(slug)}`;
+  const prefix = REGION_PREFIXES[match[1]] ?? titleCase(match[1]);
+  const rawVariant = match[2] ?? '';
+  const variant = rawVariant ? (FORM_LABELS[rawVariant] ?? titleCase(rawVariant)) : '';
+  return `${prefix} ${base}${variant ? ` (${variant})` : ''}`;
+}
+
 function collectChainIds(node: EvolutionNode, ids: number[] = []): number[] {
   ids.push(idFromUrl(node.species.url));
   for (const child of node.evolves_to) collectChainIds(child, ids);
@@ -211,14 +292,36 @@ async function main() {
     fetchJson<RawSpecies>(speciesUrl(id), speciesCache(id)),
   );
 
+  const formEntries: Array<{
+    kind: FormKind;
+    species: RawSpecies;
+    slug: string;
+    pokemonId: number;
+  }> = [];
+  for (const species of speciesList) {
+    for (const variety of species.varieties) {
+      if (variety.is_default) continue;
+      const kind = classifyForm(variety.pokemon.name);
+      if (!kind) continue;
+      formEntries.push({
+        kind,
+        species,
+        slug: variety.pokemon.name,
+        pokemonId: idFromUrl(variety.pokemon.url),
+      });
+    }
+  }
+  formEntries.sort((left, right) => left.pokemonId - right.pokemonId);
+
   const pokemonIds = [
-    ...new Set(
-      speciesList.map((species) => {
+    ...new Set([
+      ...speciesList.map((species) => {
         const variety =
           species.varieties.find((entry) => entry.is_default) ?? species.varieties[0];
         return idFromUrl(variety.pokemon.url);
       }),
-    ),
+      ...formEntries.map((entry) => entry.pokemonId),
+    ]),
   ];
   const chainIds = [
     ...new Set(
@@ -276,6 +379,7 @@ async function main() {
 
     rows.push({
       id: species.id,
+      dexNo: species.id,
       spriteId,
       slug: species.name,
       name,
@@ -290,13 +394,73 @@ async function main() {
     });
   }
 
-  if (rows.length !== MAX_SPECIES) {
-    throw new Error(`Expected ${MAX_SPECIES} rows, got ${rows.length}`);
+  const formCounts: Record<FormKind, number> = { mega: 0, gmax: 0, regional: 0 };
+  for (const entry of formEntries) {
+    const { species, kind } = entry;
+    const pokemon = pokemonById.get(entry.pokemonId);
+    if (!pokemon) throw new Error(`Missing form data for ${entry.slug} (#${entry.pokemonId})`);
+
+    const chainId = species.evolution_chain ? idFromUrl(species.evolution_chain.url) : null;
+    const chain = chainId ? chainById.get(chainId) : undefined;
+    const evoIds = chain ? [...new Set(collectChainIds(chain.chain))].sort((a, b) => a - b) : [species.id];
+
+    const statsByKey = new Map(pokemon.stats.map((item) => [item.stat.name, item.base_stat]));
+    const stats = STAT_ORDER.map((key) => statsByKey.get(key) ?? 0);
+    const types = [...pokemon.types]
+      .sort((a, b) => a.slot - b.slot)
+      .map((item) => item.type.name);
+
+    const baseName = englishName(species);
+    const name = formDisplayName(species, entry.slug, kind);
+
+    rows.push({
+      id: entry.pokemonId,
+      dexNo: species.id,
+      spriteId: entry.pokemonId,
+      slug: entry.slug,
+      name,
+      form: kind,
+      genus: englishGenus(species),
+      types,
+      stats,
+      height: pokemon.height,
+      weight: pokemon.weight,
+      capture: species.capture_rate,
+      gen: idFromUrl(species.generation.url),
+      evo: evoIds,
+    });
+
+    const flavor = englishFlavor(species);
+    if (flavor) {
+      const familyNames = evoIds
+        .map((id) => allNames.get(id))
+        .filter((value): value is string => Boolean(value));
+      entries[String(entry.pokemonId)] = censor(flavor, [name, baseName, ...familyNames]);
+    }
+    formCounts[kind]++;
+  }
+
+  if (rows.length !== MAX_SPECIES + formEntries.length) {
+    throw new Error(
+      `Expected ${MAX_SPECIES + formEntries.length} rows, got ${rows.length}`,
+    );
+  }
+  if (new Set(rows.map((row) => row.id)).size !== rows.length) {
+    throw new Error('Duplicate Pokémon ids in generated dataset');
+  }
+  if (new Set(rows.map((row) => row.slug)).size !== rows.length) {
+    throw new Error('Duplicate Pokémon slugs in generated dataset');
+  }
+  if (new Set(rows.map((row) => row.name)).size !== rows.length) {
+    throw new Error('Duplicate Pokémon display names in generated dataset');
   }
 
   const dataset = {
     meta: {
       count: rows.length,
+      speciesCount: speciesList.length,
+      formCount: formEntries.length,
+      forms: formCounts,
       source: 'PokeAPI',
       sourceUrl: 'https://pokeapi.co',
       statsOrder: STAT_ORDER,
@@ -310,12 +474,20 @@ async function main() {
 
   const pokemonSize = Bun.file(join(OUT_DIR, 'pokemon.json')).size;
   const entriesSize = Bun.file(join(OUT_DIR, 'dex-entries.json')).size;
-  console.log(`Wrote ${rows.length} Pokémon (${(pokemonSize / 1024).toFixed(1)} KB).`);
+  console.log(
+    `Wrote ${rows.length} Pokémon (${MAX_SPECIES} species + ${formEntries.length} forms: ` +
+      `${formCounts.mega} mega, ${formCounts.gmax} gmax, ${formCounts.regional} regional) ` +
+      `(${(pokemonSize / 1024).toFixed(1)} KB).`,
+  );
   console.log(`Wrote ${Object.keys(entries).length} dex entries (${(entriesSize / 1024).toFixed(1)} KB).`);
 
   for (const id of [1, 25, 133, 150, 448, 906, 1025]) {
     const row = rows.find((item) => item.id === id);
     console.log(`\n#${id} ${row?.name}: ${entries[String(id)] ?? '(no entry)'}`);
+  }
+  for (const slug of ['charizard-mega-x', 'pikachu-gmax', 'raichu-alola', 'tauros-paldea-combat-breed']) {
+    const row = rows.find((item) => item.slug === slug);
+    console.log(`${row?.id} ${row?.name} (#${row?.dexNo}, ${row?.form})`);
   }
 }
 

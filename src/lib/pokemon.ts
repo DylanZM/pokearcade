@@ -34,11 +34,18 @@ export type StatKey = (typeof STAT_KEYS)[number];
 
 export type StatTuple = [number, number, number, number, number, number];
 
+export type FormKind = 'mega' | 'gmax' | 'regional';
+
 export interface Pokemon {
+  /** Unique id: National Dex number for base species, PokeAPI form id for alt forms. */
   id: number;
+  /** National Dex number of the species this entry belongs to. */
+  dexNo: number;
   spriteId: number;
   slug: string;
   name: string;
+  /** Set only for alternate forms included in the local dex. */
+  form?: FormKind;
   genus: string;
   types: PokemonType[];
   stats: StatTuple;
@@ -55,6 +62,9 @@ export interface Pokemon {
 export interface PokedexDataset {
   meta: {
     count: number;
+    speciesCount: number;
+    formCount: number;
+    forms: Record<FormKind, number>;
     source: string;
     sourceUrl: string;
     statsOrder: readonly StatKey[];
@@ -112,7 +122,33 @@ export const GENERATION_ROMAN: Record<number, string> = {
 
 /** 3, 6, 9, 12, ... */
 export const MAX_BASE_STAT = 255;
+
+/** Base species count. Alternate forms live above this range by PokeAPI id. */
 export const DEX_COUNT = 1025;
+
+/** Snapshot of `public/data/pokemon.json` meta; kept in sync by the data sync test. */
+export const DEX_META = {
+  count: 1214,
+  speciesCount: 1025,
+  formCount: 189,
+  forms: { mega: 97, gmax: 34, regional: 58 },
+} as const;
+
+export const FORM_META: Record<FormKind, { label: string; plural: string }> = {
+  mega: { label: 'Mega Evolution', plural: 'Mega Evolutions' },
+  gmax: { label: 'Gigantamax', plural: 'Gigantamax forms' },
+  regional: { label: 'Regional form', plural: 'Regional forms' },
+};
+
+/** National Dex number for display: forms share their species' dex number. */
+export function dexNoOf(pokemon: Pick<Pokemon, 'id' | 'dexNo'>): number {
+  return pokemon.dexNo ?? pokemon.id;
+}
+
+/** "#0025" style label for a Pokémon entry. */
+export function pokemonNumber(pokemon: Pick<Pokemon, 'id' | 'dexNo'>): string {
+  return versionedNumber(dexNoOf(pokemon));
+}
 
 export function baseUrl(): string {
   const base = import.meta.env.BASE_URL ?? '/';
@@ -180,6 +216,22 @@ export function artworkUrl(spriteId: number): string {
 
 export function pixelSpriteUrl(spriteId: number): string {
   return spriteCandidates(spriteId, 'pixel')[0];
+}
+
+const preloadedSprites = new Map<string, HTMLImageElement>();
+
+/**
+ * Warms the browser cache for a sprite before it appears on screen (for
+ * example the autocomplete list or the reveal card) so it pops in instantly.
+ */
+export function preloadSprite(spriteId: number, kind: 'artwork' | 'pixel' = 'artwork'): void {
+  if (typeof window === 'undefined') return;
+  const key = `${kind}:${spriteId}`;
+  if (preloadedSprites.has(key)) return;
+  const image = new Image();
+  image.decoding = 'async';
+  image.src = spriteCandidates(spriteId, kind)[0];
+  preloadedSprites.set(key, image);
 }
 
 export function formatHeight(decimetres: number): string {
