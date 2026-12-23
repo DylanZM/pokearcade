@@ -77,7 +77,17 @@ export const STAT_IDS: HigherLowerStatId[] = [
   'random',
 ];
 
+const RANDOM_STAT_DEF: HigherLowerStatDef = {
+  id: 'random',
+  label: 'Random stat',
+  shortLabel: 'Random',
+  value: () => 0,
+  format: (raw) => String(raw),
+  helper: 'One of the six stats is picked for you when the run starts.',
+};
+
 export function getStatDef(id: HigherLowerStatId): HigherLowerStatDef {
+  if (id === 'random') return RANDOM_STAT_DEF;
   return HIGHER_LOWER_STATS.find((stat) => stat.id === id) ?? HIGHER_LOWER_STATS[0];
 }
 
