@@ -28,7 +28,7 @@ export default function ThemeToggle({ className = '' }: { className?: string }) 
   const label = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
 
   return (
-    <Tooltip content={label}>
+    <Tooltip content={label} align="end">
       <button
         type="button"
         onClick={toggle}

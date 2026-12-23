@@ -26,8 +26,9 @@ export default function SiteFooter() {
             </span>
           </Link>
           <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-ink-soft">
-            Seven quick games for anyone who thinks they know the Pokédex by heart. No account, no
-            downloads — just your instincts and a local high score.
+            Seven quick games for anyone who thinks they know the Pokédex by heart — including Mega
+            Evolutions, Gigantamax and regional forms. No account, no downloads — just your
+            instincts and local leaderboards.
           </p>
         </div>
 
@@ -50,6 +51,16 @@ export default function SiteFooter() {
         <div className="md:col-span-3">
           <h2 className="font-display text-lg font-bold text-ink">Behind the cabinet</h2>
           <ul className="mt-3 grid gap-2 text-[15px] text-ink-soft">
+            <li>
+              <Link to="/games" className="underline-offset-4 transition-colors hover:text-ink hover:underline">
+                All seven games
+              </Link>
+            </li>
+            <li>
+              <Link to="/#leaderboard" className="underline-offset-4 transition-colors hover:text-ink hover:underline">
+                Local leaderboards
+              </Link>
+            </li>
             <li>
               <a
                 href="https://github.com/DylanZM/pokearcade"

@@ -12,9 +12,9 @@ export default function GameTopBar() {
   return (
     <header className="sticky top-0 z-40 border-b-2 border-line bg-canvas/92 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-3 px-4 sm:px-8">
-        <Link to="/" className="btn btn-sm shrink-0 bg-surface">
+        <Link to="/games" className="btn btn-sm shrink-0 bg-surface">
           <ArrowLeftIcon size={16} weight="bold" aria-hidden="true" />
-          Back to hub
+          Back to games
         </Link>
 
         <Link
@@ -36,7 +36,7 @@ export default function GameTopBar() {
 
         <div className="flex shrink-0 items-center gap-2">
           <ThemeToggle />
-          <Tooltip content="GitHub" side="bottom">
+          <Tooltip content="GitHub" side="bottom" align="end">
             <a
               href={GITHUB_URL}
               target="_blank"

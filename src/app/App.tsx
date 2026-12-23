@@ -1,6 +1,7 @@
-import { lazy, Suspense, useEffect, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, type ReactNode } from 'react';
 import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
 import HomePage from './HomePage';
+import GamesPage from './GamesPage';
 import GameTopBar from '@/components/site/GameTopBar';
 import { baseUrl } from '@/lib/pokemon';
 
@@ -58,21 +59,41 @@ function NotFound() {
           This cabinet is empty.
         </h1>
         <p className="mt-3 max-w-md text-[15px] leading-relaxed text-ink-soft">
-          That route does not match any game. Head back to the hub and pick another cabinet.
+          That route does not match any game. Head back to the arcade and pick another cabinet.
         </p>
-        <Link to="/" className="btn btn-primary mt-6">
-          Back to the hub
-        </Link>
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <Link to="/games" className="btn btn-primary">
+            Browse all games
+          </Link>
+          <Link to="/" className="btn bg-surface">
+            Back to home
+          </Link>
+        </div>
       </main>
     </>
   );
 }
 
-function ScrollToTop() {
-  const { pathname } = useLocation();
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
+/**
+ * Resets scroll on page changes and jumps to in-page anchors (for example
+ * `/#leaderboard` from the Games page) once the destination has rendered.
+ */
+function ScrollManager() {
+  const { pathname, hash, key } = useLocation();
+
+  useLayoutEffect(() => {
+    if (hash) {
+      const id = decodeURIComponent(hash.slice(1));
+      const target = document.getElementById(id);
+      if (target) {
+        // Jump instantly so a route change never animates through the old page.
+        target.scrollIntoView({ block: 'start', behavior: 'instant' });
+        return;
+      }
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [pathname, hash, key]);
+
   return null;
 }
 
@@ -82,9 +103,10 @@ export default function App() {
 
   return (
     <BrowserRouter basename={basename}>
-      <ScrollToTop />
+      <ScrollManager />
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route path="/games" element={<GamesPage />} />
         <Route
           path="/games/higher-or-lower"
           element={

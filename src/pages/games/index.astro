@@ -1,0 +1,15 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import App from '@/app/App';
+---
+
+<BaseLayout
+  title="Games"
+  description="Browse all seven PokéArcade mini-games: Higher or Lower, Who’s That Pokémon, The Impostor, Type Quiz, Stat Stack, Pokédoku and Poké Dive."
+>
+  <App client:only="react">
+    <div class="flex min-h-dvh items-center justify-center font-pixel text-sm uppercase tracking-widest text-ink-faint">
+      Loading the arcade…
+    </div>
+  </App>
+</BaseLayout>

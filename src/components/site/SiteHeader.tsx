@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
   GithubLogoIcon,
   HouseIcon,
@@ -12,12 +12,25 @@ import ThemeToggle from './ThemeToggle';
 import Tooltip from '@/components/ui/Tooltip';
 import { baseUrl } from '@/lib/pokemon';
 
-const NAV: { id: string; label: string; icon: Icon }[] = [
-  { id: 'top', label: 'Home', icon: HouseIcon },
-  { id: 'games', label: 'Games', icon: SquaresFourIcon },
-  { id: 'how-it-works', label: 'How it works', icon: LightbulbIcon },
-  { id: 'records', label: 'Records', icon: TrophyIcon },
+type NavId = 'home' | 'games' | 'how-it-works' | 'leaderboard';
+
+interface NavItem {
+  id: NavId;
+  label: string;
+  to: string;
+  icon: Icon;
+  /** Section on the home page for scroll-spy and same-page clicks. */
+  sectionId?: 'how-it-works' | 'leaderboard';
+}
+
+const NAV: NavItem[] = [
+  { id: 'home', label: 'Home', to: '/', icon: HouseIcon },
+  { id: 'games', label: 'Games', to: '/games', icon: SquaresFourIcon },
+  { id: 'how-it-works', label: 'How it works', to: '/#how-it-works', icon: LightbulbIcon, sectionId: 'how-it-works' },
+  { id: 'leaderboard', label: 'Leaderboard', to: '/#leaderboard', icon: TrophyIcon, sectionId: 'leaderboard' },
 ];
+
+const HOME_SECTIONS: Array<'how-it-works' | 'leaderboard'> = ['how-it-works', 'leaderboard'];
 
 const GITHUB_URL = 'https://github.com/DylanZM/pokearcade';
 
@@ -26,17 +39,21 @@ const ICON_BUTTON =
 
 export default function SiteHeader() {
   const base = baseUrl();
-  const [active, setActive] = useState<string>('top');
+  const { pathname, hash } = useLocation();
+  const [section, setSection] = useState<NavId>(() =>
+    hash === '#leaderboard' ? 'leaderboard' : hash === '#how-it-works' ? 'how-it-works' : 'home',
+  );
 
   useEffect(() => {
+    if (pathname !== '/') return;
+
     const update = () => {
-      let current = 'top';
-      for (const item of NAV) {
-        if (item.id === 'top') continue;
-        const section = document.getElementById(item.id);
-        if (section && section.getBoundingClientRect().top <= 140) current = item.id;
+      let current: NavId = 'home';
+      for (const id of HOME_SECTIONS) {
+        const element = document.getElementById(id);
+        if (element && element.getBoundingClientRect().top <= 140) current = id;
       }
-      setActive(current);
+      setSection(current);
     };
 
     update();
@@ -46,7 +63,28 @@ export default function SiteHeader() {
       window.removeEventListener('scroll', update);
       window.removeEventListener('resize', update);
     };
-  }, []);
+  }, [pathname, hash]);
+
+  const activeId: NavId =
+    pathname === '/games' || pathname.startsWith('/games/')
+      ? 'games'
+      : pathname === '/'
+        ? section
+        : 'home';
+
+  const handleNavClick = (item: NavItem) => {
+    if (!item.sectionId) {
+      setSection('home');
+      return;
+    }
+    if (pathname === '/') {
+      setSection(item.sectionId);
+      // Re-clicking a hash link that is already in the URL still scrolls back.
+      window.requestAnimationFrame(() => {
+        document.getElementById(item.sectionId as string)?.scrollIntoView({ block: 'start' });
+      });
+    }
+  };
 
   return (
     <header
@@ -74,15 +112,17 @@ export default function SiteHeader() {
         <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
           {NAV.map((item) => {
             const ItemIcon = item.icon;
-            const isActive = active === item.id;
+            const isActive = activeId === item.id;
             return (
-              <a
+              <Link
                 key={item.id}
-                href={`#${item.id}`}
-                aria-current={isActive ? 'location' : undefined}
-                onClick={() => setActive(item.id)}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 font-display text-[15px] font-bold no-underline transition-colors duration-150 ${
-                  isActive ? 'text-ink' : 'text-ink-soft hover:text-ink'
+                to={item.to}
+                aria-current={isActive ? 'page' : undefined}
+                onClick={() => handleNavClick(item)}
+                className={`group inline-flex items-center gap-1.5 rounded-lg px-3 py-2 font-display text-[15px] font-bold no-underline transition-colors duration-150 ${
+                  isActive
+                    ? 'bg-surface-2/80 text-ink'
+                    : 'text-ink-soft hover:bg-surface-2/50 hover:text-ink'
                 }`}
               >
                 <ItemIcon
@@ -94,14 +134,14 @@ export default function SiteHeader() {
                   }`}
                 />
                 {item.label}
-              </a>
+              </Link>
             );
           })}
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
           <ThemeToggle />
-          <Tooltip content="GitHub">
+          <Tooltip content="GitHub" align="end">
             <a
               href={GITHUB_URL}
               target="_blank"
@@ -118,29 +158,31 @@ export default function SiteHeader() {
       {/* Mobile section menu */}
       <nav
         aria-label="Sections"
-        className="flex items-center gap-4 overflow-x-auto border-t-2 border-line-soft px-5 py-2 md:hidden"
+        className="flex items-center gap-1.5 overflow-x-auto border-t-2 border-line-soft px-3 py-2 md:hidden"
       >
         {NAV.map((item) => {
           const ItemIcon = item.icon;
-          const isActive = active === item.id;
+          const isActive = activeId === item.id;
           return (
-            <a
+            <Link
               key={item.id}
-              href={`#${item.id}`}
-              aria-current={isActive ? 'location' : undefined}
-              onClick={() => setActive(item.id)}
-              className={`inline-flex shrink-0 items-center gap-1.5 font-display text-sm font-bold no-underline transition-colors ${
-                isActive ? 'text-ink' : 'text-ink-soft hover:text-ink'
+              to={item.to}
+              aria-current={isActive ? 'page' : undefined}
+              onClick={() => handleNavClick(item)}
+              className={`group inline-flex shrink-0 items-center gap-1 rounded-lg px-1.5 py-1 font-display text-[13px] font-bold no-underline transition-colors ${
+                isActive ? 'bg-surface-2/80 text-ink' : 'text-ink-soft hover:text-ink'
               }`}
             >
               <ItemIcon
-                size={14}
+                size={13}
                 weight="bold"
                 aria-hidden="true"
-                className={isActive ? 'text-brand-strong' : 'text-ink-faint'}
+                className={`transition-colors duration-150 ${
+                  isActive ? 'text-brand-strong' : 'text-ink-faint group-hover:text-ink'
+                }`}
               />
               {item.label}
-            </a>
+            </Link>
           );
         })}
       </nav>
