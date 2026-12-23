@@ -301,6 +301,265 @@
     line-height: 1.25;
     opacity: 0.8;
   }
+
+  /* ------------------------------------------------------------------ */
+  /* Home                                                               */
+  /* ------------------------------------------------------------------ */
+
+  .poke-ball {
+    position: relative;
+    display: block;
+    width: var(--ball-size, 6rem);
+    height: var(--ball-size, 6rem);
+    flex-shrink: 0;
+    border: 2px solid #111827;
+    border-radius: 9999px;
+    background: linear-gradient(to bottom, #d92d2d 0 43%, #111827 43% 57%, #fff8f0 57%);
+    box-shadow: 5px 5px 0 0 rgba(0, 0, 0, 0.35);
+  }
+
+  .poke-ball::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 34%;
+    height: 34%;
+    transform: translate(-50%, -50%);
+    border: 2px solid #111827;
+    border-radius: 9999px;
+    background: #fff8f0;
+    box-shadow: inset 0 0 0 4px #f5c542;
+  }
+
+  .home-index-row {
+    position: relative;
+    transition:
+      transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      background-color 160ms ease;
+  }
+
+  .home-index-row::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 7px;
+    background: var(--row-accent, var(--sun));
+    opacity: 0.9;
+    transition: width 160ms ease;
+  }
+
+  .home-index-row:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: var(--shadow-hard);
+  }
+
+  .home-index-row:hover::before {
+    width: 12px;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Games hub poster art                                               */
+  /* ------------------------------------------------------------------ */
+
+  .cabinet-art,
+  .games-marquee {
+    --ink: #111827;
+    --ink-soft: #435066;
+    --ink-faint: #566376;
+    --line: #111827;
+    --line-soft: #bcc6b2;
+    --surface: #fbfaf4;
+    --surface-2: #e2e8d7;
+    --sun-ink: #221900;
+    --shadow-color: #111827;
+    color: var(--ink);
+  }
+
+  .cabinet-art {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 216px;
+    overflow: hidden;
+    padding: 1rem;
+    border-bottom: 2px solid var(--line);
+  }
+
+  .cabinet-art img {
+    transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .group:hover .cabinet-art img {
+    transform: scale(1.06) rotate(-2deg);
+  }
+
+  .cabinet-art--hl {
+    background-color: #f5c542;
+    background-image: repeating-linear-gradient(
+      135deg,
+      rgba(34, 25, 0, 0.08) 0 12px,
+      transparent 12px 24px
+    );
+  }
+
+  .art-fighter {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 118px;
+    border: 2px solid var(--line);
+    border-radius: 1rem;
+    background: var(--surface);
+    padding: 0.45rem 0.55rem 0.55rem;
+    box-shadow: 3px 3px 0 0 var(--shadow-color);
+    text-align: center;
+  }
+
+  .cabinet-art--wit {
+    background-color: #5b8def;
+    background-image: radial-gradient(rgba(9, 22, 48, 0.16) 1.3px, transparent 1.3px);
+    background-size: 14px 14px;
+  }
+
+  .wit-tv {
+    animation: wit-flicker 5s ease-in-out infinite;
+  }
+
+  @keyframes wit-flicker {
+    0%,
+    46%,
+    50%,
+    100% {
+      filter: brightness(1);
+    }
+    48% {
+      filter: brightness(1.08);
+    }
+  }
+
+  .cabinet-art--imp {
+    background-color: #0b3b2e;
+    background-image:
+      linear-gradient(rgba(52, 211, 153, 0.16) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(52, 211, 153, 0.16) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  .imp-lineup-bg {
+    background-image: repeating-linear-gradient(
+      0deg,
+      rgba(236, 253, 245, 0.06) 0 2px,
+      transparent 2px 10px
+    );
+  }
+
+  .imp-odd-card {
+    transform: rotate(4deg) translateY(-4px);
+    border-color: #f5c542 !important;
+  }
+
+  .cabinet-art--tq {
+    background-color: #f472b6;
+    background-image: repeating-linear-gradient(
+      -45deg,
+      rgba(58, 10, 34, 0.08) 0 14px,
+      transparent 14px 28px
+    );
+  }
+
+  .cabinet-art--ss {
+    background-color: #a78bfa;
+    background-image: repeating-linear-gradient(
+      90deg,
+      rgba(30, 18, 69, 0.1) 0 2px,
+      transparent 2px 40px
+    );
+  }
+
+  .ss-art-bar {
+    animation: ss-rise 3.6s ease-in-out infinite alternate;
+  }
+
+  .ss-art-bar:nth-child(2) {
+    animation-delay: 0.35s;
+  }
+
+  .ss-art-bar:nth-child(3) {
+    animation-delay: 0.7s;
+  }
+
+  .ss-art-bar:nth-child(4) {
+    animation-delay: 1.05s;
+  }
+
+  @keyframes ss-rise {
+    from {
+      transform: translateY(3px);
+    }
+    to {
+      transform: translateY(-4px);
+    }
+  }
+
+  .cabinet-art--pdk {
+    background-color: #fb923c;
+  }
+
+  .pdk-ruled {
+    background-image: repeating-linear-gradient(
+      0deg,
+      rgba(59, 22, 2, 0.18) 0 2px,
+      transparent 2px 28px
+    );
+  }
+
+  .cabinet-art--dive {
+    background-color: #072a42;
+    background-image:
+      radial-gradient(ellipse at 50% 115%, rgba(56, 189, 248, 0.28), transparent 58%),
+      radial-gradient(rgba(125, 211, 252, 0.14) 1.2px, transparent 1.2px);
+    background-size: auto, 18px 18px;
+  }
+
+  .dive-art-waves {
+    background-image:
+      radial-gradient(120% 70% at 50% 118%, transparent 48%, rgba(125, 211, 252, 0.18) 49%, transparent 51%),
+      radial-gradient(95% 58% at 50% 118%, transparent 48%, rgba(125, 211, 252, 0.13) 49%, transparent 51%),
+      radial-gradient(70% 48% at 50% 118%, transparent 48%, rgba(125, 211, 252, 0.1) 49%, transparent 51%);
+    background-size: cover;
+  }
+
+  .dive-sonar {
+    animation: sonar-ping 3.2s ease-out infinite;
+  }
+
+  .dive-sonar--slow {
+    animation-duration: 4.2s;
+    animation-delay: 1.1s;
+  }
+
+  @keyframes sonar-ping {
+    0% {
+      transform: scale(0.85);
+      opacity: 0.75;
+    }
+    100% {
+      transform: scale(1.32);
+      opacity: 0;
+    }
+  }
+
+  .games-marquee {
+    background-color: #05263b;
+    background-image:
+      radial-gradient(ellipse at 80% 0%, rgba(56, 189, 248, 0.2), transparent 55%),
+      radial-gradient(rgba(125, 211, 252, 0.12) 1.1px, transparent 1.1px);
+    background-size: auto, 18px 18px;
+  }
+
 }
 
 @layer utilities {

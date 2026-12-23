@@ -14,13 +14,14 @@ Seven fast, fan-made Pokémon mini-games that run entirely in the browser — bu
 6. **Pokédoku** — fill a 3×3 grid so every pick fits both its row and column clue.
 7. **Poké Dive** — one run per local day. Answer seven prompts with any Pokémon that fits; typos within a letter or two are forgiven, and rarer picks take your sub deeper.
 
-Every game draws from the same local Pokédex snapshot: **1,214 entries** — all 1,025 base species plus 189 alternate forms (97 Mega Evolutions, 34 Gigantamax forms and 58 regional forms). Records and per-game leaderboards stay in `localStorage`; there are no accounts or downloads.
+Every game draws from the same local Pokédex snapshot: **1,214 entries** — all 1,025 base species plus 189 alternate forms (97 Mega Evolutions, 34 Gigantamax forms and 58 regional forms). Records and per-game leaderboards stay in `localStorage`; there are no accounts and no servers.
 
 ## Pages
 
-- `/` — Home: overview, how it works, and a per-game local leaderboard with each cabinet’s top runs.
-- `/games` — Games hub listing all seven cabinets with your best records.
-- `/games/<slug>` — Each individual game.
+- `/` — Home: an editorial overview, the arcade pass with today’s Poké Dive status, a compact cabinet index and a pointer to the record book.
+- `/games` — Games hub with a daily Poké Dive marquee and seven illustrated cabinet cards.
+- `/leaderboard` — Classification table: every cabinet, your personal best and your top five runs (Pokédoku counts solved grids), stored locally.
+- `/games/<slug>` — Each individual game with its own look and feel.
 
 The light/dark theme toggle follows `prefers-color-scheme` until you pick a side, and the choice is remembered across visits. Reduced-motion preferences are respected.
 
@@ -58,14 +59,14 @@ The sync script filters the alternate forms down to Mega Evolutions, Gigantamax 
 
 ```text
 src/
-  app/                 Router shell, Home page, Games hub, leaderboard, score metadata
+  app/                 Router shell, Home, Games hub, Leaderboard, game metadata
   components/
     games/             One folder per game with logic, tests and UI
     site/              Header, footer, theme toggle, game top bar
     ui/                Shared Sprite, Tooltip, TypeBadge, LoadError
   layouts/             Astro base layout
   lib/                 Dataset types, storage/records, type chart, stats, random
-  pages/               Astro entry points (`/` and `/games/*`)
+  pages/               Astro entry points (`/`, `/games`, `/leaderboard`, `/games/*`)
   styles/              Tailwind theme tokens and base styles
 scripts/sync-pokeapi.ts  Data sync script
 ```

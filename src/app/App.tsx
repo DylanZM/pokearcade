@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, type ReactNode } from 'reac
 import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
 import HomePage from './HomePage';
 import GamesPage from './GamesPage';
+import LeaderboardPage from './LeaderboardPage';
 import GameTopBar from '@/components/site/GameTopBar';
 import { baseUrl } from '@/lib/pokemon';
 
@@ -75,8 +76,8 @@ function NotFound() {
 }
 
 /**
- * Resets scroll on page changes and jumps to in-page anchors (for example
- * `/#leaderboard` from the Games page) once the destination has rendered.
+ * Resets scroll on page changes and jumps to in-page anchors once the
+ * destination has rendered.
  */
 function ScrollManager() {
   const { pathname, hash, key } = useLocation();
@@ -107,6 +108,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/games" element={<GamesPage />} />
+        <Route path="/leaderboard" element={<LeaderboardPage />} />
         <Route
           path="/games/higher-or-lower"
           element={

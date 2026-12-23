@@ -48,17 +48,50 @@ function CategoryHeader({
 }) {
   return (
     <div
-      className={`flex min-h-[58px] flex-col items-center justify-center gap-1 rounded-2xl border-2 px-2 py-2 text-center transition-colors ${
-        active ? 'border-brand bg-surface shadow-hard-sm' : 'border-line bg-surface-2/70'
+      className={`flex min-h-[56px] flex-col items-center justify-center gap-1 rounded-2xl border-2 px-2 py-2 text-center transition-[transform,box-shadow,background-color,border-color] duration-150 sm:min-h-[64px] ${
+        active
+          ? '-translate-y-0.5 border-brand bg-surface shadow-hard-sm'
+          : 'border-line bg-surface-2/70'
       }`}
       title={`${axis === 'row' ? 'Row' : 'Column'}: ${category.label}`}
     >
       {category.type ? (
         <TypeBadge type={category.type} size="sm" />
       ) : (
-        <span className="pixel-label text-[0.66rem] leading-tight text-ink">{category.shortLabel}</span>
+        <span className="pixel-label text-[0.66rem] leading-tight text-ink">
+          {category.shortLabel}
+        </span>
       )}
     </div>
+  );
+}
+
+function CategoryValue({ category }: { category: PokedokuCategory }) {
+  return category.type ? (
+    <TypeBadge type={category.type} size="sm" />
+  ) : (
+    <span className="pixel-label text-[0.66rem] leading-tight text-ink">
+      {category.shortLabel}
+    </span>
+  );
+}
+
+function LivesMeter({ lives, className = '' }: { lives: number; className?: string }) {
+  return (
+    <span
+      className={`inline-flex items-center gap-1 ${className}`}
+      aria-label={`${lives} of ${START_LIVES} lives left`}
+    >
+      {Array.from({ length: START_LIVES }, (_, index) => (
+        <HeartIcon
+          key={index}
+          size={14}
+          weight="fill"
+          aria-hidden="true"
+          className={index < lives ? 'text-danger' : 'text-line-soft'}
+        />
+      ))}
+    </span>
   );
 }
 
@@ -224,26 +257,26 @@ export default function Pokedoku() {
     setSelectedCell(null);
   };
 
-  const closeModal = () => {
+  const closeModal = useCallback(() => {
     setModalOpen(false);
     setSelectedCell(null);
     setQuery('');
     setSelectedId(null);
     setError(null);
-  };
+  }, []);
 
   useEffect(() => {
     if (!modalOpen) return;
     const focusTimer = window.setTimeout(() => answerInputRef.current?.focus(), 30);
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setModalOpen(false);
+      if (event.key === 'Escape') closeModal();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
       window.clearTimeout(focusTimer);
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [modalOpen]);
+  }, [modalOpen, closeModal]);
 
   const activeRow = selectedCell !== null ? Math.floor(selectedCell / GRID_SIZE) : null;
   const activeCol = selectedCell !== null ? selectedCell % GRID_SIZE : null;
@@ -259,7 +292,7 @@ export default function Pokedoku() {
       <header className="mb-7">
         <div className="flex flex-wrap items-center gap-2.5">
           <span className="chip border-transparent bg-[#FB923C] text-[#3B1602]">Game 06</span>
-          <span className="pixel-label text-ink-faint">3×3 grid</span>
+          <span className="pixel-label text-ink-faint">3×3 grid · 3 lives</span>
         </div>
         <h1
           id="pokedoku-title"
@@ -306,7 +339,7 @@ export default function Pokedoku() {
               board only once.
             </p>
 
-            <div className="mt-5 grid gap-3 sm:grid-cols-3">
+            <ol className="mt-5 grid gap-3 sm:grid-cols-3">
               {[
                 {
                   icon: GridFourIcon,
@@ -323,35 +356,48 @@ export default function Pokedoku() {
                   title: 'Watch your lives',
                   body: 'A wrong answer costs one life. Fill all nine squares to solve the grid.',
                 },
-              ].map((rule) => {
+              ].map((rule, index) => {
                 const RuleIcon = rule.icon;
                 return (
-                  <div
+                  <li
                     key={rule.title}
                     className="rounded-2xl border-2 border-line-soft bg-surface-2/60 p-4"
                   >
-                    <span
-                      className="flex size-9 items-center justify-center rounded-xl border-2 border-line bg-night text-sun"
-                      aria-hidden="true"
-                    >
-                      <RuleIcon size={18} weight="bold" />
-                    </span>
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className="flex size-9 items-center justify-center rounded-xl border-2 border-line bg-night text-sun"
+                        aria-hidden="true"
+                      >
+                        <RuleIcon size={18} weight="bold" />
+                      </span>
+                      <span
+                        className="font-pixel text-2xl font-bold leading-none text-line-soft"
+                        aria-hidden="true"
+                      >
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
+                    </div>
                     <p className="mt-3 font-display text-lg font-bold leading-tight text-ink">
                       {rule.title}
                     </p>
                     <p className="mt-1 text-sm leading-relaxed text-ink-soft">{rule.body}</p>
-                  </div>
+                  </li>
                 );
               })}
-            </div>
+            </ol>
 
-            <div className="mt-5 flex flex-col gap-4 rounded-2xl border-2 border-line-soft bg-surface-2/60 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:p-5">
+            <div className="mt-5 flex flex-col gap-4 rounded-2xl border-2 border-line bg-surface-2/60 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:p-5">
               <div>
-                <p className="font-display text-lg font-bold leading-tight text-ink">
-                  Ready to fill the grid?
-                </p>
-                <p className="mt-1 text-sm leading-relaxed text-ink-soft">
-                  Each new puzzle picks fresh row and column clues.
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="font-display text-lg font-bold leading-tight text-ink">
+                    Ready to fill the grid?
+                  </p>
+                  <span className="chip border-line bg-surface text-ink-soft">3 lives</span>
+                  <span className="chip border-line bg-surface text-ink-soft">No repeats</span>
+                </div>
+                <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
+                  Each new puzzle picks fresh row and column clues. Type a name and choose the
+                  match from the list.
                 </p>
               </div>
               <button type="button" className="btn btn-primary shrink-0" onClick={startNewPuzzle}>
@@ -367,23 +413,12 @@ export default function Pokedoku() {
         <div className="panel animate-fade-up overflow-hidden">
           <div className="arena-bg flex flex-wrap items-center justify-between gap-3 border-b-2 border-line px-4 py-3.5 sm:px-6">
             <div className="flex flex-wrap items-center gap-2" aria-label="Puzzle status">
-              <span className="chip border-line bg-night text-sun">
-                <GridFourIcon size={14} weight="bold" aria-hidden="true" />
-                {filledCount}/{GRID_CELLS} filled
-              </span>
               <span
                 className="chip border-line bg-surface text-ink"
                 aria-label={`${lives} of ${START_LIVES} lives left`}
               >
-                {Array.from({ length: START_LIVES }, (_, index) => (
-                  <HeartIcon
-                    key={index}
-                    size={14}
-                    weight="fill"
-                    aria-hidden="true"
-                    className={index < lives ? 'text-danger' : 'text-line-soft'}
-                  />
-                ))}
+                <LivesMeter lives={lives} />
+                <span className="ml-0.5">{lives} left</span>
               </span>
               <span className="chip border-line bg-surface text-ink">
                 <TrophyIcon size={14} weight="bold" aria-hidden="true" />
@@ -400,10 +435,35 @@ export default function Pokedoku() {
             </button>
           </div>
 
+          <div className="flex items-center gap-3 border-b-2 border-line-soft bg-surface px-4 py-2.5 sm:px-6">
+            <span className="pixel-label shrink-0 text-ink-faint">Grid progress</span>
+            <div
+              className="h-2.5 flex-1 overflow-hidden rounded-full border-2 border-line bg-canvas"
+              role="progressbar"
+              aria-label="Grid progress"
+              aria-valuemin={0}
+              aria-valuemax={GRID_CELLS}
+              aria-valuenow={filledCount}
+            >
+              <div
+                className="h-full rounded-r-full bg-[#FB923C] transition-[width] duration-300"
+                style={{ width: `${(filledCount / GRID_CELLS) * 100}%` }}
+              />
+            </div>
+            <span className="font-pixel text-sm font-bold leading-none text-ink">
+              {filledCount}/{GRID_CELLS}
+            </span>
+          </div>
+
           <div className="dot-grid p-4 sm:p-7">
             <div className="overflow-x-auto pb-2">
-              <div className="mx-auto grid min-w-[320px] max-w-[760px] grid-cols-[minmax(72px,auto)_repeat(3,minmax(0,1fr))] gap-2">
-                <div aria-hidden="true" />
+              <div className="mx-auto grid min-w-[340px] max-w-[800px] grid-cols-[minmax(80px,auto)_repeat(3,minmax(0,1fr))] gap-2 sm:gap-2.5">
+                <div
+                  className="flex min-h-[56px] items-center justify-center rounded-2xl border-2 border-dashed border-line-soft bg-surface-2/40 sm:min-h-[64px]"
+                  aria-hidden="true"
+                >
+                  <span className="pixel-label text-[0.62rem] text-ink-faint">3×3</span>
+                </div>
                 {puzzle.cols.map((category, col) => (
                   <CategoryHeader
                     key={category.id}
@@ -424,6 +484,10 @@ export default function Pokedoku() {
                       const index = cellIndex(row, col);
                       const answer = filled[index];
                       const isSelected = modalOpen && selectedCell === index && answer === undefined;
+                      const isHighlighted =
+                        modalOpen &&
+                        answer === undefined &&
+                        (activeRow === row || activeCol === col);
                       return (
                         <button
                           key={index}
@@ -441,35 +505,41 @@ export default function Pokedoku() {
                             answer ? `, filled with ${answer.name}` : ', empty'
                           }`}
                           aria-pressed={isSelected}
-                          className={`flex min-h-[112px] flex-col items-center justify-center gap-1 rounded-2xl border-2 p-2 transition-[transform,box-shadow,background-color,border-color] duration-150 ${
+                          className={`relative flex min-h-[108px] flex-col items-center justify-center gap-1.5 rounded-2xl border-2 p-2 transition-[transform,box-shadow,background-color,border-color] duration-150 sm:min-h-[128px] ${
                             answer
                               ? 'border-success bg-success-soft'
                               : isSelected
                                 ? '-translate-y-0.5 border-brand bg-surface shadow-hard'
-                                : 'border-line bg-surface hover:-translate-y-0.5 hover:border-brand hover:shadow-hard-sm'
+                                : isHighlighted
+                                  ? 'border-dashed border-brand/60 bg-sun/15 hover:-translate-y-0.5 hover:border-brand hover:bg-surface hover:shadow-hard-sm'
+                                  : 'border-dashed border-line-soft bg-surface/75 hover:-translate-y-0.5 hover:border-brand hover:bg-surface hover:shadow-hard-sm'
                           } disabled:cursor-default`}
                         >
                           {answer ? (
                             <>
+                              <span
+                                className="absolute right-2 top-2 flex size-6 items-center justify-center rounded-full border-2 border-success bg-surface text-success"
+                                aria-hidden="true"
+                              >
+                                <CheckCircleIcon size={15} weight="fill" />
+                              </span>
                               <Sprite
                                 id={answer.spriteId}
                                 alt={answer.name}
                                 className="h-14 w-14 sm:h-16 sm:w-16"
                               />
-                              <span className="font-display text-sm font-extrabold leading-tight text-ink">
+                              <span className="max-w-full break-words px-1 text-center font-display text-sm font-extrabold leading-tight text-ink">
                                 {answer.name}
                               </span>
-                              <CheckCircleIcon
-                                size={15}
-                                weight="fill"
-                                className="text-success"
-                                aria-hidden="true"
-                              />
                             </>
                           ) : (
                             <>
                               <span
-                                className="font-pixel text-3xl font-bold leading-none text-line-soft"
+                                className={`flex size-10 items-center justify-center rounded-full border-2 border-dashed ${
+                                  isSelected || isHighlighted
+                                    ? 'border-brand/60 font-pixel text-3xl font-bold leading-none text-brand-strong'
+                                    : 'border-line-soft font-pixel text-3xl font-bold leading-none text-line-soft'
+                                }`}
                                 aria-hidden="true"
                               >
                                 ?
@@ -487,9 +557,10 @@ export default function Pokedoku() {
               </div>
             </div>
 
-            <div className="mx-auto mt-5 max-w-[760px]">
-              <p className="rounded-2xl border-2 border-line-soft bg-surface px-4 py-3 text-center text-sm font-semibold text-ink-soft">
-                Tap any empty square to open the answer box.
+            <div className="mx-auto mt-5 max-w-[800px]">
+              <p className="rounded-2xl border-2 border-dashed border-line-soft bg-surface/80 px-4 py-3 text-center text-sm font-semibold text-ink-soft">
+                Tap any empty square to open the answer box. Every cell crosses a row clue with a
+                column clue.
               </p>
 
               <div className="mt-3 min-h-[2.5rem]" aria-live="polite">
@@ -567,23 +638,29 @@ export default function Pokedoku() {
               </div>
 
               <form onSubmit={handleSubmit} noValidate className="grid gap-4 p-5 sm:p-6">
-                <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-ink-soft">
-                  <span className="pixel-label text-ink-faint">This square</span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-line bg-canvas px-2.5 py-1">
-                    {activeRowCategory.type ? (
-                      <TypeBadge type={activeRowCategory.type} size="sm" />
-                    ) : (
-                      activeRowCategory.shortLabel
-                    )}
+                <div className="flex items-center justify-between gap-3">
+                  <span className="pixel-label text-ink-faint">Match both clues</span>
+                  <span className="chip border-line bg-canvas text-ink">
+                    <LivesMeter lives={lives} />
+                    {lives} left
                   </span>
-                  <span aria-hidden="true">×</span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-line bg-canvas px-2.5 py-1">
-                    {activeColCategory.type ? (
-                      <TypeBadge type={activeColCategory.type} size="sm" />
-                    ) : (
-                      activeColCategory.shortLabel
-                    )}
+                </div>
+
+                <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch gap-2">
+                  <div className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-line bg-canvas px-2 py-3 text-center">
+                    <span className="pixel-label text-[0.6rem] text-ink-faint">Row clue</span>
+                    <CategoryValue category={activeRowCategory} />
+                  </div>
+                  <span
+                    className="self-center font-pixel text-xl font-bold text-ink-faint"
+                    aria-hidden="true"
+                  >
+                    ×
                   </span>
+                  <div className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-line bg-canvas px-2 py-3 text-center">
+                    <span className="pixel-label text-[0.6rem] text-ink-faint">Column clue</span>
+                    <CategoryValue category={activeColCategory} />
+                  </div>
                 </div>
 
                 <PokemonAutocomplete
@@ -660,43 +737,39 @@ export default function Pokedoku() {
             <div className="mx-auto mt-6 max-w-[680px] rounded-2xl border-2 border-line-soft bg-surface-2/70 p-4 text-left sm:p-5">
               <span className="pixel-label text-ink-faint">One valid grid</span>
               <div className="mt-3 overflow-x-auto">
-                <div className="grid min-w-[300px] grid-cols-[minmax(64px,auto)_repeat(3,minmax(0,1fr))] gap-1.5 text-center">
+                <div className="grid min-w-[340px] grid-cols-[minmax(68px,auto)_repeat(3,minmax(0,1fr))] gap-1.5 text-center">
                   <div aria-hidden="true" />
                   {puzzle.cols.map((category) => (
                     <div
                       key={category.id}
                       className="flex items-center justify-center rounded-lg border-2 border-line bg-surface px-1.5 py-1"
                     >
-                      {category.type ? (
-                        <TypeBadge type={category.type} size="sm" />
-                      ) : (
-                        <span className="pixel-label text-[0.58rem] leading-tight text-ink">
-                          {category.shortLabel}
-                        </span>
-                      )}
+                      <CategoryValue category={category} />
                     </div>
                   ))}
                   {puzzle.rows.map((rowCategory, row) => (
                     <div key={rowCategory.id} className="contents">
                       <div className="flex items-center justify-center rounded-lg border-2 border-line bg-surface px-1.5 py-1">
-                        {rowCategory.type ? (
-                          <TypeBadge type={rowCategory.type} size="sm" />
-                        ) : (
-                          <span className="pixel-label text-[0.58rem] leading-tight text-ink">
-                            {rowCategory.shortLabel}
-                          </span>
-                        )}
+                        <CategoryValue category={rowCategory} />
                       </div>
-                      {puzzle.cols.map((_, col) => (
-                        <div
-                          key={col}
-                          className="flex items-center justify-center rounded-lg border-2 border-line-soft bg-surface px-1.5 py-2"
-                        >
-                          <span className="font-display text-sm font-bold leading-tight text-ink">
-                            {puzzle.solution[row][col].name}
-                          </span>
-                        </div>
-                      ))}
+                      {puzzle.cols.map((_, col) => {
+                        const answer = puzzle.solution[row][col];
+                        return (
+                          <div
+                            key={col}
+                            className="flex flex-col items-center justify-center gap-1 rounded-lg border-2 border-line-soft bg-surface px-1.5 py-2"
+                          >
+                            <Sprite
+                              id={answer.spriteId}
+                              alt=""
+                              className="h-9 w-9"
+                            />
+                            <span className="font-display text-xs font-bold leading-tight text-ink sm:text-sm">
+                              {answer.name}
+                            </span>
+                          </div>
+                        );
+                      })}
                     </div>
                   ))}
                 </div>

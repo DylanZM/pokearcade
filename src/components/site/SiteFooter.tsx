@@ -34,7 +34,7 @@ export default function SiteFooter() {
             Games
           </Link>
           <Link
-            to="/#leaderboard"
+            to="/leaderboard"
             className="font-display text-sm font-bold text-ink-soft underline-offset-4 transition-colors hover:text-ink hover:underline"
           >
             Leaderboard

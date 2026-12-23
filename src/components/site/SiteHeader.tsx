@@ -1,9 +1,7 @@
-import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   GithubLogoIcon,
   HouseIcon,
-  LightbulbIcon,
   SquaresFourIcon,
   TrophyIcon,
 } from '@phosphor-icons/react';
@@ -12,25 +10,20 @@ import ThemeToggle from './ThemeToggle';
 import Tooltip from '@/components/ui/Tooltip';
 import { baseUrl } from '@/lib/pokemon';
 
-type NavId = 'home' | 'games' | 'how-it-works' | 'leaderboard';
+type NavId = 'home' | 'games' | 'leaderboard';
 
 interface NavItem {
   id: NavId;
   label: string;
   to: string;
   icon: Icon;
-  /** Section on the home page for scroll-spy and same-page clicks. */
-  sectionId?: 'how-it-works' | 'leaderboard';
 }
 
 const NAV: NavItem[] = [
   { id: 'home', label: 'Home', to: '/', icon: HouseIcon },
   { id: 'games', label: 'Games', to: '/games', icon: SquaresFourIcon },
-  { id: 'how-it-works', label: 'How it works', to: '/#how-it-works', icon: LightbulbIcon, sectionId: 'how-it-works' },
-  { id: 'leaderboard', label: 'Leaderboard', to: '/#leaderboard', icon: TrophyIcon, sectionId: 'leaderboard' },
+  { id: 'leaderboard', label: 'Leaderboard', to: '/leaderboard', icon: TrophyIcon },
 ];
-
-const HOME_SECTIONS: Array<'how-it-works' | 'leaderboard'> = ['how-it-works', 'leaderboard'];
 
 const GITHUB_URL = 'https://github.com/DylanZM/pokearcade';
 
@@ -39,57 +32,19 @@ const ICON_BUTTON =
 
 export default function SiteHeader() {
   const base = baseUrl();
-  const { pathname, hash } = useLocation();
-  const [section, setSection] = useState<NavId>(() =>
-    hash === '#leaderboard' ? 'leaderboard' : hash === '#how-it-works' ? 'how-it-works' : 'home',
-  );
-
-  useEffect(() => {
-    if (pathname !== '/') return;
-
-    const update = () => {
-      let current: NavId = 'home';
-      for (const id of HOME_SECTIONS) {
-        const element = document.getElementById(id);
-        if (element && element.getBoundingClientRect().top <= 140) current = id;
-      }
-      setSection(current);
-    };
-
-    update();
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    return () => {
-      window.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
-    };
-  }, [pathname, hash]);
+  const { pathname } = useLocation();
 
   const activeId: NavId =
     pathname === '/games' || pathname.startsWith('/games/')
       ? 'games'
-      : pathname === '/'
-        ? section
+      : pathname === '/leaderboard'
+        ? 'leaderboard'
         : 'home';
-
-  const handleNavClick = (item: NavItem) => {
-    if (!item.sectionId) {
-      setSection('home');
-      return;
-    }
-    if (pathname === '/') {
-      setSection(item.sectionId);
-      // Re-clicking a hash link that is already in the URL still scrolls back.
-      window.requestAnimationFrame(() => {
-        document.getElementById(item.sectionId as string)?.scrollIntoView({ block: 'start' });
-      });
-    }
-  };
 
   return (
     <header
       id="top"
-      className="sticky top-0 z-40 border-b-2 border-line bg-canvas/92 backdrop-blur-md"
+      className="sticky top-0 z-40 border-b-2 border-line bg-canvas"
     >
       <div className="mx-auto flex h-[68px] max-w-[1240px] items-center justify-between gap-3 px-5 sm:px-8">
         <Link
@@ -118,7 +73,6 @@ export default function SiteHeader() {
                 key={item.id}
                 to={item.to}
                 aria-current={isActive ? 'page' : undefined}
-                onClick={() => handleNavClick(item)}
                 className={`group inline-flex items-center gap-1.5 rounded-lg px-3 py-2 font-display text-[15px] font-bold no-underline transition-colors duration-150 ${
                   isActive
                     ? 'bg-surface-2/80 text-ink'
@@ -168,8 +122,7 @@ export default function SiteHeader() {
               key={item.id}
               to={item.to}
               aria-current={isActive ? 'page' : undefined}
-              onClick={() => handleNavClick(item)}
-              className={`group inline-flex shrink-0 items-center gap-1 rounded-lg px-1.5 py-1 font-display text-[13px] font-bold no-underline transition-colors ${
+              className={`group inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1.5 font-display text-[13px] font-bold no-underline transition-colors ${
                 isActive ? 'bg-surface-2/80 text-ink' : 'text-ink-soft hover:text-ink'
               }`}
             >

@@ -3,7 +3,10 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import App from '@/app/App';
 ---
 
-<BaseLayout title="PokéArcade">
+<BaseLayout
+  title="PokéArcade"
+  description="Seven fast Pokémon mini-games built on the full National Dex. Call higher or lower, name silhouettes, catch impostors, solve type matchups, stack stats, fill a 3×3 grid and take the daily Poké Dive."
+>
   <App client:only="react">
     <div class="flex min-h-dvh items-center justify-center font-pixel text-sm uppercase tracking-widest text-ink-faint">
       Loading the arcade…
