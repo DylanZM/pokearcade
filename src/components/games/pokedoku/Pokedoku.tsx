@@ -67,22 +67,12 @@ function CategoryHeader({
   );
 }
 
-function CategoryValue({
-  category,
-  full = false,
-}: {
-  category: PokedokuCategory;
-  full?: boolean;
-}) {
+function CategoryValue({ category }: { category: PokedokuCategory }) {
   return category.type ? (
     <TypeBadge type={category.type} size="sm" />
   ) : (
-    <span
-      className={`pixel-label leading-tight text-ink ${
-        full ? 'text-[0.68rem]' : 'text-[0.66rem]'
-      }`}
-    >
-      {full ? category.label : category.shortLabel}
+    <span className="pixel-label text-[0.66rem] leading-tight text-ink">
+      {category.shortLabel}
     </span>
   );
 }
@@ -298,7 +288,7 @@ export default function Pokedoku() {
   return (
     <section
       aria-labelledby="pokedoku-title"
-      className="game-screen game-theme-pdk mx-auto w-full max-w-[1120px] px-5 pb-16 pt-8 sm:px-8 sm:pt-10"
+      className="mx-auto w-full max-w-[1120px] px-5 pb-16 pt-8 sm:px-8 sm:pt-10"
     >
       <GameHero
         slug="pokedoku"
@@ -337,72 +327,13 @@ export default function Pokedoku() {
           </div>
 
           <div className="p-5 sm:p-7">
-            <p className="max-w-2xl text-[15px] leading-relaxed text-ink-soft">
-              Every row and every column has a category. A square accepts a Pokémon that matches
-              both clues where they cross. You have three lives, and each Pokémon can go on the
-              board only once.
-            </p>
-
-            <ol className="mt-5 grid gap-3 sm:grid-cols-3">
-              {[
-                {
-                  icon: GridFourIcon,
-                  title: 'Read the clues',
-                  body: 'Types, generations, sizes, stats, evolution families, Mega Evolutions, Gigantamax and regional forms can all appear.',
-                },
-                {
-                  icon: ArrowRightIcon,
-                  title: 'Pick a square',
-                  body: 'Tap a cell, type a name and lock it in. A correct answer stays on the board.',
-                },
-                {
-                  icon: HeartIcon,
-                  title: 'Watch your lives',
-                  body: 'A wrong answer costs one life. Fill all nine squares to solve the grid.',
-                },
-              ].map((rule, index) => {
-                const RuleIcon = rule.icon;
-                return (
-                  <li
-                    key={rule.title}
-                    className="rounded-2xl border-2 border-line-soft bg-surface-2/60 p-4"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className="flex size-9 items-center justify-center rounded-xl border-2 border-line bg-night text-sun"
-                        aria-hidden="true"
-                      >
-                        <RuleIcon size={18} weight="bold" />
-                      </span>
-                      <span
-                        className="font-pixel text-2xl font-bold leading-none text-line-soft"
-                        aria-hidden="true"
-                      >
-                        {String(index + 1).padStart(2, '0')}
-                      </span>
-                    </div>
-                    <p className="mt-3 font-display text-lg font-bold leading-tight text-ink">
-                      {rule.title}
-                    </p>
-                    <p className="mt-1 text-sm leading-relaxed text-ink-soft">{rule.body}</p>
-                  </li>
-                );
-              })}
-            </ol>
-
-            <div className="mt-5 flex flex-col gap-4 rounded-2xl border-2 border-line bg-surface-2/60 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:p-5">
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-display text-lg font-bold leading-tight text-ink">
-                    Ready to fill the grid?
-                  </p>
-                  <span className="chip border-line bg-surface text-ink-soft">3 lives</span>
-                  <span className="chip border-line bg-surface text-ink-soft">No repeats</span>
-                </div>
-                <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
-                  Each new puzzle picks fresh row and column clues. Type a name and choose the
-                  match from the list.
+            <div className="flex flex-col gap-4 rounded-2xl border-2 border-line bg-surface-2/60 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:p-5">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="font-display text-lg font-bold leading-tight text-ink">
+                  Ready to fill the grid?
                 </p>
+                <span className="chip border-line bg-surface text-ink-soft">3 lives</span>
+                <span className="chip border-line bg-surface text-ink-soft">No repeats</span>
               </div>
               <button type="button" className="btn btn-primary shrink-0" onClick={startNewPuzzle}>
                 <PlayIcon size={18} weight="fill" aria-hidden="true" />
@@ -450,7 +381,7 @@ export default function Pokedoku() {
               aria-valuenow={filledCount}
             >
               <div
-                className="h-full rounded-r-full bg-[var(--game-accent)] transition-[width] duration-300"
+                className="h-full rounded-r-full bg-brand transition-[width] duration-300"
                 style={{ width: `${(filledCount / GRID_CELLS) * 100}%` }}
               />
             </div>
@@ -642,31 +573,6 @@ export default function Pokedoku() {
               </div>
 
               <form onSubmit={handleSubmit} noValidate className="grid gap-4 p-5 sm:p-6">
-                <div className="flex items-center justify-between gap-3">
-                  <span className="pixel-label text-ink-faint">Match both clues</span>
-                  <span className="chip border-line bg-canvas text-ink">
-                    <LivesMeter lives={lives} />
-                    {lives} left
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch gap-2">
-                  <div className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-line bg-canvas px-2 py-3 text-center">
-                    <span className="pixel-label text-[0.6rem] text-ink-faint">Row clue</span>
-                    <CategoryValue category={activeRowCategory} full />
-                  </div>
-                  <span
-                    className="self-center font-pixel text-xl font-bold text-ink-faint"
-                    aria-hidden="true"
-                  >
-                    ×
-                  </span>
-                  <div className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-line bg-canvas px-2 py-3 text-center">
-                    <span className="pixel-label text-[0.6rem] text-ink-faint">Column clue</span>
-                    <CategoryValue category={activeColCategory} full />
-                  </div>
-                </div>
-
                 <PokemonAutocomplete
                   pool={pool ?? []}
                   query={query}

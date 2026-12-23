@@ -234,7 +234,7 @@ export default function StatStack() {
   return (
     <section
       aria-labelledby="stack-title"
-      className="game-screen game-theme-ss mx-auto w-full max-w-[1120px] px-5 pb-16 pt-8 sm:px-8 sm:pt-10"
+      className="mx-auto w-full max-w-[1120px] px-5 pb-16 pt-8 sm:px-8 sm:pt-10"
     >
       <GameHero
         slug="stat-stack"
@@ -273,60 +273,10 @@ export default function StatStack() {
           </div>
 
           <div className="p-5 sm:p-7">
-            <p className="max-w-2xl text-[15px] leading-relaxed text-ink-soft">
-              Each round picks one stat and four Pokémon. Tap the cards from lowest to highest value,
-              then lock in your order. A perfect stack scores one point. A wrong order costs one of
-              your three lives. Stats change every round.
-            </p>
-
-            <div className="mt-5 grid gap-3 sm:grid-cols-3">
-              {[
-                {
-                  icon: TargetIcon,
-                  title: 'Four cards',
-                  body: 'Tap a card to place it. Tap it again to take it back before you pick the fourth.',
-                },
-                {
-                  icon: HeartIcon,
-                  title: 'Three lives',
-                  body: 'Every round has four different values, so there are no ties to argue about.',
-                },
-                {
-                  icon: LightningIcon,
-                  title: 'Five stats',
-                  body: 'Weight, height, Attack, Speed and HP rotate as you play.',
-                },
-              ].map((rule) => {
-                const RuleIcon = rule.icon;
-                return (
-                  <div
-                    key={rule.title}
-                    className="rounded-2xl border-2 border-line-soft bg-surface-2/60 p-4"
-                  >
-                    <span
-                      className="flex size-9 items-center justify-center rounded-xl border-2 border-line bg-night text-sun"
-                      aria-hidden="true"
-                    >
-                      <RuleIcon size={18} weight="bold" />
-                    </span>
-                    <p className="mt-3 font-display text-lg font-bold leading-tight text-ink">
-                      {rule.title}
-                    </p>
-                    <p className="mt-1 text-sm leading-relaxed text-ink-soft">{rule.body}</p>
-                  </div>
-                );
-              })}
-            </div>
-
-            <div className="mt-5 flex flex-col gap-4 rounded-2xl border-2 border-line-soft bg-surface-2/60 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:p-5">
-              <div>
-                <p className="font-display text-lg font-bold leading-tight text-ink">
-                  Ready to sort?
-                </p>
-                <p className="mt-1 text-sm leading-relaxed text-ink-soft">
-                  Use keys 1–4 for the four cards if you prefer the keyboard.
-                </p>
-              </div>
+            <div className="flex flex-col gap-4 rounded-2xl border-2 border-line-soft bg-surface-2/60 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:p-5">
+              <p className="font-display text-lg font-bold leading-tight text-ink">
+                Ready to sort? Three lives. Lowest to highest.
+              </p>
               <button type="button" className="btn btn-primary shrink-0" onClick={beginRun}>
                 <PlayIcon size={18} weight="fill" aria-hidden="true" />
                 Start run

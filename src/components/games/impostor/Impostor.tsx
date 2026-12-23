@@ -272,7 +272,7 @@ export default function Impostor() {
   return (
     <section
       aria-labelledby="impostor-title"
-      className="game-screen game-theme-imp mx-auto w-full max-w-[1120px] px-5 pb-16 pt-8 sm:px-8 sm:pt-10"
+      className="mx-auto w-full max-w-[1120px] px-5 pb-16 pt-8 sm:px-8 sm:pt-10"
     >
       <GameHero
         slug="impostor"
@@ -301,7 +301,7 @@ export default function Impostor() {
                 <ListChecksIcon size={19} weight="bold" aria-hidden="true" />
               </span>
               <h2 className="font-display text-xl font-extrabold text-ink sm:text-2xl">
-                How to play
+                Ready to play?
               </h2>
             </div>
             <span className="chip border-line bg-surface text-ink">
@@ -311,38 +311,7 @@ export default function Impostor() {
           </div>
 
           <div className="p-5 sm:p-7">
-            <p className="max-w-2xl text-[15px] leading-relaxed text-ink-soft">
-              Four Pokémon show up. Three follow a rule, one breaks it. Every round names the
-              rule — tap the impostor before the clock runs out. A correct call keeps your streak
-              alive; a miss or a timeout costs a life. Three lives, endless rounds.
-            </p>
-
-            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {IMPOSTOR_RULES.map((rule) => {
-                const RuleIcon = RULE_ICONS[rule.id];
-                return (
-                  <div
-                    key={rule.id}
-                    className="flex items-start gap-3 rounded-2xl border-2 border-line-soft bg-surface-2/60 p-3.5"
-                  >
-                    <span
-                      className="flex size-9 shrink-0 items-center justify-center rounded-xl border-2 border-line bg-surface text-ink"
-                      aria-hidden="true"
-                    >
-                      <RuleIcon size={18} weight="bold" />
-                    </span>
-                    <div>
-                      <p className="font-display text-[17px] font-bold leading-tight text-ink">
-                        {rule.label}
-                      </p>
-                      <p className="mt-0.5 text-sm leading-snug text-ink-soft">{rule.short}</p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            <div className="mt-5 flex flex-col gap-4 rounded-2xl border-2 border-line-soft bg-canvas p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:p-5">
+            <div className="flex flex-col gap-4 rounded-2xl border-2 border-line-soft bg-canvas p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:p-5">
               <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-ink-soft">
                 <span className="inline-flex items-center gap-1.5">
                   <HeartIcon

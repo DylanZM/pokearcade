@@ -308,7 +308,7 @@ export default function HigherLower() {
   return (
     <section
       aria-labelledby="hl-title"
-      className="game-screen game-theme-hl mx-auto w-full max-w-[1080px] px-5 pb-16 pt-8 sm:px-8 sm:pt-10"
+      className="mx-auto w-full max-w-[1080px] px-5 pb-16 pt-8 sm:px-8 sm:pt-10"
     >
       <GameHero
         slug="higher-or-lower"
@@ -347,15 +347,10 @@ export default function HigherLower() {
           </div>
 
           <div className="p-5 sm:p-7">
-            <p className="max-w-2xl text-[15px] leading-relaxed text-ink-soft">
-              A run locks one stat. The left Pokémon shows its value — decide whether the
-              challenger on the right is higher, equal or lower. One miss ends the run.
-            </p>
-
             <div
               role="group"
               aria-label="Choose which stat to compare"
-              className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
+              className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
             >
               {STAT_IDS.map((id) => {
                 const def = getStatDef(id);
@@ -406,9 +401,7 @@ export default function HigherLower() {
                   {selected === 'random' ? 'Random stat' : selectedDef.label}
                 </p>
                 <p className="mt-1 text-sm leading-relaxed text-ink-soft">
-                  {selected === 'random'
-                    ? 'One of the five stats is picked for you when the run starts. Ties count as Equal.'
-                    : `${selectedDef.helper} Ties count as Equal.`}
+                  Ties count as equal.
                 </p>
               </div>
               <button type="button" className="btn btn-primary shrink-0" onClick={beginRun}>

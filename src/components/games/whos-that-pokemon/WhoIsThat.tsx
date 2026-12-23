@@ -377,7 +377,7 @@ export default function WhoIsThat() {
   return (
     <section
       aria-labelledby="wit-title"
-      className="game-screen game-theme-wit mx-auto w-full max-w-[1120px] px-5 pb-16 pt-8 sm:px-8 sm:pt-10"
+      className="mx-auto w-full max-w-[1120px] px-5 pb-16 pt-8 sm:px-8 sm:pt-10"
     >
       <GameHero
         slug="whos-that-pokemon"
@@ -600,12 +600,9 @@ export default function WhoIsThat() {
                   >
                     {mode === 'silhouette' && (
                       <div className="flex w-full max-w-[320px] flex-col items-center">
-                        <div
-                          className="halftone relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-[1.5rem] border-2 border-line"
-                          style={{ backgroundColor: '#E6ECF5' }}
-                        >
+                        <div className="halftone relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-[1.5rem] border-2 border-line bg-surface-2">
                           <div
-                            className="absolute size-[76%] rounded-full bg-white/60"
+                            className="absolute size-[76%] rounded-full bg-surface/70"
                             aria-hidden="true"
                           />
                           <Sprite
@@ -619,7 +616,7 @@ export default function WhoIsThat() {
                                 : 'drop-shadow-[0_10px_0_rgba(17,24,39,0.12)]'
                             }
                           />
-                          <span className="pixel-label absolute bottom-3 left-0 right-0 text-center text-[#33415C]/70">
+                          <span className="pixel-label absolute bottom-3 left-0 right-0 text-center text-ink-soft">
                             {hidden ? 'Who is it?' : target.name}
                           </span>
                         </div>
@@ -682,10 +679,7 @@ export default function WhoIsThat() {
 
                     {mode === 'pixel' && (
                       <div className="flex w-full max-w-[340px] flex-col items-center gap-3">
-                        <div
-                          className="halftone relative aspect-square w-full overflow-hidden rounded-[1.5rem] border-2 border-line"
-                          style={{ backgroundColor: '#DCE6F5' }}
-                        >
+                        <div className="halftone relative aspect-square w-full overflow-hidden rounded-[1.5rem] border-2 border-line bg-surface-2">
                           <PixelArt
                             spriteId={target.spriteId}
                             alt={hidden ? 'Mystery pixelated Pokémon' : target.name}

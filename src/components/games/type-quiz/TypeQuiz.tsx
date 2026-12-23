@@ -217,7 +217,7 @@ export default function TypeQuiz() {
   return (
     <section
       aria-labelledby="type-quiz-title"
-      className="game-screen game-theme-tq mx-auto w-full max-w-[1120px] px-5 pb-16 pt-8 sm:px-8 sm:pt-10"
+      className="mx-auto w-full max-w-[1120px] px-5 pb-16 pt-8 sm:px-8 sm:pt-10"
     >
       <GameHero
         slug="type-quiz"
@@ -246,7 +246,7 @@ export default function TypeQuiz() {
                 <GaugeIcon size={19} weight="bold" aria-hidden="true" />
               </span>
               <h2 className="font-display text-xl font-extrabold text-ink sm:text-2xl">
-                How to play
+                60 seconds on the clock
               </h2>
             </div>
             <span className="chip border-line bg-surface text-ink">
@@ -256,30 +256,7 @@ export default function TypeQuiz() {
           </div>
 
           <div className="p-5 sm:p-7">
-            <p className="max-w-2xl text-[15px] leading-relaxed text-ink-soft">
-              Every question shows one attacking type and one defending Pokémon. Pick the exact
-              multiplier from the Gen VI+ chart — dual types multiply, so 2× × 2× = 4× and 0.5× ×
-              0.5× = 0.25×. Each correct call is one hit; the 60-second clock pauses while feedback
-              is on screen.
-            </p>
-
-            <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
-              {ANSWER_ORDER.map((key) => (
-                <div
-                  key={key}
-                  className="flex flex-col items-center gap-1 rounded-2xl border-2 border-line-soft bg-surface-2/60 px-3 py-3 text-center"
-                >
-                  <span className="font-pixel text-2xl font-bold leading-none text-ink">
-                    {MULTIPLIER_LABELS[key]}
-                  </span>
-                  <span className="text-[11px] font-extrabold leading-tight text-ink-faint">
-                    {ANSWER_COPY[key]}
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-5 flex flex-col gap-4 rounded-2xl border-2 border-line-soft bg-canvas p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:p-5">
+            <div className="flex flex-col gap-4 rounded-2xl border-2 border-line-soft bg-canvas p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:p-5">
               <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-ink-soft">
                 <span className="inline-flex items-center gap-1.5">
                   <ClockIcon size={16} weight="bold" aria-hidden="true" />

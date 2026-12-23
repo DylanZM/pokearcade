@@ -114,11 +114,11 @@ export default function LeaderboardPage() {
         {/* Broadcast-style hero */}
         <section className="relative overflow-hidden border-b-2 border-line bg-night text-cream">
           <div
-            className="halftone pointer-events-none absolute inset-0 opacity-40 [mask-image:linear-gradient(to_bottom,black,transparent_92%)]"
+            className="halftone animate-drift pointer-events-none absolute inset-0 opacity-40 [mask-image:linear-gradient(to_bottom,black,transparent_92%)]"
             aria-hidden="true"
           />
           <div
-            className="pointer-events-none absolute -right-24 -top-28 size-[26rem] rounded-full border-[3rem] border-brand/80 opacity-70"
+            className="animate-float-slow pointer-events-none absolute -right-24 -top-28 size-[26rem] rounded-full border-[3rem] border-brand/80 opacity-70"
             aria-hidden="true"
           />
           <div className="relative mx-auto max-w-[1240px] px-5 pb-12 pt-11 sm:px-8 lg:pb-16 lg:pt-14">
@@ -272,9 +272,10 @@ export default function LeaderboardPage() {
                     return (
                       <tr
                         key={game.slug}
-                        className={`border-b-2 border-line-soft transition-colors last:border-b-0 hover:bg-surface-2/40 ${
+                        className={`animate-fade-up border-b-2 border-line-soft transition-colors last:border-b-0 hover:bg-surface-2/40 ${
                           hasRecord ? '' : 'bg-surface/40'
                         }`}
+                        style={{ animationDelay: `${index * 55}ms` }}
                       >
                         <td className="px-6 py-4">
                           <RankPlate position={position} />
@@ -360,7 +361,11 @@ export default function LeaderboardPage() {
                   const entries = scores ? scores.leaderboard[meta.key] : null;
                   const hasRecord = entries !== null && entries.length > 0;
                   return (
-                    <li key={game.slug} className="px-4 py-4 sm:px-6">
+                    <li
+                      key={game.slug}
+                      className="animate-fade-up px-4 py-4 sm:px-6"
+                      style={{ animationDelay: `${index * 55}ms` }}
+                    >
                       <div className="flex items-start gap-3">
                         <RankPlate position={position} large />
                         <div className="min-w-0 flex-1">

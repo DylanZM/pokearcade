@@ -326,7 +326,7 @@ export default function PokeDive() {
   return (
     <section
       aria-labelledby="poke-dive-title"
-      className="game-screen game-theme-dive mx-auto w-full max-w-[1080px] px-5 pb-16 pt-8 sm:px-8 sm:pt-10"
+      className="mx-auto w-full max-w-[1080px] px-5 pb-16 pt-8 sm:px-8 sm:pt-10"
     >
       <GameHero
         slug="poke-dive"
@@ -378,61 +378,6 @@ export default function PokeDive() {
           </div>
 
           <div className="p-5 sm:p-7">
-            <p className="max-w-2xl text-[15px] leading-relaxed text-ink-soft">
-              You get {DIVE_CONFIG.prompts} prompts and {DIVE_CONFIG.promptMs / 1000} seconds each.
-              Type any Pokémon that fits the prompt and lock it in. Typos within a letter or two
-              are forgiven. Obvious answers keep you near the surface; rare answers pull the sub
-              much deeper. Wrong guesses are free while the clock runs.
-            </p>
-
-            <div className="mt-5 grid gap-3 sm:grid-cols-3">
-              {[
-                {
-                  icon: TimerIcon,
-                  title: '20 seconds per prompt',
-                  body: 'The ring counts down. When it hits zero the sub moves on with no depth gained.',
-                },
-                {
-                  icon: WavesIcon,
-                  title: 'Rare picks dive deeper',
-                  body: 'Every valid answer scores between 100 m and 1,000 m based on how obscure it is.',
-                },
-                {
-                  icon: HeartIcon,
-                  title: 'No lives, no penalties',
-                  body: 'Wrong names are rejected for free. Keep trying until you find a fit or time runs out.',
-                },
-              ].map((rule) => {
-                const RuleIcon = rule.icon;
-                return (
-                  <div
-                    key={rule.title}
-                    className="rounded-2xl border-2 border-line-soft bg-surface-2/60 p-4"
-                  >
-                    <span
-                      className="flex size-9 items-center justify-center rounded-xl border-2 border-line bg-night text-sun"
-                      aria-hidden="true"
-                    >
-                      <RuleIcon size={18} weight="bold" />
-                    </span>
-                    <p className="mt-3 font-display text-lg font-bold leading-tight text-ink">
-                      {rule.title}
-                    </p>
-                    <p className="mt-1 text-sm leading-relaxed text-ink-soft">{rule.body}</p>
-                  </div>
-                );
-              })}
-            </div>
-
-            <div className="mt-5 flex flex-wrap items-center gap-2">
-              <span className="pixel-label text-ink-faint">Rarity tiers</span>
-              {['Plankton', 'Reef dweller', 'Deep cut', 'One in a Krillion'].map((tier) => (
-                <span key={tier} className="chip border-line bg-surface text-ink-soft">
-                  {tier}
-                </span>
-              ))}
-            </div>
-
             {usedToday ? (
               <div className="mt-5 rounded-2xl border-2 border-line bg-surface-2/70 p-4 sm:p-5">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
@@ -522,32 +467,32 @@ export default function PokeDive() {
             </button>
           </div>
 
-          {/* Deep-sea viewport */}
-          <div className="relative overflow-hidden bg-[linear-gradient(180deg,#083a59_0%,#06263f_48%,#031521_100%)] p-4 text-cream sm:p-6">
+          {/* Dive viewport */}
+          <div className="arena-bg relative overflow-hidden p-4 text-ink sm:p-6">
             <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-              <span className="animate-float absolute right-[12%] top-[18%] size-10 rounded-full border-2 border-white/15" />
-              <span className="animate-float-slow absolute right-[26%] top-[46%] size-5 rounded-full border-2 border-white/15" />
-              <span className="animate-float absolute bottom-[12%] left-[8%] size-7 rounded-full border-2 border-white/15" />
+              <span className="animate-float absolute right-[12%] top-[18%] size-10 rounded-full border-2 border-line/15" />
+              <span className="animate-float-slow absolute right-[26%] top-[46%] size-5 rounded-full border-2 border-line/15" />
+              <span className="animate-float absolute bottom-[12%] left-[8%] size-7 rounded-full border-2 border-line/15" />
             </div>
 
             <div className="relative">
               {/* Depth + timer */}
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                  <span className="pixel-label text-cream/65">Current depth</span>
-                  <p className="mt-1 font-pixel text-5xl font-bold leading-none text-sun sm:text-6xl">
+                  <span className="pixel-label text-ink-faint">Current depth</span>
+                  <p className="mt-1 font-pixel text-5xl font-bold leading-none text-ink sm:text-6xl">
                     {new Intl.NumberFormat('en-US').format(depth)}
-                    <span className="ml-1 text-2xl text-cream/80">m</span>
+                    <span className="ml-1 text-2xl text-ink-soft">m</span>
                   </p>
-                  <span className="mt-2 inline-flex items-center gap-2 rounded-full border-2 border-cream/20 bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-cream/85">
+                  <span className="chip mt-2 border-line bg-surface text-ink">
                     <WavesIcon size={14} weight="bold" aria-hidden="true" />
                     {zone}
                   </span>
                 </div>
 
                 <div className="flex flex-col items-center gap-1.5">
-                  <span className="pixel-label text-cream/65">Time left</span>
-                  <div className="rounded-full border-2 border-cream/20 bg-surface p-1.5">
+                  <span className="pixel-label text-ink-faint">Time left</span>
+                  <div className="rounded-full border-2 border-line bg-surface p-1.5">
                     <DiveTimer
                       durationMs={DIVE_CONFIG.promptMs}
                       running={feedback === null}
@@ -561,7 +506,7 @@ export default function PokeDive() {
               {/* Depth gauge */}
               <div className="mt-5">
                 <div
-                  className="relative h-5 overflow-hidden rounded-full border-2 border-cream/25 bg-white/10"
+                  className="relative h-5 overflow-hidden rounded-full border-2 border-line bg-surface"
                   role="progressbar"
                   aria-label="Depth progress"
                   aria-valuemin={0}
@@ -569,11 +514,11 @@ export default function PokeDive() {
                   aria-valuenow={depth}
                 >
                   <div
-                    className="h-full rounded-r-full bg-[linear-gradient(90deg,#38bdf8_0%,#fde047_100%)] transition-[width] duration-500"
+                    className="h-full rounded-r-full bg-brand transition-[width] duration-500"
                     style={{ width: `${progress}%` }}
                   />
                 </div>
-                <div className="mt-1.5 flex justify-between font-pixel text-[11px] font-semibold uppercase tracking-wider text-cream/60">
+                <div className="mt-1.5 flex justify-between font-pixel text-[11px] font-semibold uppercase tracking-wider text-ink-faint">
                   <span>0 m</span>
                   <span>3,500 m</span>
                   <span>7,000 m</span>
@@ -591,7 +536,7 @@ export default function PokeDive() {
                         ? 'bg-danger'
                         : index === promptIndex
                           ? 'bg-sun'
-                          : 'bg-white/20';
+                          : 'bg-surface-3';
                   return (
                     <li
                       key={prompt.id}
@@ -605,14 +550,14 @@ export default function PokeDive() {
               </ol>
 
               {/* Prompt card */}
-              <div className="mt-5 rounded-3xl border-2 border-cream/25 bg-white/10 p-4 sm:p-6">
+              <div className="mt-5 rounded-3xl border-2 border-line-soft bg-surface p-4 sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="pixel-label text-cream/65">
+                  <span className="pixel-label text-ink-faint">
                     Prompt {promptIndex + 1} of {prompts.length}
                   </span>
                   {currentPrompt.type && <TypeBadge type={currentPrompt.type} size="md" />}
                 </div>
-                <h2 className="mt-2 font-display text-3xl font-extrabold leading-[1.05] tracking-tight text-cream sm:text-4xl">
+                <h2 className="mt-2 font-display text-3xl font-extrabold leading-[1.05] tracking-tight text-ink sm:text-4xl">
                   Name {currentPrompt.label}.
                 </h2>
 

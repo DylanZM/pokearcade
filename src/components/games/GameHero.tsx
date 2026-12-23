@@ -25,7 +25,7 @@ interface GameHeroProps {
   description: string;
 }
 
-/** Small themed illustration shown on the right side of each game banner. */
+/** Small themed illustration shown on the right side of each game header. */
 function HeroArt({ slug }: { slug: GameSlug }) {
   if (slug === 'higher-or-lower') {
     return (
@@ -63,13 +63,13 @@ function HeroArt({ slug }: { slug: GameSlug }) {
 
   if (slug === 'whos-that-pokemon') {
     return (
-      <div className="relative flex h-[132px] w-[220px] items-center justify-center overflow-hidden rounded-2xl border-2 border-line bg-[#bcd6ff] shadow-hard">
+      <div className="relative flex h-[132px] w-[220px] items-center justify-center overflow-hidden rounded-2xl border-2 border-line bg-surface-2 shadow-hard">
         <div className="halftone absolute inset-0 opacity-50" />
-        <span className="absolute inset-x-0 top-0 flex items-center justify-between border-b-2 border-line/20 bg-white/60 px-3 py-1 font-pixel text-[9px] font-bold uppercase tracking-[0.14em] text-[#0b1b3a]">
+        <span className="absolute inset-x-0 top-0 flex items-center justify-between border-b-2 border-line/20 bg-surface/80 px-3 py-1 font-pixel text-[9px] font-bold uppercase tracking-[0.14em] text-ink">
           <span>Channel 02</span>
           <span>Live clue</span>
         </span>
-        <span className="absolute select-none font-display text-7xl font-extrabold leading-none text-white/65">
+        <span className="absolute select-none font-display text-7xl font-extrabold leading-none text-line-soft">
           ?
         </span>
         <img
@@ -131,13 +131,11 @@ function HeroArt({ slug }: { slug: GameSlug }) {
           <span className="pixel-label mb-1 text-ink-faint">super effective</span>
         </div>
         <div className="flex items-center gap-1.5">
-          {['#64748b', '#7dd3fc', '#86efac', '#e2e8f0', '#fdba74', '#fda4af'].map((color) => (
-            <span
-              key={color}
-              className="size-3.5 rounded-md border-2 border-line"
-              style={{ backgroundColor: color }}
-            />
-          ))}
+          {['bg-line-soft', 'bg-sun', 'bg-success', 'bg-surface-3', 'bg-brand', 'bg-danger'].map(
+            (tone) => (
+              <span key={tone} className={`size-3.5 rounded-md border-2 border-line ${tone}`} />
+            ),
+          )}
         </div>
       </div>
     );
@@ -207,18 +205,18 @@ function HeroArt({ slug }: { slug: GameSlug }) {
   }
 
   return (
-    <div className="relative flex h-[136px] w-[220px] items-center justify-center overflow-hidden rounded-2xl border-2 border-line bg-[#072a42] shadow-hard">
-      <div className="dive-art-waves absolute inset-0 opacity-70" />
+    <div className="relative flex h-[136px] w-[220px] items-center justify-center overflow-hidden rounded-2xl border-2 border-line bg-night shadow-hard">
+      <div className="halftone absolute inset-0 opacity-25" />
       <span
-        className="dive-sonar absolute size-24 rounded-full border-2 border-dashed border-[#7dd3fc]/45"
+        className="dive-sonar absolute size-24 rounded-full border-2 border-dashed border-sun/45"
         aria-hidden="true"
       />
       <img
         src={dragoniteArt.src}
         alt=""
-        className="relative z-10 size-20 object-contain drop-shadow-[0_8px_0_rgba(2,16,25,0.35)]"
+        className="relative z-10 size-20 object-contain drop-shadow-[0_8px_0_rgba(0,0,0,0.35)]"
       />
-      <span className="absolute bottom-2 left-1/2 z-10 -translate-x-1/2 rounded-full border-2 border-sun/70 bg-[#062335] px-2.5 py-0.5 font-pixel text-[9px] font-bold uppercase tracking-[0.1em] text-sun">
+      <span className="absolute bottom-2 left-1/2 z-10 -translate-x-1/2 rounded-full border-2 border-sun/70 bg-night px-2.5 py-0.5 font-pixel text-[9px] font-bold uppercase tracking-[0.1em] text-sun">
         0 m → 7,000 m
       </span>
     </div>
@@ -234,27 +232,24 @@ export default function GameHero({
   description,
 }: GameHeroProps) {
   return (
-    <header className="game-hero relative mb-7 overflow-hidden rounded-[1.85rem] border-2 border-line shadow-hard">
-      <div className="halftone pointer-events-none absolute inset-0 opacity-25" aria-hidden="true" />
-      <div className="relative flex flex-col gap-6 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
-        <div className="min-w-0 max-w-2xl">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="game-hero__chip">Game {number}</span>
-            <span className="pixel-label text-ink-soft">{kicker}</span>
-          </div>
-          <h1
-            id={titleId}
-            className="mt-3 font-display text-4xl font-extrabold leading-[0.92] tracking-tight text-ink sm:text-5xl lg:text-[3.6rem]"
-          >
-            {title}
-          </h1>
-          <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-ink-soft sm:text-base">
-            {description}
-          </p>
+    <header className="animate-fade-up relative mb-7 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="min-w-0 max-w-2xl">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="chip border-line bg-night text-sun">Game {number}</span>
+          <span className="pixel-label text-ink-faint">{kicker}</span>
         </div>
-        <div className="hidden shrink-0 sm:block">
-          <HeroArt slug={slug} />
-        </div>
+        <h1
+          id={titleId}
+          className="mt-3 font-display text-5xl font-extrabold leading-[0.95] tracking-tight text-ink sm:text-6xl"
+        >
+          {title}
+        </h1>
+        <p className="mt-2.5 max-w-xl text-[15px] leading-relaxed text-ink-soft sm:text-base">
+          {description}
+        </p>
+      </div>
+      <div className="animate-float-slow hidden shrink-0 sm:block">
+        <HeroArt slug={slug} />
       </div>
     </header>
   );

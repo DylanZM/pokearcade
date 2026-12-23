@@ -810,6 +810,22 @@
     animation: spin 12s linear infinite;
   }
 
+  .animate-drift {
+    animation: drift 18s linear infinite;
+  }
+
+  .animate-float-soft {
+    animation: float-soft 4.5s ease-in-out infinite;
+  }
+
+  .icon-wiggle {
+    transition: transform 180ms ease;
+  }
+
+  .group:hover .icon-wiggle {
+    animation: wiggle 520ms ease;
+  }
+
   .text-balance {
     text-wrap: balance;
   }
@@ -930,6 +946,38 @@
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@keyframes drift {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 42px 28px;
+  }
+}
+
+@keyframes float-soft {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes wiggle {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  30% {
+    transform: rotate(-8deg);
+  }
+  60% {
+    transform: rotate(6deg);
   }
 }
 

@@ -402,11 +402,11 @@ export default function GamesPage() {
         {/* Hub hero */}
         <section className="relative overflow-hidden border-b-2 border-line">
           <div
-            className="halftone pointer-events-none absolute inset-0 opacity-50 [mask-image:linear-gradient(to_bottom,black,transparent_88%)]"
+            className="halftone animate-drift pointer-events-none absolute inset-0 opacity-50 [mask-image:linear-gradient(to_bottom,black,transparent_88%)]"
             aria-hidden="true"
           />
           <div
-            className="pointer-events-none absolute -left-32 top-10 size-80 rounded-full border-[2.5rem] border-sun/35"
+            className="animate-float-slow pointer-events-none absolute -left-32 top-10 size-80 rounded-full border-[2.5rem] border-sun/35"
             aria-hidden="true"
           />
           <div className="relative mx-auto max-w-[1240px] px-5 pb-12 pt-10 sm:px-8 lg:pb-16 lg:pt-14">
@@ -573,13 +573,14 @@ export default function GamesPage() {
             </div>
 
             <div className="mt-9 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-12">
-              {GAMES.map((game) => {
+              {GAMES.map((game, index) => {
                 const GameIcon = game.icon;
                 return (
                   <Link
                     key={game.slug}
                     to={`/games/${game.slug}`}
-                    className={`${CARD_SHELL} ${CARD_SPAN[game.slug]} cabinet-card cabinet-card--${game.theme}`}
+                    className={`${CARD_SHELL} ${CARD_SPAN[game.slug]} cabinet-card cabinet-card--${game.theme} animate-fade-up`}
+                    style={{ animationDelay: `${index * 70}ms` }}
                   >
                     <CabinetArt slug={game.slug} />
 
@@ -587,7 +588,7 @@ export default function GamesPage() {
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex min-w-0 items-center gap-3">
                           <span
-                            className={`flex size-11 shrink-0 items-center justify-center rounded-2xl border-2 border-line shadow-hard-sm ${game.accent}`}
+                            className={`icon-wiggle flex size-11 shrink-0 items-center justify-center rounded-2xl border-2 border-line shadow-hard-sm ${game.accent}`}
                             aria-hidden="true"
                           >
                             <GameIcon size={22} weight="bold" />

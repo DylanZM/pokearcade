@@ -60,15 +60,15 @@ export default function HomePage() {
         {/* Hero */}
         <section className="relative overflow-hidden border-b-2 border-line">
           <div
-            className="halftone pointer-events-none absolute inset-0 opacity-60 [mask-image:linear-gradient(to_bottom,black,transparent_82%)]"
+            className="halftone animate-drift pointer-events-none absolute inset-0 opacity-60 [mask-image:linear-gradient(to_bottom,black,transparent_82%)]"
             aria-hidden="true"
           />
           <div
-            className="pointer-events-none absolute -left-36 top-16 size-[22rem] rounded-full border-[3rem] border-brand/15"
+            className="animate-float-slow pointer-events-none absolute -left-36 top-16 size-[22rem] rounded-full border-[3rem] border-brand/15"
             aria-hidden="true"
           />
           <div
-            className="pointer-events-none absolute -right-24 bottom-[-8rem] size-[24rem] rounded-full border-[2.5rem] border-sun/30"
+            className="animate-float pointer-events-none absolute -right-24 bottom-[-8rem] size-[24rem] rounded-full border-[2.5rem] border-sun/30"
             aria-hidden="true"
           />
           <div className="relative mx-auto max-w-[1240px] px-5 pb-14 pt-11 sm:px-8 lg:pb-20 lg:pt-16">
@@ -347,11 +347,11 @@ export default function HomePage() {
               </div>
 
               <ol className="grid gap-3">
-                {GAMES.map((game) => {
+                {GAMES.map((game, index) => {
                   const GameIcon = game.icon;
                   const best = scores ? scores.records[RECORD_META[game.slug].key] : null;
                   return (
-                    <li key={game.slug}>
+                    <li key={game.slug} className="animate-fade-up" style={{ animationDelay: `${index * 55}ms` }}>
                       <Link
                         to={`/games/${game.slug}`}
                         className="home-index-row group flex items-center gap-3.5 overflow-hidden rounded-2xl border-2 border-line bg-surface py-3.5 pl-5 pr-4 text-ink no-underline sm:gap-4 sm:pl-6 sm:pr-5"
@@ -361,7 +361,7 @@ export default function HomePage() {
                           {game.number}
                         </span>
                         <span
-                          className={`flex size-11 shrink-0 items-center justify-center rounded-2xl border-2 border-line shadow-hard-sm sm:size-12 ${game.accent}`}
+                          className={`icon-wiggle flex size-11 shrink-0 items-center justify-center rounded-2xl border-2 border-line shadow-hard-sm sm:size-12 ${game.accent}`}
                           aria-hidden="true"
                         >
                           <GameIcon size={22} weight="bold" />
