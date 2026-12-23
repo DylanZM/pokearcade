@@ -28,7 +28,8 @@ import {
   STAT_META,
   loadDexEntries,
   loadPokedex,
-  versionedNumber,
+  pokemonNumber,
+  preloadSprite,
   type DexEntries,
   type Pokemon,
 } from '@/lib/pokemon';
@@ -183,6 +184,14 @@ export default function WhoIsThat() {
   }, []);
 
   useEffect(() => clearTimer, [clearTimer]);
+
+  // Warm the reveal/reward sprite while the round is on screen so it is already
+  // cached when the answer is shown next to the name.
+  useEffect(() => {
+    if (!target) return;
+    preloadSprite(target.spriteId, 'artwork');
+    if (mode === 'pixel') preloadSprite(target.spriteId, 'pixel');
+  }, [mode, target]);
 
   const startRun = useCallback(
     (nextMode: WhoIsThatMode) => {
@@ -524,7 +533,7 @@ export default function WhoIsThat() {
                       {summary.target.name}
                     </p>
                     <p className="text-sm text-ink-soft">
-                      {versionedNumber(summary.target.id)} · {summary.target.genus}
+                      {pokemonNumber(summary.target)} · {summary.target.genus}
                     </p>
                   </div>
                 </div>

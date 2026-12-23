@@ -56,16 +56,21 @@ export default function Sprite({
       ) : (
         <img
           key={src}
+          ref={(node) => {
+            // Cached images can finish before React attaches onLoad.
+            if (node?.complete && node.naturalWidth > 0) setLoaded(true);
+          }}
           src={src}
           alt={alt}
           draggable={false}
-          decoding="async"
+          decoding={eager ? 'sync' : 'async'}
           loading={eager ? 'eager' : 'lazy'}
+          fetchPriority={eager ? 'high' : 'auto'}
           onLoad={() => setLoaded(true)}
           onError={() => setSourceIndex((current) => current + 1)}
-          className={`h-full w-full object-contain transition-opacity duration-200 ${
-            loaded ? 'opacity-100' : 'opacity-0'
-          } ${imgClassName}`}
+          className={`h-full w-full object-contain ${
+            eager ? '' : 'transition-opacity duration-150'
+          } ${loaded ? 'opacity-100' : 'opacity-0'} ${imgClassName}`}
           style={kind === 'pixel' ? { imageRendering: 'pixelated' } : undefined}
         />
       )}

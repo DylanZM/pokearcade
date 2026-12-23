@@ -145,6 +145,42 @@ describe('name normalization and autocomplete', () => {
     expect(searchPokemon(pool, '025')[0]?.id).toBe(25);
   });
 
+  test('finds forms by name and by their species dex number', () => {
+    expect(searchPokemon(pool, 'mega charizard x')[0]?.name).toBe('Mega Charizard X');
+    expect(searchPokemon(pool, 'raichu alola')[0]?.name).toBe('Alolan Raichu');
+    expect(searchPokemon(pool, 'pikachu gmax')[0]?.name).toBe('Gigantamax Pikachu');
+    const six = searchPokemon(pool, '6', 8).map((pokemon) => pokemon.name);
+    expect(six[0]).toBe('Charizard');
+    expect(six).toContain('Mega Charizard X');
+    expect(six).toContain('Mega Charizard Y');
+    expect(six).toContain('Gigantamax Charizard');
+    expect(resolveAnswer(pool, 'Mega Charizard X')?.id).toBe(10034);
+  });
+
+  test('pokedex mode targets base species only because forms share field notes', () => {
+    const eligible = eligiblePool(pool, 'pokedex', entries);
+    expect(eligible.length).toBeGreaterThan(1000);
+    expect(eligible.every((pokemon) => !pokemon.form)).toBe(true);
+    expect(eligible.some((pokemon) => pokemon.slug === 'charizard-mega-x')).toBe(false);
+  });
+
+  test('stats mode skips forms whose stat spread duplicates another entry', () => {
+    const eligible = eligiblePool(pool, 'stats', entries);
+    const ids = new Set(eligible.map((pokemon) => pokemon.id));
+    expect(ids.has(1)).toBe(true);
+    // Pikachu shares its stat spread with Gigantamax Pikachu, so neither is fair here.
+    expect(ids.has(25)).toBe(false);
+    expect(ids.has(10199)).toBe(false);
+    expect(ids.has(10034)).toBe(true);
+
+    const signatures = new Set<string>();
+    for (const pokemon of eligible) {
+      const signature = pokemon.stats.join('-');
+      expect(signatures.has(signature)).toBe(false);
+      signatures.add(signature);
+    }
+  });
+
   test('respects the result limit', () => {
     expect(searchPokemon(pool, 'a', 5)).toHaveLength(5);
     expect(searchPokemon(pool, 'a', 100)).toHaveLength(100);

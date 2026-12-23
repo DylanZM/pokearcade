@@ -86,14 +86,34 @@ export function pixelBlocksForHints(hintsUsed: number): number {
   return PIXEL_STAGE_BLOCKS[index];
 }
 
-/** Pokédex mode only targets Pokémon that actually have a pre-censored entry. */
+function statsSignature(pokemon: Pokemon): string {
+  return pokemon.stats.join('-');
+}
+
+/**
+ * Pokédex mode only uses base species because alternate forms share their
+ * species' field notes, so a form target would have an identical clue to its
+ * base species. Stats mode can only use Pokémon whose six-bar profile is
+ * unique in the pool (Gigantamax forms share stats with their base species,
+ * so they would be unfair guesses there).
+ */
 export function eligiblePool(
   pool: readonly Pokemon[],
   mode: WhoIsThatMode,
   entries: DexEntries,
 ): Pokemon[] {
-  if (mode !== 'pokedex') return [...pool];
-  return pool.filter((pokemon) => Boolean(entries[String(pokemon.id)]));
+  if (mode === 'pokedex') {
+    return pool.filter((pokemon) => !pokemon.form && Boolean(entries[String(pokemon.id)]));
+  }
+  if (mode === 'stats') {
+    const counts = new Map<string, number>();
+    for (const pokemon of pool) {
+      const signature = statsSignature(pokemon);
+      counts.set(signature, (counts.get(signature) ?? 0) + 1);
+    }
+    return pool.filter((pokemon) => counts.get(statsSignature(pokemon)) === 1);
+  }
+  return [...pool];
 }
 
 export function pickQuizTarget(
@@ -231,17 +251,22 @@ export function searchPokemon(
     }
 
     if (isNumeric) {
-      const id = String(pokemon.id);
+      // Forms share their species' National Dex number; the base species wins
+      // ties, and forms still appear when the number matches their dexNo.
+      const isBase = pokemon.id === pokemon.dexNo;
+      const id = String(pokemon.dexNo);
       const paddedId = id.padStart(4, '0');
-      if (id === numericValue) score = Math.min(score, 0);
-      else if (id.startsWith(numericValue)) score = Math.min(score, 2);
-      else if (paddedId.startsWith(paddedNumeric)) score = Math.min(score, 2);
+      if (id === numericValue) score = Math.min(score, isBase ? 0 : 1);
+      else if (id.startsWith(numericValue)) score = Math.min(score, isBase ? 1 : 2);
+      else if (paddedId.startsWith(paddedNumeric)) score = Math.min(score, isBase ? 1 : 2);
     }
 
     if (Number.isFinite(score)) ranked.push({ pokemon, score });
   }
 
-  ranked.sort((a, b) => a.score - b.score || a.pokemon.id - b.pokemon.id);
+  ranked.sort(
+    (a, b) => a.score - b.score || a.pokemon.dexNo - b.pokemon.dexNo || a.pokemon.id - b.pokemon.id,
+  );
   return ranked.slice(0, limit).map((entry) => entry.pokemon);
 }
 
