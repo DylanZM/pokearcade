@@ -58,6 +58,8 @@ type RawSpecies = {
   }>;
   capture_rate: number;
   generation: NamedResource;
+  is_legendary: boolean;
+  is_mythical: boolean;
   varieties: Array<{ is_default: boolean; pokemon: NamedResource }>;
   evolution_chain: { url: string } | null;
 };
@@ -390,6 +392,8 @@ async function main() {
       weight: pokemon.weight,
       capture: species.capture_rate,
       gen: idFromUrl(species.generation.url),
+      legendary: species.is_legendary,
+      mythical: species.is_mythical,
       evo: evoIds,
     });
   }
@@ -427,6 +431,8 @@ async function main() {
       weight: pokemon.weight,
       capture: species.capture_rate,
       gen: idFromUrl(species.generation.url),
+      legendary: species.is_legendary,
+      mythical: species.is_mythical,
       evo: evoIds,
     });
 

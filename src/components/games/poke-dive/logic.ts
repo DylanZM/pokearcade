@@ -107,6 +107,18 @@ const SPECIAL_PROMPTS: DivePrompt[] = [
     matches: (pokemon) => pokemon.stats[0] >= 100,
   },
   {
+    id: 'legendary',
+    label: 'a Legendary Pokémon',
+    kind: 'special',
+    matches: (pokemon) => pokemon.legendary,
+  },
+  {
+    id: 'mythical',
+    label: 'a Mythical Pokémon',
+    kind: 'special',
+    matches: (pokemon) => pokemon.mythical,
+  },
+  {
     id: 'mega-form',
     label: 'a Mega-Evolved Pokémon',
     kind: 'special',

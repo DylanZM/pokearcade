@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { createRng } from '@/lib/random';
+import { matchPokemonName } from '@/lib/pokemon-name';
 import { pool, pokemonById } from '@/test/fixtures';
 import {
   DIVE_CONFIG,
@@ -50,6 +51,32 @@ describe('prompt catalog', () => {
     const regionalAnswers = validAnswers(pool, regional);
     expect(regionalAnswers.length).toBeGreaterThanOrEqual(DIVE_CONFIG.minAnswers);
     expect(regionalAnswers.every((pokemon) => pokemon.form === 'regional')).toBe(true);
+  });
+
+  test('offers Legendary and Mythical prompts', () => {
+    const legendary = promptById('legendary');
+    const mythical = promptById('mythical');
+
+    const legendaryAnswers = validAnswers(pool, legendary);
+    expect(legendaryAnswers.length).toBeGreaterThanOrEqual(DIVE_CONFIG.minAnswers);
+    expect(legendaryAnswers.every((pokemon) => pokemon.legendary)).toBe(true);
+    expect(legendaryAnswers.some((pokemon) => pokemon.name === 'Mewtwo')).toBe(true);
+
+    const mythicalAnswers = validAnswers(pool, mythical);
+    expect(mythicalAnswers.length).toBeGreaterThanOrEqual(DIVE_CONFIG.minAnswers);
+    expect(mythicalAnswers.every((pokemon) => pokemon.mythical)).toBe(true);
+    expect(mythicalAnswers.some((pokemon) => pokemon.name === 'Mew')).toBe(true);
+  });
+
+  test('accepts a near-miss spelling like Mewto for a Legendary prompt', () => {
+    const legendary = promptById('legendary');
+    const match = matchPokemonName(pool, 'Mewto');
+    expect(match.kind).toBe('fuzzy');
+    if (match.kind !== 'fuzzy') return;
+
+    expect(match.pokemon.name).toBe('Mewtwo');
+    expect(legendary.matches(match.pokemon)).toBe(true);
+    expect(scoreAnswer(pool, legendary, match.pokemon)).not.toBeNull();
   });
 });
 

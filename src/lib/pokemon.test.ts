@@ -77,4 +77,27 @@ describe('expanded dex dataset', () => {
     expect(pokemonNumber(megaCharizardX)).toBe('#0006');
     expect(pokemonNumber(charizard)).toBe('#0006');
   });
+
+  test('keeps legendary and mythical flags for species and their forms', () => {
+    expect(pool.find((pokemon) => pokemon.id === 150)).toMatchObject({
+      name: 'Mewtwo',
+      legendary: true,
+      mythical: false,
+    });
+    expect(pool.find((pokemon) => pokemon.id === 151)).toMatchObject({
+      name: 'Mew',
+      legendary: false,
+      mythical: true,
+    });
+    expect(pool.find((pokemon) => pokemon.slug === 'mewtwo-mega-x')).toMatchObject({
+      name: 'Mega Mewtwo X',
+      legendary: true,
+      mythical: false,
+    });
+    expect(pool.find((pokemon) => pokemon.id === 25)).toMatchObject({
+      name: 'Pikachu',
+      legendary: false,
+      mythical: false,
+    });
+  });
 });

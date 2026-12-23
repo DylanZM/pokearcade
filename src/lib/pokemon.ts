@@ -55,6 +55,9 @@ export interface Pokemon {
   weight: number;
   capture: number;
   gen: number;
+  /** PokeAPI legendary/mythical species flags; alternate forms inherit them. */
+  legendary: boolean;
+  mythical: boolean;
   /** National Dex ids of every species in this evolution family. */
   evo: number[];
 }

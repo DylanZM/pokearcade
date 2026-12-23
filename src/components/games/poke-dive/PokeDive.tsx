@@ -15,11 +15,10 @@ import {
 } from '@phosphor-icons/react';
 import LoadError from '@/components/ui/LoadError';
 import TypeBadge from '@/components/ui/TypeBadge';
-import PokemonAutocomplete from '@/components/games/whos-that-pokemon/PokemonAutocomplete';
-import { matchesPokemon } from '@/components/games/whos-that-pokemon/logic';
+import PokemonNameField from '@/components/games/PokemonNameField';
+import { formatCandidateList, matchPokemonName } from '@/lib/pokemon-name';
 import { STORAGE_KEYS, readBest, readRaw, saveBest, writeRaw } from '@/lib/storage';
 import { usePokedex } from '@/lib/usePokedex';
-import type { Pokemon } from '@/lib/pokemon';
 import DiveTimer from './DiveTimer';
 import {
   formatCountdown,
@@ -43,6 +42,8 @@ type Phase = 'setup' | 'playing' | 'gameover';
 interface DiveHistoryEntry {
   prompt: DivePrompt;
   answerName: string | null;
+  /** Set when a forgiving name match accepted a near-miss spelling. */
+  typedName?: string;
   gained: number;
   tier: string | null;
 }
@@ -75,7 +76,6 @@ export default function PokeDive() {
   const [history, setHistory] = useState<DiveHistoryEntry[]>([]);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [query, setQuery] = useState('');
-  const [selectedId, setSelectedId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [best, setBest] = useState(0);
   const [result, setResult] = useState<DiveResult | null>(null);
@@ -176,7 +176,6 @@ export default function PokeDive() {
         resolvedRef.current = false;
         setPromptIndex(currentIndex + 1);
         setQuery('');
-        setSelectedId(null);
         setError(null);
         setFeedback(null);
       }
@@ -212,7 +211,6 @@ export default function PokeDive() {
     setHistory([]);
     setFeedback(null);
     setQuery('');
-    setSelectedId(null);
     setError(null);
     setResult(null);
     setBest(readBest(STORAGE_KEYS.pokeDive));
@@ -239,7 +237,6 @@ export default function PokeDive() {
     setHistory([]);
     setFeedback(null);
     setQuery('');
-    setSelectedId(null);
     setError(null);
     setResult(null);
     setPhase('setup');
@@ -267,26 +264,32 @@ export default function PokeDive() {
     const prompt = prompts[promptIndex];
     if (!prompt) return;
 
-    let answer: Pokemon | null = null;
-    if (selectedId !== null) {
-      answer = pool.find((pokemon) => pokemon.id === selectedId) ?? null;
+    const rawQuery = query.trim();
+    if (rawQuery.length === 0) {
+      setError('Type a Pokémon name first.');
+      return;
     }
-    if (!answer && query.trim().length > 0) {
-      answer = pool.find((pokemon) => matchesPokemon(pokemon, query)) ?? null;
+    const match = matchPokemonName(pool, rawQuery);
+    if (match.kind === 'none') {
+      setError(`We don’t recognize “${rawQuery}”. Check the spelling and try again.`);
+      return;
     }
-    if (!answer) {
+    if (match.kind === 'ambiguous') {
       setError(
-        query.trim().length === 0
-          ? 'Type a Pokémon name first.'
-          : 'Pick a Pokémon from the suggestions.',
+        `“${rawQuery}” could mean ${formatCandidateList(match.candidates)}. Type a little more.`,
       );
       return;
     }
+    const answer = match.pokemon;
+    const corrected = match.kind === 'fuzzy';
 
     if (!prompt.matches(answer)) {
-      setError(`${answer.name} does not fit this prompt. Wrong guesses are free — keep digging!`);
+      setError(
+        corrected
+          ? `“${rawQuery}” counted as ${answer.name}, which doesn’t fit this prompt. Wrong guesses are free — keep digging!`
+          : `${answer.name} doesn’t fit this prompt. Wrong guesses are free — keep digging!`,
+      );
       setQuery('');
-      setSelectedId(null);
       return;
     }
 
@@ -297,14 +300,19 @@ export default function PokeDive() {
     }
 
     setQuery('');
-    setSelectedId(null);
     completePrompt(
-      { prompt, answerName: answer.name, gained: score.depth, tier: score.tier },
+      {
+        prompt,
+        answerName: answer.name,
+        typedName: corrected ? rawQuery : undefined,
+        gained: score.depth,
+        tier: score.tier,
+      },
       promptIndex,
       {
         kind: 'success',
         title: `${answer.name} fits! +${formatMetres(score.depth)}`,
-        detail: `${score.tier} pick — the sub dives deeper.`,
+        detail: `${corrected ? `“${rawQuery}” counted as ${answer.name}. ` : ''}${score.tier} pick — the sub dives deeper.`,
       },
       1600,
     );
@@ -379,9 +387,9 @@ export default function PokeDive() {
           <div className="p-5 sm:p-7">
             <p className="max-w-2xl text-[15px] leading-relaxed text-ink-soft">
               You get {DIVE_CONFIG.prompts} prompts and {DIVE_CONFIG.promptMs / 1000} seconds each.
-              Type any Pokémon that fits the prompt and lock it in. Obvious answers keep you near
-              the surface; rare answers pull the sub much deeper. Wrong guesses are free while the
-              clock runs.
+              Type any Pokémon that fits the prompt and lock it in. Typos within a letter or two
+              are forgiven. Obvious answers keep you near the surface; rare answers pull the sub
+              much deeper. Wrong guesses are free while the clock runs.
             </p>
 
             <div className="mt-5 grid gap-3 sm:grid-cols-3">
@@ -656,18 +664,15 @@ export default function PokeDive() {
                   <form onSubmit={handleSubmit} className="mt-4 rounded-2xl bg-surface p-4 text-ink sm:p-5" noValidate>
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
                       <div className="min-w-0 flex-1">
-                        <PokemonAutocomplete
-                          pool={pool ?? []}
-                          query={query}
-                          onQueryChange={setQuery}
-                          selectedId={selectedId}
-                          onSelect={(pokemon) => {
-                            setSelectedId(pokemon?.id ?? null);
-                            if (pokemon) setError(null);
+                        <PokemonNameField
+                          value={query}
+                          onChange={(value) => {
+                            setQuery(value);
+                            if (error) setError(null);
                           }}
                           error={error}
                           label="Your answer"
-                          helper="Type a name and pick it from the list. Wrong guesses are free while the clock runs."
+                          helper="Type a name and lock it in. Typos within a letter or two are forgiven, and wrong guesses are free while the clock runs."
                           placeholder="e.g. Magikarp"
                         />
                       </div>
@@ -747,7 +752,14 @@ export default function PokeDive() {
                     <span className="flex items-center gap-2 text-sm font-bold">
                       {entry.answerName ? (
                         <>
-                          <span className="text-ink-soft">{entry.answerName}</span>
+                          <span className="text-ink-soft">
+                            {entry.answerName}
+                            {entry.typedName && (
+                              <span className="block text-xs font-semibold text-ink-faint">
+                                typed “{entry.typedName}”
+                              </span>
+                            )}
+                          </span>
                           <span className="chip border-transparent bg-success-soft text-success">
                             +{formatMetres(entry.gained)}
                           </span>

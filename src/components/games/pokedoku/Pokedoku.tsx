@@ -14,8 +14,8 @@ import {
 import LoadError from '@/components/ui/LoadError';
 import Sprite from '@/components/ui/Sprite';
 import TypeBadge from '@/components/ui/TypeBadge';
-import PokemonAutocomplete from '@/components/games/whos-that-pokemon/PokemonAutocomplete';
-import { matchesPokemon } from '@/components/games/whos-that-pokemon/logic';
+import PokemonNameField from '@/components/games/PokemonNameField';
+import { formatCandidateList, matchPokemonName } from '@/lib/pokemon-name';
 import { STORAGE_KEYS, readBest, saveBest } from '@/lib/storage';
 import { usePokedex } from '@/lib/usePokedex';
 import type { Pokemon } from '@/lib/pokemon';
@@ -91,7 +91,6 @@ export default function Pokedoku() {
   const [filled, setFilled] = useState<Record<number, Pokemon>>({});
   const [selectedCell, setSelectedCell] = useState<number | null>(0);
   const [query, setQuery] = useState('');
-  const [selectedId, setSelectedId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [lives, setLives] = useState(START_LIVES);
   const [solvedCount, setSolvedCount] = useState(0);
@@ -130,7 +129,6 @@ export default function Pokedoku() {
       setSelectedCell(null);
       setModalOpen(false);
       setQuery('');
-      setSelectedId(null);
       setError(null);
       setFeedback(null);
       setResult(null);
@@ -162,7 +160,6 @@ export default function Pokedoku() {
     setSelectedCell(null);
     setModalOpen(false);
     setQuery('');
-    setSelectedId(null);
     setError(null);
     setFeedback(null);
     setResult(null);
@@ -177,21 +174,23 @@ export default function Pokedoku() {
     const row = Math.floor(selectedCell / GRID_SIZE);
     const col = selectedCell % GRID_SIZE;
 
-    let answer: Pokemon | null = null;
-    if (selectedId !== null) {
-      answer = pool.find((pokemon) => pokemon.id === selectedId) ?? null;
+    const rawQuery = query.trim();
+    if (rawQuery.length === 0) {
+      setError('Type a Pokémon name first.');
+      return;
     }
-    if (!answer && query.trim().length > 0) {
-      answer = pool.find((pokemon) => matchesPokemon(pokemon, query)) ?? null;
+    const match = matchPokemonName(pool, rawQuery);
+    if (match.kind === 'none') {
+      setError(`We don’t recognize “${rawQuery}”. Check the spelling and try again.`);
+      return;
     }
-    if (!answer) {
+    if (match.kind === 'ambiguous') {
       setError(
-        query.trim().length === 0
-          ? 'Type a Pokémon name first.'
-          : 'Pick a Pokémon from the suggestions.',
+        `“${rawQuery}” could mean ${formatCandidateList(match.candidates)}. Type a little more.`,
       );
       return;
     }
+    const answer = match.pokemon;
 
     const check = checkAnswer(puzzle, answer, row, col, usedIds);
     if (!check.ok) {
@@ -210,9 +209,14 @@ export default function Pokedoku() {
     const nextFilled = { ...filled, [selectedCell]: answer };
     setFilled(nextFilled);
     setQuery('');
-    setSelectedId(null);
     setError(null);
-    setFeedback({ correct: true, message: `${answer.name} locked in!` });
+    setFeedback({
+      correct: true,
+      message:
+        match.kind === 'fuzzy'
+          ? `${answer.name} locked in! (“${rawQuery}” counted as ${answer.name})`
+          : `${answer.name} locked in!`,
+    });
 
     const nextCount = Object.keys(nextFilled).length;
     if (nextCount >= GRID_CELLS) {
@@ -228,7 +232,6 @@ export default function Pokedoku() {
     setModalOpen(false);
     setSelectedCell(null);
     setQuery('');
-    setSelectedId(null);
     setError(null);
   };
 
@@ -435,7 +438,6 @@ export default function Pokedoku() {
                             setError(null);
                             setFeedback(null);
                             setQuery('');
-                            setSelectedId(null);
                           }}
                           aria-label={`Cell row ${row + 1}, column ${col + 1}: ${rowCategory.label} and ${puzzle.cols[col].label}${
                             answer ? `, filled with ${answer.name}` : ', empty'
@@ -586,22 +588,16 @@ export default function Pokedoku() {
                   </span>
                 </div>
 
-                <PokemonAutocomplete
-                  pool={pool ?? []}
-                  query={query}
-                  onQueryChange={(value) => {
+                <PokemonNameField
+                  value={query}
+                  onChange={(value) => {
                     setQuery(value);
                     if (error) setError(null);
-                  }}
-                  selectedId={selectedId}
-                  onSelect={(pokemon) => {
-                    setSelectedId(pokemon?.id ?? null);
-                    if (pokemon) setError(null);
                   }}
                   error={error}
                   inputRef={answerInputRef}
                   label="Your pick for this cell"
-                  helper="Type a name and pick it from the list. Each Pokémon can be used once."
+                  helper="Type a name and lock it in. Accents and small typos are forgiven; each Pokémon can be used once."
                   placeholder="e.g. Charizard"
                 />
 

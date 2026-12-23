@@ -12,7 +12,7 @@ Seven fast, fan-made Pokémon mini-games that run entirely in the browser — bu
 4. **Type Quiz** — 60 seconds to call the exact attacking multiplier against single- and dual-type defenders.
 5. **Stat Stack** — order four Pokémon from lowest to highest for a rotating stat without losing all three lives.
 6. **Pokédoku** — fill a 3×3 grid so every pick fits both its row and column clue.
-7. **Poké Dive** — one run per local day. Answer seven prompts with any Pokémon that fits; rarer picks take your sub deeper.
+7. **Poké Dive** — one run per local day. Answer seven prompts with any Pokémon that fits; typos within a letter or two are forgiven, and rarer picks take your sub deeper.
 
 Every game draws from the same local Pokédex snapshot: **1,214 entries** — all 1,025 base species plus 189 alternate forms (97 Mega Evolutions, 34 Gigantamax forms and 58 regional forms). Records and per-game leaderboards stay in `localStorage`; there are no accounts or downloads.
 
