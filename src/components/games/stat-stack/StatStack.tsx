@@ -17,7 +17,7 @@ import {
 } from '@phosphor-icons/react';
 import LoadError from '@/components/ui/LoadError';
 import Sprite from '@/components/ui/Sprite';
-import { versionedNumber, type Pokemon } from '@/lib/pokemon';
+import { pokemonNumber, type Pokemon } from '@/lib/pokemon';
 import { STORAGE_KEYS, readBest, saveBest } from '@/lib/storage';
 import { usePokedex } from '@/lib/usePokedex';
 import {
@@ -424,7 +424,7 @@ export default function StatStack() {
                   >
                     <div className="flex w-full items-center justify-between">
                       <span className="pixel-label text-[0.6rem] text-ink-faint">
-                        {versionedNumber(card.id)}
+                        {pokemonNumber(card)}
                       </span>
                       {revealed ? (
                         <span

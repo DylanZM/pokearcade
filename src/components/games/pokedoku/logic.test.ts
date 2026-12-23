@@ -50,6 +50,25 @@ describe('category catalog', () => {
       expect(pool.some((pokemon) => entry.matches(pokemon))).toBe(true);
     }
   });
+
+  test('includes Mega Evolution, Gigantamax and regional form categories', () => {
+    const charizard = pokemonById(6);
+    const megaX = pool.find((pokemon) => pokemon.slug === 'charizard-mega-x');
+    const gmax = pool.find((pokemon) => pokemon.slug === 'pikachu-gmax');
+    const alolan = pool.find((pokemon) => pokemon.slug === 'raichu-alola');
+    if (!megaX || !gmax || !alolan) throw new Error('Missing form fixtures');
+
+    const mega = category('mega-form');
+    const gmaxCategory = category('gmax-form');
+    const regional = category('regional-form');
+
+    expect(mega.matches(megaX)).toBe(true);
+    expect(mega.matches(charizard)).toBe(false);
+    expect(gmaxCategory.matches(gmax)).toBe(true);
+    expect(gmaxCategory.matches(megaX)).toBe(false);
+    expect(regional.matches(alolan)).toBe(true);
+    expect(regional.matches(charizard)).toBe(false);
+  });
 });
 
 describe('pickPokedokuPuzzle', () => {

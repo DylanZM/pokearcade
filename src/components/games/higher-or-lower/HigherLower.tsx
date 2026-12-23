@@ -20,7 +20,7 @@ import {
 } from '@phosphor-icons/react';
 import Sprite from '@/components/ui/Sprite';
 import LoadError from '@/components/ui/LoadError';
-import { artworkUrl, versionedNumber, type Pokemon } from '@/lib/pokemon';
+import { artworkUrl, pokemonNumber, type Pokemon } from '@/lib/pokemon';
 import { readBest, saveBest } from '@/lib/storage';
 import {
   STAT_IDS,
@@ -464,7 +464,7 @@ export default function HigherLower() {
                 className="animate-pop flex flex-col items-center rounded-[1.5rem] border-2 border-line bg-surface p-4 text-center shadow-hard-sm sm:p-5"
               >
                 <div className="flex w-full items-center justify-between">
-                  <span className="pixel-label text-ink-faint">{versionedNumber(left.id)}</span>
+                  <span className="pixel-label text-ink-faint">{pokemonNumber(left)}</span>
                   <span className="pixel-label text-ink-faint">Current</span>
                 </div>
                 <Sprite
@@ -505,7 +505,7 @@ export default function HigherLower() {
                 }`}
               >
                 <div className="flex w-full items-center justify-between">
-                  <span className="pixel-label text-ink-faint">{versionedNumber(right.id)}</span>
+                  <span className="pixel-label text-ink-faint">{pokemonNumber(right)}</span>
                   <span className="pixel-label text-ink-faint">Challenger</span>
                 </div>
                 <Sprite

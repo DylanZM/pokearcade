@@ -106,6 +106,24 @@ const SPECIAL_PROMPTS: DivePrompt[] = [
     kind: 'special',
     matches: (pokemon) => pokemon.stats[0] >= 100,
   },
+  {
+    id: 'mega-form',
+    label: 'a Mega-Evolved Pokémon',
+    kind: 'special',
+    matches: (pokemon) => pokemon.form === 'mega',
+  },
+  {
+    id: 'gmax-form',
+    label: 'a Gigantamax Pokémon',
+    kind: 'special',
+    matches: (pokemon) => pokemon.form === 'gmax',
+  },
+  {
+    id: 'regional-form',
+    label: 'a regional-form Pokémon',
+    kind: 'special',
+    matches: (pokemon) => pokemon.form === 'regional',
+  },
 ];
 
 export const DIVE_PROMPTS: DivePrompt[] = [

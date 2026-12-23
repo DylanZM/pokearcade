@@ -85,7 +85,7 @@ export function buildQuestionIndex(pool: readonly Pokemon[]): QuestionIndex {
   return index;
 }
 
-/** Cached index for a given pool array so runs do not recompute 18 × 1025 pairs. */
+/** Cached index for a given pool array so runs do not recompute every 18 × pool matchup. */
 export function getQuestionIndex(pool: readonly Pokemon[]): QuestionIndex {
   const cached = indexCache.get(pool);
   if (cached) return cached;

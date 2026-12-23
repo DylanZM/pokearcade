@@ -16,7 +16,7 @@ import {
 import LoadError from '@/components/ui/LoadError';
 import Sprite from '@/components/ui/Sprite';
 import TypeBadge from '@/components/ui/TypeBadge';
-import { TYPE_META, versionedNumber } from '@/lib/pokemon';
+import { TYPE_META, pokemonNumber } from '@/lib/pokemon';
 import { STORAGE_KEYS, readBest, saveBest } from '@/lib/storage';
 import { MULTIPLIER_LABELS, type MultiplierKey } from '@/lib/type-chart';
 import { usePokedex } from '@/lib/usePokedex';
@@ -391,7 +391,7 @@ export default function TypeQuiz() {
                 />
                 <div className="min-w-0 text-left">
                   <span className="pixel-label text-ink-faint">
-                    Defender · {versionedNumber(question.defender.id)}
+                    Defender · {pokemonNumber(question.defender)}
                   </span>
                   <h3 className="font-display text-[24px] font-extrabold leading-tight text-ink sm:text-[28px]">
                     {question.defender.name}

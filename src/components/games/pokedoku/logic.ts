@@ -125,6 +125,27 @@ const SPECIAL_CATEGORIES: PokedokuCategory[] = [
     kind: 'special',
     matches: (pokemon) => pokemon.stats[0] >= 100,
   },
+  {
+    id: 'mega-form',
+    label: 'Mega Evolution',
+    shortLabel: 'Mega',
+    kind: 'special',
+    matches: (pokemon) => pokemon.form === 'mega',
+  },
+  {
+    id: 'gmax-form',
+    label: 'Gigantamax',
+    shortLabel: 'Gigantamax',
+    kind: 'special',
+    matches: (pokemon) => pokemon.form === 'gmax',
+  },
+  {
+    id: 'regional-form',
+    label: 'Regional form',
+    shortLabel: 'Regional',
+    kind: 'special',
+    matches: (pokemon) => pokemon.form === 'regional',
+  },
 ];
 
 export const POKEDOKU_CATEGORIES: PokedokuCategory[] = [

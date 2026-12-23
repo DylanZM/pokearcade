@@ -33,6 +33,24 @@ describe('prompt catalog', () => {
       expect(validAnswers(pool, prompt).length).toBeGreaterThanOrEqual(DIVE_CONFIG.minAnswers);
     }
   });
+
+  test('offers Mega Evolution, Gigantamax and regional form prompts', () => {
+    const mega = promptById('mega-form');
+    const gmax = promptById('gmax-form');
+    const regional = promptById('regional-form');
+
+    const megaAnswers = validAnswers(pool, mega);
+    expect(megaAnswers.length).toBeGreaterThanOrEqual(DIVE_CONFIG.minAnswers);
+    expect(megaAnswers.every((pokemon) => pokemon.form === 'mega')).toBe(true);
+
+    const gmaxAnswers = validAnswers(pool, gmax);
+    expect(gmaxAnswers.length).toBeGreaterThanOrEqual(DIVE_CONFIG.minAnswers);
+    expect(gmaxAnswers.every((pokemon) => pokemon.form === 'gmax')).toBe(true);
+
+    const regionalAnswers = validAnswers(pool, regional);
+    expect(regionalAnswers.length).toBeGreaterThanOrEqual(DIVE_CONFIG.minAnswers);
+    expect(regionalAnswers.every((pokemon) => pokemon.form === 'regional')).toBe(true);
+  });
 });
 
 describe('pickDivePrompts', () => {

@@ -20,7 +20,7 @@ import {
 } from '@phosphor-icons/react';
 import LoadError from '@/components/ui/LoadError';
 import Sprite from '@/components/ui/Sprite';
-import { versionedNumber, type Pokemon } from '@/lib/pokemon';
+import { pokemonNumber, type Pokemon } from '@/lib/pokemon';
 import { STORAGE_KEYS, readBest, saveBest } from '@/lib/storage';
 import { usePokedex } from '@/lib/usePokedex';
 import RoundTimer from './RoundTimer';
@@ -489,7 +489,7 @@ export default function Impostor() {
                         </kbd>
                         <span className="sr-only">Option {index + 1}.</span>
                         <span className="pixel-label ml-auto text-ink-faint">
-                          {versionedNumber(pokemon.id)}
+                          {pokemonNumber(pokemon)}
                         </span>
                       </div>
 

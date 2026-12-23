@@ -57,7 +57,7 @@ describe('quiz configuration', () => {
 });
 
 describe('question index', () => {
-  test('groups all 18 × 1025 matchups by exact quarter-unit outcome', () => {
+  test('groups every 18 × pool matchup by exact quarter-unit outcome', () => {
     const index = buildQuestionIndex(pool);
     let total = 0;
     for (const unit of UNIT_ORDER) {

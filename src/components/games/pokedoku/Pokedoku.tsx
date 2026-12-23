@@ -146,7 +146,7 @@ export default function Pokedoku() {
     let solved = readBest(key);
     if (won) {
       solved = readBest(key) + 1;
-      saveBest(key, solved);
+      saveBest(key, solved, { trackHistory: false });
     }
     setSolvedCount(solved);
     setResult({ won, cellsFilled, solved });
@@ -311,7 +311,7 @@ export default function Pokedoku() {
                 {
                   icon: GridFourIcon,
                   title: 'Read the clues',
-                  body: 'Types, generations, sizes, stats and evolution families can all appear.',
+                  body: 'Types, generations, sizes, stats, evolution families, Mega Evolutions, Gigantamax and regional forms can all appear.',
                 },
                 {
                   icon: ArrowRightIcon,
