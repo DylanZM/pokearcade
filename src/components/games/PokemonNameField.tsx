@@ -13,9 +13,8 @@ interface PokemonNameFieldProps {
 }
 
 /**
- * Plain text input for Pokémon names. Unlike the Who's That Pokémon
- * autocomplete, it never opens a suggestion list: answers are typed freely and
- * resolved when the form is submitted.
+ * Plain text input for Pokémon names. It never opens a suggestion list:
+ * answers are typed freely and resolved when the form is submitted.
  */
 export default function PokemonNameField({
   value,
