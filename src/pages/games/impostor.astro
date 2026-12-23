@@ -1,15 +1,15 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import GameTopBar from '@/components/site/GameTopBar.astro';
-import Impostor from '@/components/games/impostor/Impostor';
+import App from '@/app/App';
 ---
 
 <BaseLayout
   title="The Impostor"
   description="Four Pokémon, one rule, ten seconds. Spot the odd one out by generation, shared type, weight, height, Speed or Attack. Three lives, endless rounds."
 >
-  <GameTopBar />
-  <main id="main" class="min-h-[calc(100dvh-4rem)]">
-    <Impostor client:load />
-  </main>
+  <App client:only="react">
+    <div class="flex min-h-dvh items-center justify-center font-pixel text-sm uppercase tracking-widest text-ink-faint">
+      Loading The Impostor…
+    </div>
+  </App>
 </BaseLayout>

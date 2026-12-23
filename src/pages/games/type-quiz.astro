@@ -1,15 +1,15 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import GameTopBar from '@/components/site/GameTopBar.astro';
-import TypeQuiz from '@/components/games/type-quiz/TypeQuiz';
+import App from '@/app/App';
 ---
 
 <BaseLayout
   title="Type Quiz"
   description="Sixty seconds, eighteen attacking types and one question: how effective is it? Pick the exact Gen VI+ multiplier for single- and dual-type defenders."
 >
-  <GameTopBar />
-  <main id="main" class="min-h-[calc(100dvh-4rem)]">
-    <TypeQuiz client:load />
-  </main>
+  <App client:only="react">
+    <div class="flex min-h-dvh items-center justify-center font-pixel text-sm uppercase tracking-widest text-ink-faint">
+      Loading Type Quiz…
+    </div>
+  </App>
 </BaseLayout>
