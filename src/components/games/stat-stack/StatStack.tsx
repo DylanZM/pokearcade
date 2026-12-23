@@ -15,6 +15,7 @@ import {
   TrophyIcon,
   XCircleIcon,
 } from '@phosphor-icons/react';
+import GameHero from '@/components/games/GameHero';
 import LoadError from '@/components/ui/LoadError';
 import Sprite from '@/components/ui/Sprite';
 import { pokemonNumber, type Pokemon } from '@/lib/pokemon';
@@ -233,23 +234,16 @@ export default function StatStack() {
   return (
     <section
       aria-labelledby="stack-title"
-      className="mx-auto w-full max-w-[1120px] px-5 pb-16 pt-8 sm:px-8 sm:pt-10"
+      className="game-screen game-theme-ss mx-auto w-full max-w-[1120px] px-5 pb-16 pt-8 sm:px-8 sm:pt-10"
     >
-      <header className="mb-7">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <span className="chip border-transparent bg-[#A78BFA] text-[#1E1245]">Game 05</span>
-          <span className="pixel-label text-ink-faint">Order by stat</span>
-        </div>
-        <h1
-          id="stack-title"
-          className="mt-3 font-display text-5xl font-extrabold leading-[0.95] tracking-tight text-ink sm:text-6xl"
-        >
-          Stat Stack
-        </h1>
-        <p className="mt-2.5 max-w-xl text-[15px] leading-relaxed text-ink-soft sm:text-base">
-          Four Pokémon, one stat. Tap them from lowest to highest before you second-guess yourself.
-        </p>
-      </header>
+      <GameHero
+        slug="stat-stack"
+        number="05"
+        kicker="Order by stat · 3 lives"
+        title="Stat Stack"
+        titleId="stack-title"
+        description="Four Pokémon, one hidden stat. Tap them from lowest to highest and build the stack without a slip — three lives, endless rounds."
+      />
 
       {state.status === 'loading' && <StackSkeleton />}
 

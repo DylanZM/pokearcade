@@ -13,6 +13,7 @@ import {
   WavesIcon,
   XCircleIcon,
 } from '@phosphor-icons/react';
+import GameHero from '@/components/games/GameHero';
 import LoadError from '@/components/ui/LoadError';
 import TypeBadge from '@/components/ui/TypeBadge';
 import PokemonNameField from '@/components/games/PokemonNameField';
@@ -325,24 +326,16 @@ export default function PokeDive() {
   return (
     <section
       aria-labelledby="poke-dive-title"
-      className="mx-auto w-full max-w-[1080px] px-5 pb-16 pt-8 sm:px-8 sm:pt-10"
+      className="game-screen game-theme-dive mx-auto w-full max-w-[1080px] px-5 pb-16 pt-8 sm:px-8 sm:pt-10"
     >
-      <header className="mb-7">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <span className="chip border-transparent bg-[#38BDF8] text-[#041826]">Game 07</span>
-          <span className="pixel-label text-ink-faint">7 prompts · 20s each</span>
-        </div>
-        <h1
-          id="poke-dive-title"
-          className="mt-3 font-display text-5xl font-extrabold leading-[0.95] tracking-tight text-ink sm:text-6xl"
-        >
-          Poké Dive
-        </h1>
-        <p className="mt-2.5 max-w-xl text-[15px] leading-relaxed text-ink-soft sm:text-base">
-          Answer seven prompts with any Pokémon that fits. The rarer your pick, the deeper your sub
-          goes — down to 7,000 m.
-        </p>
-      </header>
+      <GameHero
+        slug="poke-dive"
+        number="07"
+        kicker="7 prompts · 20s each · one dive a day"
+        title="Poké Dive"
+        titleId="poke-dive-title"
+        description="Name any Pokémon that fits the prompt before the clock runs out. Rarer picks carry your sub deeper toward 7,000 m."
+      />
 
       {state.status === 'loading' && (
         <div className="panel overflow-hidden" aria-busy="true" aria-label="Loading Poké Dive">

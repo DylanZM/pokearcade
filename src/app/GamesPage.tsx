@@ -388,7 +388,7 @@ export default function GamesPage() {
             </strong>
           </span>
         ) : (
-          <span className="truncate text-ink-faint">No personal best yet</span>
+          <span className="truncate text-ink-faint">No record yet — set the pace</span>
         )}
       </span>
     );
@@ -413,7 +413,7 @@ export default function GamesPage() {
             <div className="grid items-stretch gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-12">
               <div className="animate-fade-up flex flex-col justify-center">
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <span className="chip border-line bg-sun text-sun-ink">The arcade floor</span>
+                  <span className="chip border-line bg-sun text-sun-ink">Arcade hub</span>
                   <span className="pixel-label text-ink-faint">
                     Gen I–IX · {DEX_META.count.toLocaleString('en-US')} dex entries
                   </span>
@@ -421,7 +421,7 @@ export default function GamesPage() {
                 <h1 className="mt-4 max-w-2xl font-display text-5xl font-extrabold leading-[0.9] tracking-tight text-ink sm:text-6xl lg:text-[4.7rem]">
                   Pick a cabinet.{' '}
                   <span className="relative inline-block whitespace-nowrap">
-                    Make your mark.
+                    Chase a record.
                     <span
                       className="absolute inset-x-0 bottom-1.5 -z-10 h-4 -rotate-1 bg-sun sm:h-5"
                       aria-hidden="true"
@@ -429,11 +429,11 @@ export default function GamesPage() {
                   </span>
                 </h1>
                 <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-soft sm:text-lg">
-                  Seven ways to put your Pokédex memory to work — from ten-second gut calls to a
-                  three-minute logic grid. Every cabinet draws from the full{' '}
-                  {DEX_META.count.toLocaleString('en-US')}-entry dex ({DEX_META.speciesCount.toLocaleString('en-US')}{' '}
-                  species plus {DEX_META.formCount} Mega Evolutions, Gigantamax and regional forms)
-                  and saves your best run in this browser.
+                  Seven fast games built on the full National Dex — from ten-second gut calls to a
+                  three-minute logic grid. Every cabinet pulls from{' '}
+                  {DEX_META.count.toLocaleString('en-US')} entries ({DEX_META.speciesCount.toLocaleString('en-US')}{' '}
+                  species plus {DEX_META.formCount} Mega, Gigantamax and regional forms) and keeps
+                  your best run in this browser.
                 </p>
                 <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-bold text-ink-soft">
                   <span className="inline-flex items-center gap-1.5">
@@ -460,7 +460,7 @@ export default function GamesPage() {
                 </div>
               </div>
 
-              {/* Today's marquee: replaces the old generic arcade card */}
+              {/* Daily challenge spotlight */}
               <aside
                 aria-labelledby="daily-dive-title"
                 className="games-marquee animate-fade-up mx-auto w-full max-w-xl overflow-hidden rounded-[1.75rem] border-2 border-line text-cream shadow-hard lg:mx-0 lg:max-w-none"
@@ -477,10 +477,10 @@ export default function GamesPage() {
                   <div className="relative flex items-center justify-between gap-3">
                     <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-sun/70 bg-[#062335] px-3 py-1 font-pixel text-[11px] font-bold uppercase tracking-[0.1em] text-sun">
                       <WavesIcon size={14} weight="bold" aria-hidden="true" />
-                      Today’s marquee
+                      Daily challenge
                     </span>
                     <span className="font-pixel text-[11px] font-bold uppercase tracking-[0.12em] text-[#bfe6f7]/70">
-                      Cabinet 07
+                      Spotlight · Cabinet 07
                     </span>
                   </div>
 
@@ -492,8 +492,8 @@ export default function GamesPage() {
                       Poké Dive
                     </h2>
                     <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-[#c9e5f2]">
-                      Seven prompts, twenty seconds each, one dive per local day. The rarer your
-                      answers, the deeper the sub goes.
+                      Seven prompts, twenty seconds each, one run a day. Rarer answers take the
+                      sub deeper — how far can today’s dive go?
                     </p>
                   </div>
 
@@ -563,12 +563,12 @@ export default function GamesPage() {
                   id="games-grid-title"
                   className="mt-2 font-display text-4xl font-extrabold leading-[0.98] tracking-tight text-ink sm:text-5xl"
                 >
-                  Seven games. Pick your kind of trouble.
+                  Choose your next challenge.
                 </h2>
               </div>
               <p className="max-w-sm text-[15px] leading-relaxed text-ink-soft sm:text-right">
-                Each card shows your personal best for that cabinet. Open one to read the rules and
-                start a round — records update the moment you finish.
+                Every card shows your personal best for that game. Open one to check the rules and
+                play — your record updates the moment a run ends.
               </p>
             </div>
 
@@ -613,7 +613,7 @@ export default function GamesPage() {
 
                       <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-t-2 border-line-soft pt-4 sm:pt-5">
                         {renderBest(game)}
-                        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border-2 border-line bg-surface-2 px-3 py-2 font-display text-sm font-extrabold leading-none text-ink transition-colors duration-150 group-hover:bg-brand group-hover:text-brand-ink">
+                        <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border-2 border-line px-3 py-2 font-display text-sm font-extrabold leading-none shadow-hard-sm transition-transform duration-150 group-hover:-translate-y-0.5 ${game.accent}`}>
                           {game.action}
                           <ArrowRightIcon size={14} weight="bold" aria-hidden="true" />
                         </span>

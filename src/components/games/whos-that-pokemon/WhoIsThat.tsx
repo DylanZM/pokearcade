@@ -20,6 +20,7 @@ import {
   TrophyIcon,
   XCircleIcon,
 } from '@phosphor-icons/react';
+import GameHero from '@/components/games/GameHero';
 import LoadError from '@/components/ui/LoadError';
 import Sprite from '@/components/ui/Sprite';
 import {
@@ -376,23 +377,16 @@ export default function WhoIsThat() {
   return (
     <section
       aria-labelledby="wit-title"
-      className="mx-auto w-full max-w-[1120px] px-5 pb-16 pt-8 sm:px-8 sm:pt-10"
+      className="game-screen game-theme-wit mx-auto w-full max-w-[1120px] px-5 pb-16 pt-8 sm:px-8 sm:pt-10"
     >
-      <header className="mb-7">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <span className="chip border-transparent bg-[#5B8DEF] text-[#091630]">Game 02</span>
-          <span className="pixel-label text-ink-faint">Clue quiz</span>
-        </div>
-        <h1
-          id="wit-title"
-          className="mt-3 font-display text-5xl font-extrabold leading-[0.95] tracking-tight text-ink sm:text-6xl"
-        >
-          Who’s That Pokémon?
-        </h1>
-        <p className="mt-2.5 max-w-xl text-[15px] leading-relaxed text-ink-soft sm:text-base">
-          Four kinds of clues. Ten rounds, three lives and a Pokédex full of suspects.
-        </p>
-      </header>
+      <GameHero
+        slug="whos-that-pokemon"
+        number="02"
+        kicker="Clue quiz · 10 rounds · 3 lives"
+        title="Who’s That Pokémon?"
+        titleId="wit-title"
+        description="Silhouette, stats, field notes or pixel zoom. Read the clue, name the Pokémon and guard your three lives across ten rounds."
+      />
 
       {data.status === 'loading' && <QuizSkeleton />}
 

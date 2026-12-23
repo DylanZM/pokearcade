@@ -360,6 +360,209 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* Per-game themes                                                    */
+  /* ------------------------------------------------------------------ */
+
+  .game-screen {
+    --game-accent: var(--brand);
+    --game-accent-strong: var(--brand-strong);
+    --game-accent-ink: var(--brand-ink);
+    --game-soft: var(--surface-2);
+    --game-hero: var(--surface-2);
+    --game-pattern: none;
+  }
+
+  .game-theme-hl {
+    --game-accent: #f5c542;
+    --game-accent-strong: #dfa91b;
+    --game-accent-ink: #221900;
+    --game-soft: #fdf0bd;
+    --game-hero: #fbe596;
+    --game-pattern: repeating-linear-gradient(
+      135deg,
+      rgba(34, 25, 0, 0.08) 0 12px,
+      transparent 12px 24px
+    );
+  }
+
+  .dark .game-theme-hl {
+    --game-soft: #2b2511;
+    --game-hero: #2a2410;
+    --game-pattern: repeating-linear-gradient(
+      135deg,
+      rgba(245, 197, 66, 0.09) 0 12px,
+      transparent 12px 24px
+    );
+  }
+
+  .game-theme-wit {
+    --game-accent: #5b8def;
+    --game-accent-strong: #3d70d6;
+    --game-accent-ink: #081736;
+    --game-soft: #dbe7ff;
+    --game-hero: #c4d9ff;
+    --game-pattern: radial-gradient(rgba(9, 22, 48, 0.16) 1.3px, transparent 1.3px);
+  }
+
+  .dark .game-theme-wit {
+    --game-soft: #17243f;
+    --game-hero: #16233d;
+    --game-pattern: radial-gradient(rgba(91, 141, 239, 0.18) 1.3px, transparent 1.3px);
+  }
+
+  .game-theme-imp {
+    --game-accent: #34d399;
+    --game-accent-strong: #12a878;
+    --game-accent-ink: #05271c;
+    --game-soft: #cdf5e3;
+    --game-hero: #b6f0d6;
+    --game-pattern:
+      linear-gradient(rgba(5, 39, 28, 0.09) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(5, 39, 28, 0.09) 1px, transparent 1px);
+  }
+
+  .dark .game-theme-imp {
+    --game-soft: #112d25;
+    --game-hero: #0d2c24;
+    --game-pattern:
+      linear-gradient(rgba(52, 211, 153, 0.12) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(52, 211, 153, 0.12) 1px, transparent 1px);
+  }
+
+  .game-theme-tq {
+    --game-accent: #f472b6;
+    --game-accent-strong: #db4f96;
+    --game-accent-ink: #3a0a22;
+    --game-soft: #ffe0ef;
+    --game-hero: #ffcfe5;
+    --game-pattern: repeating-linear-gradient(
+      -45deg,
+      rgba(58, 10, 34, 0.08) 0 14px,
+      transparent 14px 28px
+    );
+  }
+
+  .dark .game-theme-tq {
+    --game-soft: #3a1f2c;
+    --game-hero: #351826;
+    --game-pattern: repeating-linear-gradient(
+      -45deg,
+      rgba(244, 114, 182, 0.1) 0 14px,
+      transparent 14px 28px
+    );
+  }
+
+  .game-theme-ss {
+    --game-accent: #a78bfa;
+    --game-accent-strong: #8564ec;
+    --game-accent-ink: #1e1245;
+    --game-soft: #ece4ff;
+    --game-hero: #ddd0ff;
+    --game-pattern: repeating-linear-gradient(
+      90deg,
+      rgba(30, 18, 69, 0.1) 0 2px,
+      transparent 2px 40px
+    );
+  }
+
+  .dark .game-theme-ss {
+    --game-soft: #2a2147;
+    --game-hero: #231b3d;
+    --game-pattern: repeating-linear-gradient(
+      90deg,
+      rgba(167, 139, 250, 0.12) 0 2px,
+      transparent 2px 40px
+    );
+  }
+
+  .game-theme-pdk {
+    --game-accent: #fb923c;
+    --game-accent-strong: #e0761c;
+    --game-accent-ink: #3b1602;
+    --game-soft: #ffe8d1;
+    --game-hero: #ffd7b0;
+    --game-pattern: repeating-linear-gradient(
+      0deg,
+      rgba(59, 22, 2, 0.12) 0 2px,
+      transparent 2px 28px
+    );
+  }
+
+  .dark .game-theme-pdk {
+    --game-soft: #382413;
+    --game-hero: #33200f;
+    --game-pattern: repeating-linear-gradient(
+      0deg,
+      rgba(251, 146, 60, 0.12) 0 2px,
+      transparent 2px 28px
+    );
+  }
+
+  .game-theme-dive {
+    --game-accent: #38bdf8;
+    --game-accent-strong: #0896d4;
+    --game-accent-ink: #041826;
+    --game-soft: #d8f1ff;
+    --game-hero: #b8e6ff;
+    --game-pattern: radial-gradient(
+      ellipse at 50% 115%,
+      rgba(8, 150, 212, 0.16),
+      transparent 58%
+    ),
+      radial-gradient(rgba(8, 150, 212, 0.12) 1.2px, transparent 1.2px);
+  }
+
+  .dark .game-theme-dive {
+    --game-soft: #0d2a3d;
+    --game-hero: #0a2537;
+    --game-pattern: radial-gradient(
+      ellipse at 50% 115%,
+      rgba(56, 189, 248, 0.2),
+      transparent 58%
+    ),
+      radial-gradient(rgba(56, 189, 248, 0.14) 1.2px, transparent 1.2px);
+  }
+
+  .game-hero {
+    background-color: var(--game-hero);
+    background-image: var(--game-pattern);
+    background-size: auto, 16px 16px;
+  }
+
+  .game-hero__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 999px;
+    border: 2px solid var(--line);
+    padding: 0.3rem 0.7rem;
+    font-family: var(--font-pixel);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.1;
+    text-transform: uppercase;
+    background: var(--game-accent);
+    color: var(--game-accent-ink);
+    box-shadow: 3px 3px 0 0 var(--shadow-color);
+  }
+
+  .game-screen .panel > .arena-bg {
+    background-color: var(--game-soft);
+    background-image: var(--game-pattern);
+    background-size: auto, 16px 16px;
+  }
+
+  .game-screen .btn-primary {
+    background: var(--game-accent);
+    color: var(--game-accent-ink);
+  }
+
+  .game-screen .btn-primary:hover:not(:disabled) {
+    background: var(--game-accent-strong);
+  }
+
+  /* ------------------------------------------------------------------ */
   /* Games hub poster art                                               */
   /* ------------------------------------------------------------------ */
 
@@ -728,6 +931,21 @@
   to {
     transform: rotate(360deg);
   }
+}
+
+/* Theme overrides sit outside the cascade layers so they win over Tailwind utilities. */
+.game-screen .chip.bg-night {
+  background-color: var(--game-accent);
+  color: var(--game-accent-ink);
+}
+
+.game-screen .bg-sun {
+  background-color: var(--game-accent);
+}
+
+.game-screen .bg-sun.text-sun-ink,
+.game-screen .bg-sun .text-sun-ink {
+  color: var(--game-accent-ink);
 }
 
 @media (prefers-reduced-motion: reduce) {

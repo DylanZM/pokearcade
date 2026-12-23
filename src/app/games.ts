@@ -115,7 +115,7 @@ export const GAMES: GameMeta[] = [
     meta: '3×3 logic grid',
     title: 'Pokédoku',
     description:
-      'A 3×3 logic grid where every row and column is a clue. Fill all nine squares with Pokémon that fit both without repeating a pick.',
+      'A 3×3 logic grid where every row and column is a clue. Fill all nine squares with Pokémon that match both — no repeats.',
     blurb: 'A 3×3 grid where every row and column is a clue.',
     action: 'Open the puzzle',
     icon: GridFourIcon,

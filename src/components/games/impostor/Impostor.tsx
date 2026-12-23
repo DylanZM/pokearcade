@@ -18,6 +18,7 @@ import {
   TrophyIcon,
   XCircleIcon,
 } from '@phosphor-icons/react';
+import GameHero from '@/components/games/GameHero';
 import LoadError from '@/components/ui/LoadError';
 import Sprite from '@/components/ui/Sprite';
 import { pokemonNumber, type Pokemon } from '@/lib/pokemon';
@@ -271,23 +272,16 @@ export default function Impostor() {
   return (
     <section
       aria-labelledby="impostor-title"
-      className="mx-auto w-full max-w-[1120px] px-5 pb-16 pt-8 sm:px-8 sm:pt-10"
+      className="game-screen game-theme-imp mx-auto w-full max-w-[1120px] px-5 pb-16 pt-8 sm:px-8 sm:pt-10"
     >
-      <header className="mb-7">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <span className="chip border-transparent bg-[#34D399] text-[#05271C]">Game 03</span>
-          <span className="pixel-label text-ink-faint">Odd one out</span>
-        </div>
-        <h1
-          id="impostor-title"
-          className="mt-3 font-display text-5xl font-extrabold leading-[0.95] tracking-tight text-ink sm:text-6xl"
-        >
-          The Impostor
-        </h1>
-        <p className="mt-2.5 max-w-xl text-[15px] leading-relaxed text-ink-soft sm:text-base">
-          Four Pokémon, one rule, ten seconds. Spot the one that doesn’t belong.
-        </p>
-      </header>
+      <GameHero
+        slug="impostor"
+        number="03"
+        kicker="Odd one out · 10 seconds"
+        title="The Impostor"
+        titleId="impostor-title"
+        description="Four Pokémon step into the lineup. Three share a rule and one breaks it — name the impostor before the clock runs out."
+      />
 
       {state.status === 'loading' && <ImpostorSkeleton />}
 
@@ -307,7 +301,7 @@ export default function Impostor() {
                 <ListChecksIcon size={19} weight="bold" aria-hidden="true" />
               </span>
               <h2 className="font-display text-xl font-extrabold text-ink sm:text-2xl">
-                How it works
+                How to play
               </h2>
             </div>
             <span className="chip border-line bg-surface text-ink">

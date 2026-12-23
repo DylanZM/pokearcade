@@ -19,6 +19,7 @@ import {
   XCircleIcon,
 } from '@phosphor-icons/react';
 import Sprite from '@/components/ui/Sprite';
+import GameHero from '@/components/games/GameHero';
 import LoadError from '@/components/ui/LoadError';
 import { artworkUrl, pokemonNumber, type Pokemon } from '@/lib/pokemon';
 import { readBest, saveBest } from '@/lib/storage';
@@ -307,23 +308,16 @@ export default function HigherLower() {
   return (
     <section
       aria-labelledby="hl-title"
-      className="mx-auto w-full max-w-[1080px] px-5 pb-16 pt-8 sm:px-8 sm:pt-10"
+      className="game-screen game-theme-hl mx-auto w-full max-w-[1080px] px-5 pb-16 pt-8 sm:px-8 sm:pt-10"
     >
-      <header className="mb-7">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <span className="chip border-transparent bg-sun text-sun-ink">Game 01</span>
-          <span className="pixel-label text-ink-faint">Endless streak</span>
-        </div>
-        <h1
-          id="hl-title"
-          className="mt-3 font-display text-5xl font-extrabold leading-[0.95] tracking-tight text-ink sm:text-6xl"
-        >
-          Higher or Lower
-        </h1>
-        <p className="mt-2.5 max-w-xl text-[15px] leading-relaxed text-ink-soft sm:text-base">
-          Two Pokémon, one stat. Guess whether the hidden number is higher, equal or lower.
-        </p>
-      </header>
+      <GameHero
+        slug="higher-or-lower"
+        number="01"
+        kicker="Endless streak · stat duels"
+        title="Higher or Lower"
+        titleId="hl-title"
+        description="Two Pokémon square up over one hidden stat. Call higher, equal or lower and keep your streak alive — one miss ends the run."
+      />
 
       {state.status === 'loading' && <StatSkeleton />}
 

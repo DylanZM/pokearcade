@@ -127,9 +127,9 @@ export default function LeaderboardPage() {
                 <div className="flex flex-wrap items-center gap-2.5">
                   <span className="chip border-transparent bg-sun text-sun-ink">
                     <TrophyIcon size={14} weight="fill" aria-hidden="true" />
-                    Local record book
+                    Classification table
                   </span>
-                  <span className="pixel-label text-cream/60">Season 01 · This browser only</span>
+                  <span className="pixel-label text-cream/60">Season 01 · Saved in this browser</span>
                 </div>
 
                 <h1 className="mt-4 max-w-2xl font-display text-5xl font-extrabold leading-[0.9] tracking-tight sm:text-6xl lg:text-[4.6rem]">
@@ -145,9 +145,9 @@ export default function LeaderboardPage() {
                 </h1>
 
                 <p className="mt-5 max-w-xl text-base leading-relaxed text-cream/75 sm:text-lg">
-                  Every cabinet, every personal best, one very official-looking table. Your runs
-                  are ranked the moment you set them — no sign-up, no server, just this browser
-                  keeping score.
+                  One row for every game, with your personal best and top five runs. Set a new
+                  record and your place in the table updates instantly — no account and no server,
+                  just this browser keeping score.
                 </p>
               </div>
 
@@ -197,10 +197,10 @@ export default function LeaderboardPage() {
                   </div>
                   <p className="mt-3 text-sm leading-snug text-cream/65">
                     {played === 0
-                      ? 'The board is spotless. Pick a cabinet and claim first place.'
+                      ? 'The table is empty. Pick a game and claim first place.'
                       : played === GAMES.length
-                        ? 'Every cabinet has a score on the board. A clean sweep.'
-                        : 'Beat a personal best and the table updates before you are back on the hub.'}
+                        ? 'Every game has a score on the board. A clean sweep.'
+                        : 'Beat a personal best and your row rises the moment the run ends.'}
                   </p>
                 </div>
               </div>
@@ -213,17 +213,17 @@ export default function LeaderboardPage() {
           <div className="mx-auto max-w-[1240px] px-5 py-12 sm:px-8 lg:py-16">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <span className="pixel-label text-brand-strong">Cabinet standings</span>
+                <span className="pixel-label text-brand-strong">League table</span>
                 <h2
                   id="standings-title"
                   className="mt-2 font-display text-4xl font-extrabold leading-[0.98] tracking-tight text-ink sm:text-5xl"
                 >
-                  Seven rows. All yours.
+                  The PokéArcade league table.
                 </h2>
               </div>
               <p className="max-w-sm text-[15px] leading-relaxed text-ink-soft sm:text-right">
-                Gold, silver and bronze mark the top three runs inside every cabinet. Pokédoku
-                counts solved grids instead of top-five runs.
+                Gold, silver and bronze mark the top three runs in every game. Pokédoku counts
+                solved grids instead of top-five runs.
               </p>
             </div>
 
@@ -430,11 +430,11 @@ export default function LeaderboardPage() {
 
             <div className="mt-6 flex flex-col gap-4 rounded-[1.5rem] border-2 border-dashed border-line-soft px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
               <p className="max-w-xl text-sm leading-relaxed text-ink-soft">
-                The table is stored in this browser, so it travels with this device and nowhere
-                else. Clearing site data resets every row.
+                Your table is stored in this browser, so it follows this device and nothing else.
+                Clearing site data resets every row.
               </p>
               <Link to="/games" className="btn btn-primary btn-sm shrink-0 self-start sm:self-auto">
-                Browse all cabinets
+                Back to all games
                 <ArrowRightIcon size={15} weight="bold" aria-hidden="true" />
               </Link>
             </div>

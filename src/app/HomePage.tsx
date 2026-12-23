@@ -97,12 +97,12 @@ export default function HomePage() {
 
                 <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-soft sm:text-lg">
                   Seven fast mini-games built on the full National Dex. Call higher or lower, read
-                  silhouettes, crack the type chart, stack stats, solve a 3×3 grid and take one
-                  daily dive into the trench.
+                  silhouettes, spot the impostor, crack the type chart, stack stats, solve a 3×3
+                  grid and dive into the trench once a day.
                 </p>
                 <p className="mt-2.5 max-w-xl text-[15px] leading-relaxed text-ink-soft">
-                  No sign-up, no waiting room. Pick a cabinet and play — every personal best stays
-                  in this browser.
+                  No sign-up, no downloads and no waiting room. Pick a game and play — every
+                  personal best stays in this browser.
                 </p>
 
                 <div className="mt-7 flex flex-col gap-3 sm:flex-row">
@@ -153,7 +153,7 @@ export default function HomePage() {
                   <div>
                     <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-sun/70 bg-[#062335] px-2.5 py-1 font-pixel text-[10px] font-bold uppercase tracking-[0.12em] text-sun">
                       <span className="size-2 rounded-full bg-[#5eead4]" aria-hidden="true" />
-                      Open all night
+                      Always open
                     </span>
                     <p className="mt-3 font-pixel text-[11px] font-bold uppercase tracking-[0.16em] text-cream/60">
                       PokéArcade · Local pass
@@ -178,7 +178,7 @@ export default function HomePage() {
                       Your arcade pass
                     </h2>
                     <p className="mt-1.5 text-sm leading-snug text-cream/75">
-                      One browser, seven cabinets, a record book that follows you between games.
+                      One browser, seven games and a record book that follows you between rounds.
                     </p>
                   </div>
                 </div>
@@ -225,7 +225,7 @@ export default function HomePage() {
 
                   <div className="mt-4 border-t-2 border-line-soft pt-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="pixel-label text-ink-faint">Cabinets played</span>
+                      <span className="pixel-label text-ink-faint">Games played</span>
                       <span className="font-pixel text-lg font-bold leading-none text-ink">
                         {played === null ? (
                           <span className="skeleton inline-block h-4 w-12 align-middle" />
@@ -254,10 +254,10 @@ export default function HomePage() {
                       <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-faint">
                         <TimerIcon size={14} weight="bold" aria-hidden="true" />
                         {played === 0
-                          ? 'Your record book is a blank page.'
+                          ? 'Your record book is waiting for its first entry.'
                           : played === GAMES.length
-                            ? 'Every cabinet has a score. Clean sweep.'
-                            : 'Beat a best to climb your table.'}
+                            ? 'Every game has a score. Clean sweep.'
+                            : 'Beat a personal best to climb your table.'}
                       </span>
                       <Link
                         to="/leaderboard"
@@ -314,27 +314,27 @@ export default function HomePage() {
           <div className="relative mx-auto max-w-[1240px] px-5 py-14 sm:px-8 lg:py-20">
             <div className="grid gap-9 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-14">
               <div className="lg:sticky lg:top-28 lg:self-start">
-                <span className="pixel-label text-brand-strong">The seven cabinets</span>
+                <span className="pixel-label text-brand-strong">Pick your next game</span>
                 <h2
                   id="home-cabinets-title"
                   className="mt-2 max-w-[14ch] font-display text-4xl font-extrabold leading-[0.95] tracking-tight text-ink sm:text-5xl"
                 >
-                  Pick a way to test your Pokédex brain.
+                  Seven ways to prove your Pokédex memory.
                 </h2>
                 <p className="mt-4 max-w-md text-[15px] leading-relaxed text-ink-soft sm:text-base">
-                  Ten-second gut calls, three-minute logic grids and everything in between. Each
-                  cabinet deals from the full {DEX_META.count.toLocaleString('en-US')}-entry dex
-                  and remembers your best run on this device.
+                  From ten-second gut calls to three-minute logic grids, every game draws from the
+                  full {DEX_META.count.toLocaleString('en-US')}-entry dex and remembers your best
+                  run on this device.
                 </p>
 
                 <div className="mt-6 flex flex-col gap-3 sm:flex-row lg:flex-col">
                   <Link to="/games" className="btn btn-primary">
                     <PlayIcon size={18} weight="fill" aria-hidden="true" />
-                    See the full arcade floor
+                    Browse every game
                   </Link>
                   <Link to="/leaderboard" className="btn bg-surface">
                     <TrophyIcon size={17} weight="bold" aria-hidden="true" />
-                    Open the classification
+                    View the classification table
                   </Link>
                 </div>
 
@@ -349,6 +349,7 @@ export default function HomePage() {
               <ol className="grid gap-3">
                 {GAMES.map((game) => {
                   const GameIcon = game.icon;
+                  const best = scores ? scores.records[RECORD_META[game.slug].key] : null;
                   return (
                     <li key={game.slug}>
                       <Link
@@ -378,6 +379,17 @@ export default function HomePage() {
                             {game.blurb}
                           </span>
                         </span>
+                        {best !== null && (
+                          <span className="hidden shrink-0 items-center gap-1.5 rounded-xl border-2 border-line-soft bg-canvas px-2.5 py-1.5 font-pixel text-xs font-bold leading-none text-ink-soft md:inline-flex">
+                            <TrophyIcon
+                              size={13}
+                              weight="bold"
+                              className="text-brand-strong"
+                              aria-hidden="true"
+                            />
+                            {best > 0 ? formatRecordValue(game.slug, best) : '—'}
+                          </span>
+                        )}
                         <span className="flex size-9 shrink-0 items-center justify-center rounded-full border-2 border-line bg-surface-2 text-ink transition-[transform,background-color,color] duration-150 group-hover:-rotate-45 group-hover:bg-night group-hover:text-sun">
                           <ArrowRightIcon size={16} weight="bold" aria-hidden="true" />
                         </span>
@@ -404,28 +416,27 @@ export default function HomePage() {
             <div className="max-w-2xl">
               <span className="chip border-transparent bg-sun text-sun-ink">
                 <TrophyIcon size={14} weight="fill" aria-hidden="true" />
-                The record book
+                Your record book
               </span>
               <h2 className="mt-4 font-display text-4xl font-extrabold leading-[0.95] tracking-tight sm:text-5xl">
                 Every run earns a line in your{' '}
                 <span className="text-sun">classification.</span>
               </h2>
               <p className="mt-4 max-w-xl text-base leading-relaxed text-cream/75">
-                Personal bests and top-five runs are ranked across all seven cabinets — stored
-                locally, updated the moment you finish, and ready whenever you want to see how
-                far you have climbed.
+                Your personal bests and top-five runs live in one table across all seven games.
+                Everything is saved in this browser and updates the moment a run ends.
               </p>
             </div>
             <div className="flex shrink-0 flex-col gap-3 sm:flex-row lg:flex-col">
               <Link to="/leaderboard" className="btn btn-sun">
                 <TrophyIcon size={18} weight="bold" aria-hidden="true" />
-                View the classification
+                Open the classification table
               </Link>
               <Link
                 to="/games"
                 className="btn border-[#111827] bg-cream text-[#111827]"
               >
-                Find a cabinet to beat
+                Find a game to beat
                 <ArrowRightIcon size={16} weight="bold" aria-hidden="true" />
               </Link>
             </div>

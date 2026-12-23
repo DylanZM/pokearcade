@@ -11,6 +11,7 @@ import {
   XCircleIcon,
   XIcon,
 } from '@phosphor-icons/react';
+import GameHero from '@/components/games/GameHero';
 import LoadError from '@/components/ui/LoadError';
 import Sprite from '@/components/ui/Sprite';
 import TypeBadge from '@/components/ui/TypeBadge';
@@ -66,12 +67,22 @@ function CategoryHeader({
   );
 }
 
-function CategoryValue({ category }: { category: PokedokuCategory }) {
+function CategoryValue({
+  category,
+  full = false,
+}: {
+  category: PokedokuCategory;
+  full?: boolean;
+}) {
   return category.type ? (
     <TypeBadge type={category.type} size="sm" />
   ) : (
-    <span className="pixel-label text-[0.66rem] leading-tight text-ink">
-      {category.shortLabel}
+    <span
+      className={`pixel-label leading-tight text-ink ${
+        full ? 'text-[0.68rem]' : 'text-[0.66rem]'
+      }`}
+    >
+      {full ? category.label : category.shortLabel}
     </span>
   );
 }
@@ -287,23 +298,16 @@ export default function Pokedoku() {
   return (
     <section
       aria-labelledby="pokedoku-title"
-      className="mx-auto w-full max-w-[1120px] px-5 pb-16 pt-8 sm:px-8 sm:pt-10"
+      className="game-screen game-theme-pdk mx-auto w-full max-w-[1120px] px-5 pb-16 pt-8 sm:px-8 sm:pt-10"
     >
-      <header className="mb-7">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <span className="chip border-transparent bg-[#FB923C] text-[#3B1602]">Game 06</span>
-          <span className="pixel-label text-ink-faint">3×3 grid · 3 lives</span>
-        </div>
-        <h1
-          id="pokedoku-title"
-          className="mt-3 font-display text-5xl font-extrabold leading-[0.95] tracking-tight text-ink sm:text-6xl"
-        >
-          Pokédoku
-        </h1>
-        <p className="mt-2.5 max-w-xl text-[15px] leading-relaxed text-ink-soft sm:text-base">
-          Fill every square with a Pokémon that fits both its row and its column.
-        </p>
-      </header>
+      <GameHero
+        slug="pokedoku"
+        number="06"
+        kicker="3×3 logic grid · 3 lives"
+        title="Pokédoku"
+        titleId="pokedoku-title"
+        description="Every row and every column carries a clue. Fill all nine squares with Pokémon that fit both — without repeating a pick."
+      />
 
       {state.status === 'loading' && <PokedokuSkeleton />}
 
@@ -446,7 +450,7 @@ export default function Pokedoku() {
               aria-valuenow={filledCount}
             >
               <div
-                className="h-full rounded-r-full bg-[#FB923C] transition-[width] duration-300"
+                className="h-full rounded-r-full bg-[var(--game-accent)] transition-[width] duration-300"
                 style={{ width: `${(filledCount / GRID_CELLS) * 100}%` }}
               />
             </div>
@@ -457,9 +461,9 @@ export default function Pokedoku() {
 
           <div className="dot-grid p-4 sm:p-7">
             <div className="overflow-x-auto pb-2">
-              <div className="mx-auto grid min-w-[340px] max-w-[800px] grid-cols-[minmax(80px,auto)_repeat(3,minmax(0,1fr))] gap-2 sm:gap-2.5">
+              <div className="mx-auto grid min-w-[300px] max-w-[800px] grid-cols-[minmax(68px,auto)_repeat(3,minmax(0,1fr))] gap-2 sm:grid-cols-[minmax(80px,auto)_repeat(3,minmax(0,1fr))] sm:gap-2.5">
                 <div
-                  className="flex min-h-[56px] items-center justify-center rounded-2xl border-2 border-dashed border-line-soft bg-surface-2/40 sm:min-h-[64px]"
+                  className="flex min-h-[52px] items-center justify-center rounded-2xl border-2 border-dashed border-line-soft bg-surface-2/40 sm:min-h-[64px]"
                   aria-hidden="true"
                 >
                   <span className="pixel-label text-[0.62rem] text-ink-faint">3×3</span>
@@ -505,7 +509,7 @@ export default function Pokedoku() {
                             answer ? `, filled with ${answer.name}` : ', empty'
                           }`}
                           aria-pressed={isSelected}
-                          className={`relative flex min-h-[108px] flex-col items-center justify-center gap-1.5 rounded-2xl border-2 p-2 transition-[transform,box-shadow,background-color,border-color] duration-150 sm:min-h-[128px] ${
+                          className={`relative flex min-h-[96px] flex-col items-center justify-center gap-1.5 rounded-2xl border-2 p-2 transition-[transform,box-shadow,background-color,border-color] duration-150 sm:min-h-[128px] ${
                             answer
                               ? 'border-success bg-success-soft'
                               : isSelected
@@ -526,9 +530,9 @@ export default function Pokedoku() {
                               <Sprite
                                 id={answer.spriteId}
                                 alt={answer.name}
-                                className="h-14 w-14 sm:h-16 sm:w-16"
+                                className="h-12 w-12 sm:h-16 sm:w-16"
                               />
-                              <span className="max-w-full break-words px-1 text-center font-display text-sm font-extrabold leading-tight text-ink">
+                              <span className="max-w-full break-words px-1 text-center font-display text-[13px] font-extrabold leading-tight text-ink sm:text-sm">
                                 {answer.name}
                               </span>
                             </>
@@ -559,8 +563,8 @@ export default function Pokedoku() {
 
             <div className="mx-auto mt-5 max-w-[800px]">
               <p className="rounded-2xl border-2 border-dashed border-line-soft bg-surface/80 px-4 py-3 text-center text-sm font-semibold text-ink-soft">
-                Tap any empty square to open the answer box. Every cell crosses a row clue with a
-                column clue.
+                Tap any empty square to open the answer box. A filled square turns green and stays
+                on the board for the rest of the grid.
               </p>
 
               <div className="mt-3 min-h-[2.5rem]" aria-live="polite">
@@ -649,7 +653,7 @@ export default function Pokedoku() {
                 <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch gap-2">
                   <div className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-line bg-canvas px-2 py-3 text-center">
                     <span className="pixel-label text-[0.6rem] text-ink-faint">Row clue</span>
-                    <CategoryValue category={activeRowCategory} />
+                    <CategoryValue category={activeRowCategory} full />
                   </div>
                   <span
                     className="self-center font-pixel text-xl font-bold text-ink-faint"
@@ -659,7 +663,7 @@ export default function Pokedoku() {
                   </span>
                   <div className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-line bg-canvas px-2 py-3 text-center">
                     <span className="pixel-label text-[0.6rem] text-ink-faint">Column clue</span>
-                    <CategoryValue category={activeColCategory} />
+                    <CategoryValue category={activeColCategory} full />
                   </div>
                 </div>
 
@@ -737,7 +741,7 @@ export default function Pokedoku() {
             <div className="mx-auto mt-6 max-w-[680px] rounded-2xl border-2 border-line-soft bg-surface-2/70 p-4 text-left sm:p-5">
               <span className="pixel-label text-ink-faint">One valid grid</span>
               <div className="mt-3 overflow-x-auto">
-                <div className="grid min-w-[340px] grid-cols-[minmax(68px,auto)_repeat(3,minmax(0,1fr))] gap-1.5 text-center">
+                <div className="grid min-w-[300px] grid-cols-[minmax(60px,auto)_repeat(3,minmax(0,1fr))] gap-1.5 text-center sm:min-w-[340px] sm:grid-cols-[minmax(68px,auto)_repeat(3,minmax(0,1fr))]">
                   <div aria-hidden="true" />
                   {puzzle.cols.map((category) => (
                     <div

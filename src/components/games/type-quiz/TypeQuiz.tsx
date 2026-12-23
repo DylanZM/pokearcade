@@ -13,6 +13,7 @@ import {
   TrophyIcon,
   XCircleIcon,
 } from '@phosphor-icons/react';
+import GameHero from '@/components/games/GameHero';
 import LoadError from '@/components/ui/LoadError';
 import Sprite from '@/components/ui/Sprite';
 import TypeBadge from '@/components/ui/TypeBadge';
@@ -216,23 +217,16 @@ export default function TypeQuiz() {
   return (
     <section
       aria-labelledby="type-quiz-title"
-      className="mx-auto w-full max-w-[1120px] px-5 pb-16 pt-8 sm:px-8 sm:pt-10"
+      className="game-screen game-theme-tq mx-auto w-full max-w-[1120px] px-5 pb-16 pt-8 sm:px-8 sm:pt-10"
     >
-      <header className="mb-7">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <span className="chip border-transparent bg-[#F472B6] text-[#3A0A22]">Game 04</span>
-          <span className="pixel-label text-ink-faint">Type math</span>
-        </div>
-        <h1
-          id="type-quiz-title"
-          className="mt-3 font-display text-5xl font-extrabold leading-[0.95] tracking-tight text-ink sm:text-6xl"
-        >
-          Type Quiz
-        </h1>
-        <p className="mt-2.5 max-w-xl text-[15px] leading-relaxed text-ink-soft sm:text-base">
-          Sixty seconds, eighteen attacking types and one question: how effective is it?
-        </p>
-      </header>
+      <GameHero
+        slug="type-quiz"
+        number="04"
+        kicker="60-second sprint · type chart"
+        title="Type Quiz"
+        titleId="type-quiz-title"
+        description="Read the matchup, do the type math and lock the exact multiplier. Dual types multiply, so stay sharp — the clock starts now."
+      />
 
       {state.status === 'loading' && <QuizSkeleton />}
 
@@ -252,7 +246,7 @@ export default function TypeQuiz() {
                 <GaugeIcon size={19} weight="bold" aria-hidden="true" />
               </span>
               <h2 className="font-display text-xl font-extrabold text-ink sm:text-2xl">
-                How it works
+                How to play
               </h2>
             </div>
             <span className="chip border-line bg-surface text-ink">

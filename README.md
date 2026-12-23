@@ -21,7 +21,7 @@ Every game draws from the same local Pokédex snapshot: **1,214 entries** — al
 - `/` — Home: an editorial overview, the arcade pass with today’s Poké Dive status, a compact cabinet index and a pointer to the record book.
 - `/games` — Games hub with a daily Poké Dive marquee and seven illustrated cabinet cards.
 - `/leaderboard` — Classification table: every cabinet, your personal best and your top five runs (Pokédoku counts solved grids), stored locally.
-- `/games/<slug>` — Each individual game with its own look and feel.
+- `/games/<slug>` — Each individual game, all sharing the same arcade interface.
 
 The light/dark theme toggle follows `prefers-color-scheme` until you pick a side, and the choice is remembered across visits. Reduced-motion preferences are respected.
 
