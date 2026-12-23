@@ -8,7 +8,6 @@
         "@astrojs/react": "7.1.11",
         "@fontsource-variable/baloo-2": "^5.3.1",
         "@fontsource-variable/nunito-sans": "^5.3.1",
-        "@fontsource-variable/pixelify-sans": "^5.3.1",
         "@phosphor-icons/react": "2.1.10",
         "@tailwindcss/vite": "4.3.5",
         "astro": "7.5.3",
@@ -138,8 +137,6 @@
     "@fontsource-variable/baloo-2": ["@fontsource-variable/baloo-2@5.3.1", "", {}, "sha512-Hb/tOhwssg0B8uYDTqnqHDcLrOukyTsCDQJMwroGfKg55OnelriNvXiokHxwuru9HELliwkSUPwLshjLY+EosQ=="],
 
     "@fontsource-variable/nunito-sans": ["@fontsource-variable/nunito-sans@5.3.1", "", {}, "sha512-5J/sDtwpJ9AnX70ztj6ZhzG+AI6rzjrLqBjGYp/A4qxrCbJiU93+J5I6piwvrD6q/lAc9x7aRUaLtJ4hlniDag=="],
-
-    "@fontsource-variable/pixelify-sans": ["@fontsource-variable/pixelify-sans@5.3.1", "", {}, "sha512-sg5jnOgspD2IsMOf0U/NTCEcBPK9SYywJNqmiZj03mn1UNdsm5m4vZZ8Mhd4RbpQYXFIB4Z/ELSs4Rdk1aju6A=="],
 
     "@img/colour": ["@img/colour@1.1.0", "", {}, "sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ=="],
 

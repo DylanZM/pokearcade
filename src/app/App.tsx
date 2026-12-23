@@ -47,7 +47,10 @@ function NotFound() {
   return (
     <>
       <GameTopBar />
-      <main id="main" className="mx-auto flex min-h-[calc(100dvh-4rem)] max-w-[720px] flex-col items-center justify-center px-5 py-16 text-center">
+      <main
+        id="main"
+        className="mx-auto flex min-h-[calc(100dvh-4rem)] max-w-[720px] flex-col items-center justify-center px-5 py-16 text-center"
+      >
         <span className="chip border-line bg-sun text-sun-ink">404</span>
         <h1 className="mt-4 font-display text-4xl font-extrabold leading-none tracking-tight text-ink sm:text-5xl">
           This cabinet is empty.

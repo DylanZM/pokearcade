@@ -1,6 +1,5 @@
 @import '@fontsource-variable/baloo-2/index.css';
 @import '@fontsource-variable/nunito-sans/index.css';
-@import '@fontsource-variable/pixelify-sans/index.css';
 @import 'tailwindcss';
 
 @custom-variant dark (&:is(.dark, .dark *));
@@ -62,7 +61,7 @@
 @theme inline {
   --font-display: 'Baloo 2 Variable', ui-rounded, 'Segoe UI', system-ui, sans-serif;
   --font-sans: 'Nunito Sans Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-pixel: 'Pixelify Sans Variable', ui-monospace, 'SFMono-Regular', monospace;
+  --font-pixel: 'Baloo 2 Variable', ui-rounded, 'Segoe UI', system-ui, sans-serif;
 
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
@@ -229,9 +228,9 @@
 
   .pixel-label {
     font-family: var(--font-pixel);
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.11em;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
     line-height: 1.1;
     text-transform: uppercase;
   }

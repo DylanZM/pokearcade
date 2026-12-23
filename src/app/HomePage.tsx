@@ -1,105 +1,33 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import type { Icon } from '@phosphor-icons/react';
 import {
   ArrowRightIcon,
-  ChartBarIcon,
   CheckCircleIcon,
   ClockIcon,
-  GaugeIcon,
   ListChecksIcon,
-  MagnifyingGlassIcon,
   PlayIcon,
-  SquaresFourIcon,
-  TargetIcon,
   TrophyIcon,
 } from '@phosphor-icons/react';
 import SiteHeader from '@/components/site/SiteHeader';
 import SiteFooter from '@/components/site/SiteFooter';
 import TypeBadge from '@/components/ui/TypeBadge';
 import { getHubRecords, type HubRecords } from '@/lib/records';
+import { GAMES, type GameSlug } from './games';
 
-interface GameCard {
-  to: string;
-  number: string;
-  meta: string;
-  title: string;
-  description: string;
-  icon: Icon;
-  accent: string;
-  recordKey: keyof HubRecords;
-  recordLabel: string;
-}
+const RECORD_META: Record<GameSlug, { key: keyof HubRecords; label: string }> = {
+  'higher-or-lower': { key: 'higherLower', label: 'Best streak' },
+  'whos-that-pokemon': { key: 'whoIsThat', label: 'Best score' },
+  impostor: { key: 'impostor', label: 'Best streak' },
+  'type-quiz': { key: 'typeQuiz', label: 'Best hits' },
+  'stat-stack': { key: 'statStack', label: 'Best rounds' },
+};
 
-const GAMES: GameCard[] = [
-  {
-    to: '/games/higher-or-lower',
-    number: '01',
-    meta: 'Endless streak',
-    title: 'Higher or Lower',
-    description:
-      'Two Pokémon, one stat. Call it higher, equal or lower and keep the streak alive.',
-    icon: TargetIcon,
-    accent: 'bg-[#F5C542] text-[#221900]',
-    recordKey: 'higherLower',
-    recordLabel: 'Best streak',
-  },
-  {
-    to: '/games/whos-that-pokemon',
-    number: '02',
-    meta: 'Ten rounds',
-    title: 'Who’s That Pokémon?',
-    description:
-      'Name the Pokémon from a silhouette, base stats, a redacted Pokédex entry or a pixelated sprite.',
-    icon: MagnifyingGlassIcon,
-    accent: 'bg-[#5B8DEF] text-[#091630]',
-    recordKey: 'whoIsThat',
-    recordLabel: 'Best score',
-  },
-  {
-    to: '/games/impostor',
-    number: '03',
-    meta: 'Odd one out',
-    title: 'The Impostor',
-    description:
-      'Four Pokémon, one rule, ten seconds. Spot the one that does not belong before the timer runs out.',
-    icon: SquaresFourIcon,
-    accent: 'bg-[#34D399] text-[#05271C]',
-    recordKey: 'impostor',
-    recordLabel: 'Best streak',
-  },
-  {
-    to: '/games/type-quiz',
-    number: '04',
-    meta: '60-second sprint',
-    title: 'Type Quiz',
-    description:
-      'How effective is it? Pick the exact multiplier for single- and dual-type defenders.',
-    icon: ChartBarIcon,
-    accent: 'bg-[#F472B6] text-[#3A0A22]',
-    recordKey: 'typeQuiz',
-    recordLabel: 'Best hits',
-  },
-  {
-    to: '/games/stat-stack',
-    number: '05',
-    meta: 'Order by stat',
-    title: 'Stat Stack',
-    description:
-      'Four Pokémon, one stat. Tap them from lowest to highest value without losing all three lives.',
-    icon: GaugeIcon,
-    accent: 'bg-[#A78BFA] text-[#1E1245]',
-    recordKey: 'statStack',
-    recordLabel: 'Best rounds',
-  },
-];
-
-const TICKER_ITEMS = [
-  'Higher or Lower',
-  'Who’s That Pokémon?',
-  'The Impostor',
-  'Type Quiz',
-  'Stat Stack',
+const CARD_SPANS = [
+  'lg:col-span-2',
+  'lg:col-span-2',
+  'lg:col-span-2',
+  'lg:col-span-3',
+  'md:col-span-2 lg:col-span-3',
 ];
 
 const TYPE_ANSWERS = [
@@ -132,14 +60,6 @@ const STEPS = [
   },
 ];
 
-const CARD_SPANS = [
-  'lg:col-span-2',
-  'lg:col-span-2',
-  'lg:col-span-2',
-  'lg:col-span-3',
-  'md:col-span-2 lg:col-span-3',
-];
-
 function useHubRecords(): HubRecords | null {
   const [records, setRecords] = useState<HubRecords | null>(null);
   useEffect(() => {
@@ -148,7 +68,7 @@ function useHubRecords(): HubRecords | null {
   return records;
 }
 
-function HomePage() {
+export default function HomePage() {
   useEffect(() => {
     document.title = 'PokéArcade';
   }, []);
@@ -298,10 +218,10 @@ function HomePage() {
           <div className="animate-ticker flex w-max">
             {[0, 1].map((copy) => (
               <div key={copy} className="flex shrink-0 items-center gap-8 pr-8">
-                {TICKER_ITEMS.map((item) => (
-                  <span key={item} className="inline-flex shrink-0 items-center gap-8">
-                    <span className="font-pixel text-sm font-semibold uppercase tracking-[0.14em] sm:text-base">
-                      {item}
+                {GAMES.map((game) => (
+                  <span key={game.slug} className="inline-flex shrink-0 items-center gap-8">
+                    <span className="font-pixel text-sm font-semibold uppercase tracking-[0.1em] sm:text-base">
+                      {game.title}
                     </span>
                     <span className="font-pixel text-base text-sun">✦</span>
                   </span>
@@ -322,19 +242,19 @@ function HomePage() {
                 </h2>
               </div>
               <p className="max-w-sm text-[15px] leading-relaxed text-ink-soft sm:text-right">
-                Each game takes under a minute to learn. Records save automatically on this device.
+                Each game has its own page. Pick one, play a quick round and come back for more.
               </p>
             </div>
 
             <div className="mt-9 grid gap-5 md:grid-cols-2 lg:grid-cols-6">
               {GAMES.map((game, index) => {
                 const GameIcon = game.icon;
-                const best = records ? records[game.recordKey] : null;
+                const best = records ? records[RECORD_META[game.slug].key] : null;
 
                 return (
                   <Link
-                    key={game.to}
-                    to={game.to}
+                    key={game.slug}
+                    to={`/games/${game.slug}`}
                     className={`group panel flex flex-col overflow-hidden text-ink no-underline transition-[transform,box-shadow] duration-150 hover:-translate-x-1 hover:-translate-y-1 hover:shadow-hard-lg focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-focus ${CARD_SPANS[index]}`}
                   >
                     <div className="arena-bg flex items-center justify-between gap-3 border-b-2 border-line px-5 py-3">
@@ -367,7 +287,7 @@ function HomePage() {
                           <TrophyIcon size={16} weight="bold" aria-hidden="true" />
                           {best !== null ? (
                             <>
-                              {game.recordLabel}:{' '}
+                              {RECORD_META[game.slug].label}:{' '}
                               <strong className="font-pixel text-base leading-none text-ink">
                                 {best}
                               </strong>
@@ -462,15 +382,17 @@ function HomePage() {
               <div className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 sm:p-6 lg:grid-cols-5">
                 {GAMES.map((game) => (
                   <div
-                    key={game.to}
+                    key={game.slug}
                     className="flex flex-col rounded-2xl border-2 border-line-soft bg-canvas px-4 py-4"
                   >
-                    <span className="pixel-label text-ink-faint">{game.recordLabel}</span>
+                    <span className="pixel-label text-ink-faint">
+                      {RECORD_META[game.slug].label}
+                    </span>
                     <span className="mt-1 font-pixel text-4xl font-bold leading-none text-ink">
-                      {records ? records[game.recordKey] : '—'}
+                      {records ? records[RECORD_META[game.slug].key] : '—'}
                     </span>
                     <Link
-                      to={game.to}
+                      to={`/games/${game.slug}`}
                       className="mt-2 inline-flex w-fit items-center gap-1 text-sm font-semibold text-ink-soft underline-offset-4 transition-colors hover:text-ink hover:underline"
                     >
                       {game.title}
@@ -519,5 +441,3 @@ function HomePage() {
     </>
   );
 }
-
-export default HomePage;
