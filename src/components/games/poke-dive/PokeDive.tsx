@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState, type SubmitEvent } from 'react';
+import { Link } from 'react-router-dom';
 import {
   AnchorIcon,
-  ArrowClockwiseIcon,
   ArrowRightIcon,
   CheckCircleIcon,
   FlagIcon,
   HeartIcon,
+  LockSimpleIcon,
   PlayIcon,
   TimerIcon,
   TrophyIcon,
@@ -16,10 +17,19 @@ import LoadError from '@/components/ui/LoadError';
 import TypeBadge from '@/components/ui/TypeBadge';
 import PokemonAutocomplete from '@/components/games/whos-that-pokemon/PokemonAutocomplete';
 import { matchesPokemon } from '@/components/games/whos-that-pokemon/logic';
-import { STORAGE_KEYS, readBest, saveBest } from '@/lib/storage';
+import { STORAGE_KEYS, readBest, readRaw, saveBest, writeRaw } from '@/lib/storage';
 import { usePokedex } from '@/lib/usePokedex';
 import type { Pokemon } from '@/lib/pokemon';
 import DiveTimer from './DiveTimer';
+import {
+  formatCountdown,
+  isDailyDiveUsed,
+  localDateKey,
+  msUntilNextLocalMidnight,
+  parseDailyDive,
+  serializeDailyDive,
+  type DailyDiveRecord,
+} from './daily';
 import {
   DIVE_CONFIG,
   diveZone,
@@ -70,6 +80,8 @@ export default function PokeDive() {
   const [best, setBest] = useState(0);
   const [result, setResult] = useState<DiveResult | null>(null);
   const [runKey, setRunKey] = useState(0);
+  const [now, setNow] = useState(() => new Date());
+  const [dailyRecord, setDailyRecord] = useState<DailyDiveRecord | null>(null);
 
   const timeoutRef = useRef<number | null>(null);
   const resolvedRef = useRef(false);
@@ -85,6 +97,31 @@ export default function PokeDive() {
   }, []);
 
   useEffect(() => clearTimer, [clearTimer]);
+
+  // One local-calendar tick per second keeps the countdown accurate and
+  // unlocks a fresh dive right after local midnight.
+  useEffect(() => {
+    const sync = () => {
+      setNow(new Date());
+      setDailyRecord(parseDailyDive(readRaw(STORAGE_KEYS.pokeDiveDaily)));
+    };
+    sync();
+    const interval = window.setInterval(sync, 1000);
+    return () => window.clearInterval(interval);
+  }, []);
+
+  const persistDaily = useCallback((nextDepth: number, completed: boolean) => {
+    const record: DailyDiveRecord = {
+      date: localDateKey(new Date()),
+      depth: Math.max(0, Math.floor(nextDepth)),
+      completed,
+    };
+    writeRaw(STORAGE_KEYS.pokeDiveDaily, serializeDailyDive(record));
+    setDailyRecord(record);
+  }, []);
+
+  const usedToday = isDailyDiveUsed(dailyRecord, now);
+  const nextDiveIn = formatCountdown(msUntilNextLocalMidnight(now));
 
   useEffect(() => {
     if (state.status === 'ready' && phase === 'setup') {
@@ -104,6 +141,7 @@ export default function PokeDive() {
     const newRecord = finalDepth > 0 ? saveBest(key, finalDepth) : false;
     const nextBest = Math.max(readBest(key), finalDepth);
     setBest(nextBest);
+    persistDaily(finalDepth, true);
     setResult({
       depth: finalDepth,
       best: nextBest,
@@ -126,6 +164,7 @@ export default function PokeDive() {
     historyRef.current = [...historyRef.current, entry];
     setDepth(nextDepth);
     setHistory(historyRef.current);
+    persistDaily(nextDepth, false);
     setFeedback(feedbackValue);
     setError(null);
 
@@ -146,6 +185,12 @@ export default function PokeDive() {
 
   const startDive = () => {
     if (!pool) return;
+    const storedRecord = parseDailyDive(readRaw(STORAGE_KEYS.pokeDiveDaily));
+    if (isDailyDiveUsed(storedRecord, new Date())) {
+      setDailyRecord(storedRecord);
+      setNow(new Date());
+      return;
+    }
     clearTimer();
     let nextPrompts: DivePrompt[];
     try {
@@ -155,6 +200,9 @@ export default function PokeDive() {
       return;
     }
 
+    // Consume the daily attempt before the first prompt so refreshing or
+    // closing the tab cannot unlock a second run on the same day.
+    persistDaily(0, false);
     resolvedRef.current = false;
     depthRef.current = 0;
     historyRef.current = [];
@@ -175,9 +223,12 @@ export default function PokeDive() {
   const handleQuit = () => {
     if (phase !== 'playing' && phase !== 'gameover') return;
     clearTimer();
-    if (phase === 'playing' && depthRef.current > 0) {
-      saveBest(STORAGE_KEYS.pokeDive, depthRef.current);
-      setBest(readBest(STORAGE_KEYS.pokeDive));
+    if (phase === 'playing') {
+      if (depthRef.current > 0) {
+        saveBest(STORAGE_KEYS.pokeDive, depthRef.current);
+        setBest(readBest(STORAGE_KEYS.pokeDive));
+      }
+      persistDaily(depthRef.current, true);
     }
     resolvedRef.current = false;
     depthRef.current = 0;
@@ -381,20 +432,62 @@ export default function PokeDive() {
               ))}
             </div>
 
-            <div className="mt-5 flex flex-col gap-4 rounded-2xl border-2 border-line-soft bg-surface-2/60 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:p-5">
-              <div>
-                <p className="font-display text-lg font-bold leading-tight text-ink">
-                  Ready to dive?
-                </p>
-                <p className="mt-1 text-sm leading-relaxed text-ink-soft">
-                  Seven fresh prompts wait below the surface.
-                </p>
+            {usedToday ? (
+              <div className="mt-5 rounded-2xl border-2 border-line bg-surface-2/70 p-4 sm:p-5">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+                  <div className="flex items-start gap-3">
+                    <span
+                      className="flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-line bg-night text-sun"
+                      aria-hidden="true"
+                    >
+                      <LockSimpleIcon size={19} weight="bold" />
+                    </span>
+                    <div>
+                      <p className="font-display text-lg font-bold leading-tight text-ink">
+                        Today’s dive is logged
+                      </p>
+                      <p className="mt-1 text-sm leading-relaxed text-ink-soft">
+                        Poké Dive is once per day. A fresh run unlocks at local midnight.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 flex-wrap gap-2 sm:flex-col sm:items-end">
+                    <span className="chip border-line bg-surface text-ink">
+                      Today · {formatMetres(dailyRecord?.depth ?? 0)}
+                    </span>
+                    <span className="chip border-line bg-night text-sun">
+                      Next dive in{' '}
+                      <strong className="font-pixel text-sm leading-none">{nextDiveIn}</strong>
+                    </span>
+                  </div>
+                </div>
+                <div className="mt-4 flex flex-col-reverse gap-2 border-t-2 border-line-soft pt-4 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-sm font-semibold text-ink-soft">
+                    {dailyRecord?.completed
+                      ? 'Your result is saved in today’s dive log.'
+                      : 'Today’s dive was started. A fresh run unlocks after midnight.'}
+                  </p>
+                  <Link to="/games" className="btn btn-sm shrink-0 bg-surface">
+                    Back to games
+                  </Link>
+                </div>
               </div>
-              <button type="button" className="btn btn-primary shrink-0" onClick={startDive}>
-                <PlayIcon size={18} weight="fill" aria-hidden="true" />
-                Start dive
-              </button>
-            </div>
+            ) : (
+              <div className="mt-5 flex flex-col gap-4 rounded-2xl border-2 border-line-soft bg-surface-2/60 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:p-5">
+                <div>
+                  <p className="font-display text-lg font-bold leading-tight text-ink">
+                    Ready to dive?
+                  </p>
+                  <p className="mt-1 text-sm leading-relaxed text-ink-soft">
+                    Seven fresh prompts wait below the surface. You get one dive per day.
+                  </p>
+                </div>
+                <button type="button" className="btn btn-primary shrink-0" onClick={startDive}>
+                  <PlayIcon size={18} weight="fill" aria-hidden="true" />
+                  Start dive
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -612,7 +705,7 @@ export default function PokeDive() {
             <p className="mx-auto mt-3 max-w-md text-[15px] text-ink-soft">
               {result.newRecord
                 ? 'That’s a new personal best. The trench remembers your name.'
-                : `${zone}. One more dive to go deeper?`}
+                : `${zone}. A new dive unlocks at local midnight.`}
             </p>
 
             <div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -670,11 +763,19 @@ export default function PokeDive() {
               </ol>
             </div>
 
+            <p className="mt-5 inline-flex flex-wrap items-center justify-center gap-2 text-sm font-semibold text-ink-soft">
+              <LockSimpleIcon size={15} weight="bold" aria-hidden="true" />
+              Next dive unlocks in{' '}
+              <span className="chip border-line bg-surface text-ink">
+                <strong className="font-pixel text-sm leading-none">{nextDiveIn}</strong>
+              </span>
+            </p>
+
             <div className="mt-7 flex flex-col-reverse justify-center gap-3 sm:flex-row">
-              <button type="button" className="btn btn-primary" onClick={startDive}>
-                <ArrowClockwiseIcon size={18} weight="bold" aria-hidden="true" />
-                Dive again
-              </button>
+              <Link to="/games" className="btn btn-primary">
+                Back to games
+                <ArrowRightIcon size={17} weight="bold" aria-hidden="true" />
+              </Link>
               <button type="button" className="btn bg-surface" onClick={handleQuit}>
                 Back to rules
               </button>
