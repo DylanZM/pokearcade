@@ -1,0 +1,67 @@
+---
+import '@/styles/global.css';
+import { baseUrl } from '@/lib/pokemon';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'Four fast Pokémon mini-games',
+  description = 'Test your Pokédex instincts with four fast Pokémon mini-games: Higher or Lower, Who’s That Pokémon, The Impostor and a 60-second Type Quiz.',
+} = Astro.props;
+
+const base = baseUrl();
+const site = Astro.site ?? new URL('https://dylanzm.github.io');
+const canonical = new URL(Astro.url.pathname, site);
+const ogImage = new URL(`${base}og.png`, site);
+const fullTitle = title === 'PokéArcade' ? title : `${title} · PokéArcade`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content="#eef1e6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PokéArcade" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <script is:inline>
+      (() => {
+        try {
+          const stored = localStorage.getItem('pokearcade:v1:theme');
+          const dark = stored
+            ? stored === 'dark'
+            : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.classList.toggle('dark', dark);
+        } catch {
+          // Default to the light theme when storage or matchMedia is blocked.
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:border-2 focus:border-line focus:bg-surface focus:px-4 focus:py-2 focus:font-display focus:font-bold"
+    >
+      Skip to content
+    </a>
+    <slot />
+  </body>
+</html>
