@@ -4,7 +4,9 @@ import HomePage from './HomePage';
 import GamesPage from './GamesPage';
 import LeaderboardPage from './LeaderboardPage';
 import GameTopBar from '@/components/site/GameTopBar';
+import SiteFooter from '@/components/site/SiteFooter';
 import { baseUrl } from '@/lib/pokemon';
+import { gameMeta, type GameSlug } from './games';
 
 const HigherLower = lazy(() => import('@/components/games/higher-or-lower/HigherLower'));
 const WhoIsThat = lazy(() => import('@/components/games/whos-that-pokemon/WhoIsThat'));
@@ -20,28 +22,41 @@ function usePageTitle(title: string) {
   }, [title]);
 }
 
-function GameRoute({ title, children }: { title: string; children: ReactNode }) {
+function GameRoute({
+  title,
+  slug,
+  children,
+}: {
+  title: string;
+  slug: GameSlug;
+  children: ReactNode;
+}) {
   usePageTitle(title);
+  const { theme } = gameMeta(slug);
+
   return (
     <>
       <GameTopBar />
-      <main id="main" className="min-h-[calc(100dvh-4rem)]">
-        <Suspense
-          fallback={
-            <div
-              className="mx-auto w-full max-w-[1080px] px-5 pb-16 pt-8 sm:px-8 sm:pt-10"
-              aria-busy="true"
-              aria-label={`Loading ${title}`}
-            >
-              <div className="skeleton h-8 w-32" />
-              <div className="skeleton mt-3 h-14 w-72 max-w-full" />
-              <div className="skeleton mt-7 h-80 w-full rounded-[1.75rem]" />
-            </div>
-          }
-        >
-          {children}
-        </Suspense>
+      <main id="main" className="min-h-[calc(100dvh-68px)]">
+        <div className={`game-stage game-screen game-theme-${theme}`}>
+          <Suspense
+            fallback={
+              <div
+                className="mx-auto w-full max-w-[1080px] px-5 pb-16 pt-8 sm:px-8 sm:pt-10"
+                aria-busy="true"
+                aria-label={`Loading ${title}`}
+              >
+                <div className="skeleton h-8 w-32" />
+                <div className="skeleton mt-3 h-14 w-72 max-w-full" />
+                <div className="skeleton mt-7 h-80 w-full rounded-[1.75rem]" />
+              </div>
+            }
+          >
+            {children}
+          </Suspense>
+        </div>
       </main>
+      <SiteFooter />
     </>
   );
 }
@@ -51,10 +66,8 @@ function NotFound() {
   return (
     <>
       <GameTopBar />
-      <main
-        id="main"
-        className="mx-auto flex min-h-[calc(100dvh-4rem)] max-w-[720px] flex-col items-center justify-center px-5 py-16 text-center"
-      >
+      <main id="main" className="game-stage">
+        <div className="mx-auto flex min-h-[calc(100dvh-68px)] max-w-[720px] flex-col items-center justify-center px-5 py-16 text-center">
         <span className="chip border-line bg-sun text-sun-ink">404</span>
         <h1 className="mt-4 font-display text-4xl font-extrabold leading-none tracking-tight text-ink sm:text-5xl">
           This cabinet is empty.
@@ -70,7 +83,9 @@ function NotFound() {
             Back to home
           </Link>
         </div>
+        </div>
       </main>
+      <SiteFooter />
     </>
   );
 }
@@ -112,7 +127,7 @@ export default function App() {
         <Route
           path="/games/higher-or-lower"
           element={
-            <GameRoute title="Higher or Lower">
+            <GameRoute title="Higher or Lower" slug="higher-or-lower">
               <HigherLower />
             </GameRoute>
           }
@@ -120,7 +135,7 @@ export default function App() {
         <Route
           path="/games/whos-that-pokemon"
           element={
-            <GameRoute title="Who’s That Pokémon?">
+            <GameRoute title="Who’s That Pokémon?" slug="whos-that-pokemon">
               <WhoIsThat />
             </GameRoute>
           }
@@ -128,7 +143,7 @@ export default function App() {
         <Route
           path="/games/impostor"
           element={
-            <GameRoute title="The Impostor">
+            <GameRoute title="The Impostor" slug="impostor">
               <Impostor />
             </GameRoute>
           }
@@ -136,7 +151,7 @@ export default function App() {
         <Route
           path="/games/type-quiz"
           element={
-            <GameRoute title="Type Quiz">
+            <GameRoute title="Type Quiz" slug="type-quiz">
               <TypeQuiz />
             </GameRoute>
           }
@@ -144,7 +159,7 @@ export default function App() {
         <Route
           path="/games/stat-stack"
           element={
-            <GameRoute title="Stat Stack">
+            <GameRoute title="Stat Stack" slug="stat-stack">
               <StatStack />
             </GameRoute>
           }
@@ -152,7 +167,7 @@ export default function App() {
         <Route
           path="/games/pokedoku"
           element={
-            <GameRoute title="Pokédoku">
+            <GameRoute title="Pokédoku" slug="pokedoku">
               <Pokedoku />
             </GameRoute>
           }
@@ -160,7 +175,7 @@ export default function App() {
         <Route
           path="/games/poke-dive"
           element={
-            <GameRoute title="Poké Dive">
+            <GameRoute title="Poké Dive" slug="poke-dive">
               <PokeDive />
             </GameRoute>
           }

@@ -8,9 +8,8 @@ import { GAMES } from '@/app/games';
 const GITHUB_URL = 'https://github.com/DylanZM/pokearcade';
 
 /**
- * Slim cabinet bar shown above every game. It mirrors the site header rhythm,
- * adds a breadcrumb for the current cabinet and tints the bottom rule with that
- * game's accent colour so each section feels like its own room.
+ * Slim cabinet bar shown above every game. It mirrors the site header rhythm
+ * and adds a breadcrumb for the current cabinet.
  */
 export default function GameTopBar() {
   const base = baseUrl();
@@ -19,7 +18,7 @@ export default function GameTopBar() {
   const GameIcon = game?.icon;
 
   return (
-    <header className="relative sticky top-0 z-40 border-b-2 border-line bg-canvas">
+    <header className="site-bar relative sticky top-0 z-40">
       <div className="mx-auto flex h-[68px] max-w-[1240px] items-center justify-between gap-3 px-4 sm:px-8">
         <div className="flex min-w-0 flex-1 items-center gap-3">
           <Link
@@ -34,7 +33,7 @@ export default function GameTopBar() {
 
           {game && GameIcon && (
             <div className="hidden min-w-0 items-center gap-2.5 md:flex">
-              <span className="h-6 w-0.5 shrink-0 rounded-full bg-line-soft" aria-hidden="true" />
+              <span className="h-6 w-0.5 shrink-0 rounded-full bg-line/30" aria-hidden="true" />
               <span
                 className={`flex size-8 shrink-0 items-center justify-center rounded-xl border-2 border-line shadow-hard-sm ${game.accent}`}
                 aria-hidden="true"
@@ -85,14 +84,6 @@ export default function GameTopBar() {
           </Tooltip>
         </div>
       </div>
-
-      {game && (
-        <span
-          className="pointer-events-none absolute inset-x-0 -bottom-[2px] h-[3px]"
-          style={{ backgroundColor: game.hex }}
-          aria-hidden="true"
-        />
-      )}
     </header>
   );
 }
