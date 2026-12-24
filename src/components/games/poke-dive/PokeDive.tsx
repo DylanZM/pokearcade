@@ -713,14 +713,17 @@ export default function PokeDive() {
               </div>
 
               {/* Depth gauge */}
-              <div className="mt-5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="pixel-label text-ink-faint">Surface</span>
-                  <span className="pixel-label text-ink-faint">{zone}</span>
+              <div className="mt-5 rounded-2xl border-2 border-line bg-surface px-4 py-3.5 shadow-hard-sm">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 pixel-label text-ink-soft">
+                    <WavesIcon size={13} weight="bold" aria-hidden="true" />
+                    Surface
+                  </span>
+                  <span className="chip border-line bg-night text-sun">{zone}</span>
                   <span className="pixel-label text-ink-faint">7,000 m</span>
                 </div>
                 <div
-                  className="relative mt-1.5 h-4 overflow-hidden rounded-full border-2 border-line bg-surface"
+                  className="relative mt-3 h-5 overflow-hidden rounded-full border-2 border-line bg-surface-2"
                   role="progressbar"
                   aria-label="Depth progress"
                   aria-valuemin={0}
@@ -731,6 +734,21 @@ export default function PokeDive() {
                     className="h-full rounded-r-full bg-brand transition-[width] duration-500"
                     style={{ width: `${progress}%` }}
                   />
+                  <span
+                    className="pointer-events-none absolute inset-0 flex justify-between px-[14%]"
+                    aria-hidden="true"
+                  >
+                    {Array.from({ length: 5 }, (_, index) => (
+                      <span key={index} className="h-full w-0.5 bg-line/30" />
+                    ))}
+                  </span>
+                </div>
+                <div className="mt-2 flex items-center justify-between gap-2 text-xs font-semibold text-ink-faint">
+                  <span>0 m</span>
+                  <span className="font-pixel text-[11px] font-bold text-ink">
+                    {formatMetres(depth)}
+                  </span>
+                  <span>7,000 m</span>
                 </div>
               </div>
               </div>
