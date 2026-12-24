@@ -103,19 +103,19 @@ function LivesMeter({ lives, className = '' }: { lives: number; className?: stri
 }
 
 function GridProgressRing({ filled }: { filled: number }) {
-  const radius = 17;
+  const radius = 16;
   const circumference = 2 * Math.PI * radius;
   const ratio = Math.min(1, Math.max(0, filled / GRID_CELLS));
   return (
     <span
-      className="relative grid size-7 shrink-0 place-items-center"
+      className="relative grid size-9 shrink-0 place-items-center"
       role="progressbar"
       aria-label="Grid progress"
       aria-valuemin={0}
       aria-valuemax={GRID_CELLS}
       aria-valuenow={filled}
     >
-      <svg viewBox="0 0 44 44" className="size-7 -rotate-90" aria-hidden="true">
+      <svg viewBox="0 0 44 44" className="absolute inset-0 size-full -rotate-90" aria-hidden="true">
         <circle cx="22" cy="22" r={radius} fill="none" stroke="var(--line-soft)" strokeWidth="4" />
         <circle
           cx="22"
@@ -130,7 +130,7 @@ function GridProgressRing({ filled }: { filled: number }) {
           className="transition-[stroke-dashoffset] duration-500 ease-out"
         />
       </svg>
-      <span className="absolute font-pixel text-[10px] font-bold leading-none text-ink">
+      <span className="relative font-pixel text-[10px] font-bold leading-none tracking-[-0.04em] text-ink">
         <AnimatedScore value={filled} format={(value) => `${value}/${GRID_CELLS}`} />
       </span>
     </span>
@@ -419,7 +419,6 @@ export default function Pokedoku() {
             </HudStat>
             <HudStat label="Grid">
               <GridProgressRing filled={filledCount} />
-              {filledCount}/{GRID_CELLS}
             </HudStat>
           </GameHud>
 

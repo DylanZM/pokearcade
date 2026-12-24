@@ -232,7 +232,7 @@ export default function GameHero({
   description,
 }: GameHeroProps) {
   return (
-    <header className="animate-fade-up relative mb-7 border-b-2 border-line pb-6 sm:mb-8 sm:pb-7">
+    <header className="animate-fade-up relative mb-7 overflow-x-clip border-b-2 border-line pb-6 sm:mb-8 sm:pb-7">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -right-10 -top-16 -z-10 hidden size-56 rounded-full bg-sun/30 blur-3xl sm:block"

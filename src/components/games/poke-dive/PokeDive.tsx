@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type SubmitEvent } from 'reac
 import { Link } from 'react-router-dom';
 import {
   AnchorIcon,
+  ArrowElbowDownLeftIcon,
   ArrowRightIcon,
   FlagIcon,
   LockSimpleIcon,
@@ -10,13 +11,13 @@ import {
   TrophyIcon,
   WavesIcon,
   XCircleIcon,
+  XIcon,
 } from '@phosphor-icons/react';
 import AnimatedScore from '@/components/games/AnimatedScore';
 import GameHero from '@/components/games/GameHero';
 import GameHud, { HudStat } from '@/components/games/GameHud';
 import GameStart from '@/components/games/GameStart';
 import LoadError from '@/components/ui/LoadError';
-import TypeBadge from '@/components/ui/TypeBadge';
 import PokemonNameField from '@/components/games/PokemonNameField';
 import Sprite from '@/components/ui/Sprite';
 import { formatCandidateList, matchPokemonName } from '@/lib/pokemon-name';
@@ -56,13 +57,19 @@ interface DiveHistoryEntry {
 }
 
 interface Feedback {
-  kind: 'success' | 'miss';
-  title: string;
+  kind: 'success' | 'no-answer';
   detail: string;
+  reason?: 'timeout' | 'skip';
   pokemon?: Pokemon;
   gained?: number;
   tier?: string | null;
 }
+
+const PROMPT_KIND_LABEL: Record<DivePrompt['kind'], string> = {
+  type: 'Types',
+  generation: 'Generations',
+  special: 'Wild card',
+};
 
 interface DiveResult {
   depth: number;
@@ -222,11 +229,11 @@ export default function PokeDive() {
       { prompt, answerName: null, gained: 0, tier: null },
       promptIndex,
       {
-        kind: 'miss',
-        title: 'Skipped.',
-        detail: 'No depth gained. The sub moves on to the next prompt.',
+        kind: 'no-answer',
+        reason: 'skip',
+        detail: 'Skipped — sometimes the sea keeps its secrets.',
       },
-      1300,
+      null,
     );
   };
 
@@ -302,11 +309,11 @@ export default function PokeDive() {
       { prompt, answerName: null, gained: 0, tier: null },
       promptIndex,
       {
-        kind: 'miss',
-        title: 'Out of time!',
-        detail: 'The sub moves on to the next prompt with no depth gained.',
+        kind: 'no-answer',
+        reason: 'timeout',
+        detail: 'Time ran out — the sea is patient, but the timer isn’t.',
       },
-      1400,
+      null,
     );
   };
 
@@ -364,7 +371,6 @@ export default function PokeDive() {
       promptIndex,
       {
         kind: 'success',
-        title: `${answer.name} fits! +${formatMetres(score.depth)}`,
         detail: `${corrected ? `“${rawQuery}” counted as ${answer.name}. ` : ''}${score.tier} pick — the sub dives deeper.`,
         pokemon: answer,
         gained: score.depth,
@@ -661,38 +667,61 @@ export default function PokeDive() {
                       </button>
                     </div>
                   ) : (
-                    <div
-                      role="status"
-                      aria-live="polite"
-                      className="animate-wrong rounded-2xl border-2 border-danger bg-danger-soft px-4 py-4"
-                    >
-                      <div className="flex items-start gap-3">
-                        <XCircleIcon
-                          size={24}
-                          weight="fill"
-                          className="mt-0.5 shrink-0 text-danger"
-                          aria-hidden="true"
-                        />
+                    <div role="status" aria-live="polite" className="animate-fade-up">
+                      <div className="flex items-center gap-4 sm:gap-6">
+                        <div className="flex size-24 shrink-0 items-center justify-center rounded-full border-2 border-line bg-line-soft text-ink shadow-hard-sm sm:size-28">
+                          <XIcon size={44} weight="bold" aria-hidden="true" />
+                        </div>
                         <div className="min-w-0">
-                          <p className="font-display text-xl font-extrabold leading-tight text-danger">
-                            {feedback.title}
+                          <p className="font-display text-3xl font-extrabold leading-none text-ink sm:text-4xl">
+                            No answer
                           </p>
-                          <p className="mt-0.5 text-sm font-semibold leading-snug text-ink-soft">
-                            {feedback.detail}
-                          </p>
+                          <span className="animate-pop mt-3 inline-block -rotate-3 rounded-lg border-2 border-line bg-surface-2 px-3 py-1 font-pixel text-[11px] font-bold uppercase tracking-[0.12em] text-ink shadow-hard-sm">
+                            Not a catch
+                          </span>
                         </div>
                       </div>
+
+                      <div className="mt-6 flex items-baseline gap-2.5 border-t-2 border-dashed border-line-soft pt-4">
+                        <span className="font-display text-5xl font-extrabold leading-none text-ink sm:text-6xl">
+                          +0
+                        </span>
+                        <span className="pixel-label text-ink-faint">m deeper</span>
+                      </div>
+
+                      <div className="mt-4 grid grid-cols-5 gap-1.5" aria-hidden="true">
+                        {Array.from({ length: 5 }, (_, index) => (
+                          <span
+                            key={index}
+                            className="h-4 rounded-md border-2 border-line bg-surface"
+                          />
+                        ))}
+                      </div>
+
+                      <p className="mt-5 text-[15px] font-bold leading-snug text-ink sm:text-base">
+                        {feedback.detail}
+                      </p>
+
+                      <button
+                        type="button"
+                        className="btn btn-sun mt-5 w-full justify-center py-3.5 text-lg"
+                        onClick={handleNext}
+                      >
+                        {promptIndex + 1 >= prompts.length ? 'See results' : 'Next prompt'}
+                        <span className="kbd" aria-hidden="true">
+                          <ArrowElbowDownLeftIcon size={13} weight="bold" />
+                        </span>
+                      </button>
                     </div>
                   )
                 ) : (
                   <div aria-live="polite">
                     <div className="flex items-center justify-between gap-3">
-                      <div className="flex flex-wrap items-center gap-2">
-                        {currentPrompt.type && (
-                          <TypeBadge type={currentPrompt.type} size="md" />
-                        )}
-                      </div>
-                      <div className="rounded-full border-2 border-line bg-surface p-1.5 shadow-hard-sm">
+                      <span className="inline-flex items-center rounded-lg bg-night px-3 py-1.5 font-pixel text-[11px] font-bold uppercase leading-none tracking-[0.1em] text-cream">
+                        {promptIndex + 1} / {prompts.length} ·{' '}
+                        {PROMPT_KIND_LABEL[currentPrompt.kind]}
+                      </span>
+                      <div className="rounded-full border-2 border-line bg-surface p-1 shadow-hard-sm">
                         <DiveTimer
                           durationMs={DIVE_CONFIG.promptMs}
                           running={feedback === null}

@@ -19,7 +19,9 @@ export default function DiveTimer({ durationMs, running, resetKey, onExpire }: D
       remainingMs={remainingMs}
       durationMs={durationMs}
       urgent={urgent}
-      size={68}
+      size={64}
+      activeColor="var(--info)"
+      trackColor="transparent"
       ariaLabel={`${seconds} ${seconds === 1 ? 'second' : 'seconds'} left`}
     >
       <span className={`text-2xl ${urgent ? 'text-danger' : 'text-ink'}`}>{seconds}</span>

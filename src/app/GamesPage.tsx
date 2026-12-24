@@ -19,7 +19,6 @@ import {
 import SiteHeader from '@/components/site/SiteHeader';
 import SiteFooter from '@/components/site/SiteFooter';
 import TypeBadge from '@/components/ui/TypeBadge';
-import { DEX_META } from '@/lib/pokemon';
 import { STORAGE_KEYS, readRaw } from '@/lib/storage';
 import {
   formatCountdown,
@@ -35,7 +34,7 @@ import gengarArt from '@/assets/pokemon/94.png';
 import eeveeArt from '@/assets/pokemon/133.png';
 import snorlaxArt from '@/assets/pokemon/143.png';
 import dragoniteArt from '@/assets/pokemon/149.png';
-import { GAMES, type GameMeta, type GameSlug } from './games';
+import { GAMES, type GameSlug } from './games';
 import { RECORD_META, formatRecordValue } from './gameScores';
 import { useLocalScores } from './useLocalScores';
 
@@ -372,28 +371,6 @@ export default function GamesPage() {
   const nextDiveIn = formatCountdown(msUntilNextLocalMidnight(now));
   const dailyDepth = daily?.depth ?? 0;
 
-  const renderBest = (game: GameMeta) => {
-    const meta = RECORD_META[game.slug];
-    const best = scores ? scores.records[meta.key] : null;
-    return (
-      <span className="inline-flex min-w-0 items-center gap-2 text-sm font-semibold text-ink-soft">
-        <TrophyIcon size={16} weight="bold" className="shrink-0 text-brand-strong" aria-hidden="true" />
-        {best === null ? (
-          <span className="skeleton inline-block h-4 w-24 align-middle" />
-        ) : best > 0 ? (
-          <span className="truncate">
-            {meta.label}:{' '}
-            <strong className="font-pixel text-base leading-none text-ink">
-              {formatRecordValue(game.slug, best)}
-            </strong>
-          </span>
-        ) : (
-          <span className="truncate text-ink-faint">No record yet — set the pace</span>
-        )}
-      </span>
-    );
-  };
-
   return (
     <>
       <SiteHeader />
@@ -414,9 +391,6 @@ export default function GamesPage() {
               <div className="animate-fade-up flex flex-col justify-center">
                 <div className="flex flex-wrap items-center gap-2.5">
                   <span className="chip border-line bg-sun text-sun-ink">Arcade hub</span>
-                  <span className="pixel-label text-ink-faint">
-                    Gen I–IX · {DEX_META.count.toLocaleString('en-US')} dex entries
-                  </span>
                 </div>
                 <h1 className="mt-4 max-w-2xl font-display text-5xl font-extrabold leading-[0.9] tracking-tight text-ink sm:text-6xl lg:text-[4.7rem]">
                   Pick a cabinet.{' '}
@@ -430,10 +404,7 @@ export default function GamesPage() {
                 </h1>
                 <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-soft sm:text-lg">
                   Seven fast games built on the full National Dex — from ten-second gut calls to a
-                  three-minute logic grid. Every cabinet pulls from{' '}
-                  {DEX_META.count.toLocaleString('en-US')} entries ({DEX_META.speciesCount.toLocaleString('en-US')}{' '}
-                  species plus {DEX_META.formCount} Mega, Gigantamax and regional forms) and keeps
-                  your best run in this browser.
+                  three-minute logic grid.
                 </p>
                 <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-bold text-ink-soft">
                   <span className="inline-flex items-center gap-1.5">
@@ -567,8 +538,8 @@ export default function GamesPage() {
                 </h2>
               </div>
               <p className="max-w-sm text-[15px] leading-relaxed text-ink-soft sm:text-right">
-                Every card shows your personal best for that game. Open one to check the rules and
-                play — your record updates the moment a run ends.
+                Seven cabinets, seven rhythms. Open one to read the rules and start a round —
+                every new record saves right in this browser.
               </p>
             </div>
 
@@ -612,8 +583,7 @@ export default function GamesPage() {
                         {game.description}
                       </p>
 
-                      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-t-2 border-line-soft pt-4 sm:pt-5">
-                        {renderBest(game)}
+                      <div className="mt-auto flex items-center justify-end border-t-2 border-line-soft pt-4 sm:pt-5">
                         <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border-2 border-line px-3 py-2 font-display text-sm font-extrabold leading-none shadow-hard-sm transition-transform duration-150 group-hover:-translate-y-0.5 ${game.accent}`}>
                           {game.action}
                           <ArrowRightIcon size={14} weight="bold" aria-hidden="true" />

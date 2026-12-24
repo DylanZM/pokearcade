@@ -52,9 +52,9 @@ export default function SiteFooter() {
       </div>
 
       <div className="border-t-2 border-line-soft">
-        <div className="mx-auto flex max-w-[1240px] flex-col gap-1 px-5 py-4 text-xs text-ink-faint sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <p>© {year} PokéArcade</p>
-          <p>
+        <div className="mx-auto flex max-w-[1240px] flex-col gap-1.5 px-5 py-4 font-display text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-8">
+          <p className="font-bold text-ink">© {year} PokéArcade</p>
+          <p className="text-ink-soft">
             Fan-made project. Not affiliated with Nintendo, Creatures Inc. or GAME FREAK.
           </p>
         </div>

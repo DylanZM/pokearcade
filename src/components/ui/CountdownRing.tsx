@@ -6,6 +6,8 @@ interface CountdownRingProps {
   urgent?: boolean;
   size?: number;
   ariaLabel: string;
+  activeColor?: string;
+  trackColor?: string;
   children?: ReactNode;
 }
 
@@ -19,6 +21,8 @@ export default function CountdownRing({
   urgent = false,
   size = 64,
   ariaLabel,
+  activeColor = 'var(--sun)',
+  trackColor = 'var(--line-soft)',
   children,
 }: CountdownRingProps) {
   const fraction = Math.max(0, Math.min(1, remainingMs / durationMs));
@@ -41,7 +45,7 @@ export default function CountdownRing({
           cy={center}
           r={radius}
           fill="none"
-          stroke="var(--line-soft)"
+          stroke={trackColor}
           strokeWidth={stroke}
         />
         <circle
@@ -49,7 +53,7 @@ export default function CountdownRing({
           cy={center}
           r={radius}
           fill="none"
-          stroke={urgent ? 'var(--danger)' : 'var(--sun)'}
+          stroke={urgent ? 'var(--danger)' : activeColor}
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={circumference}

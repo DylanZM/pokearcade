@@ -79,9 +79,6 @@ export default function HomePage() {
                     <SparkleIcon size={13} weight="fill" aria-hidden="true" />
                     Fan-made arcade
                   </span>
-                  <span className="pixel-label text-ink-faint">
-                    Gen I–IX · {DEX_META.count.toLocaleString('en-US')} dex entries
-                  </span>
                 </div>
 
                 <h1 className="mt-5 max-w-[13ch] font-display text-[3.35rem] font-extrabold leading-[0.88] tracking-tight text-ink sm:text-6xl lg:text-[5.1rem]">
