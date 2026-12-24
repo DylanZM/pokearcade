@@ -636,13 +636,6 @@ export default function Pokedoku() {
 
       {state.status === 'ready' && phase === 'gameover' && puzzle && result && (
         <div className="animate-fade-up">
-          <div className="arena-bg flex items-center justify-between gap-3 border-b-2 border-line px-5 py-4 sm:px-7">
-            <span className="chip border-line bg-night text-sun">
-              {result.won ? 'Grid complete' : 'Out of lives'}
-            </span>
-            <span className="pixel-label text-ink-faint">Pokédoku</span>
-          </div>
-
           <div className="px-5 py-8 text-center sm:px-8 sm:py-10">
             <h2
               ref={resultHeadingRef}

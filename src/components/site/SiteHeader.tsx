@@ -44,7 +44,7 @@ export default function SiteHeader() {
   return (
     <header
       id="top"
-      className="sticky top-0 z-40 border-b-2 border-line bg-canvas"
+      className="sticky top-0 z-40 bg-canvas/75 backdrop-blur-lg backdrop-saturate-150"
     >
       <div className="mx-auto flex h-[68px] max-w-[1240px] items-center justify-between gap-3 px-5 sm:px-8">
         <Link

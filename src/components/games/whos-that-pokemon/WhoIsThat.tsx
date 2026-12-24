@@ -452,19 +452,6 @@ export default function WhoIsThat() {
 
           {summary && (
             <div className="animate-fade-up" role="region" aria-label="Run summary">
-              <div className="arena-bg flex items-center justify-between gap-3 border-b-2 border-line px-5 py-4 sm:px-7">
-                <span
-                  className={`chip border-line ${
-                    summary.newRecord ? 'bg-sun text-sun-ink' : 'bg-night text-sun'
-                  }`}
-                >
-                  {SUMMARY_COPY[summary.reason].chip}
-                </span>
-                <span className="pixel-label text-ink-faint hidden sm:inline">
-                  {MODE_INFO[summary.mode].label}
-                </span>
-              </div>
-
               <div className="px-5 py-8 text-center sm:px-8 sm:py-10">
                 <h2
                   ref={summaryHeadingRef}

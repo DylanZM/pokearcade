@@ -516,17 +516,6 @@ export default function Impostor() {
 
       {state.status === 'ready' && phase === 'gameover' && result && (
         <div className="animate-fade-up">
-          <div className="arena-bg flex items-center justify-between gap-3 border-b-2 border-line px-5 py-4 sm:px-7">
-            <span
-              className={`chip border-line ${
-                result.newRecord ? 'bg-sun text-sun-ink' : 'bg-night text-sun'
-              }`}
-            >
-              {result.reason === 'quit' ? 'Run ended' : 'Out of lives'}
-            </span>
-            <span className="pixel-label hidden text-ink-faint sm:inline">The Impostor</span>
-          </div>
-
           <div className="px-5 py-8 text-center sm:px-8 sm:py-10">
             <h2
               ref={resultHeadingRef}

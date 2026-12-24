@@ -956,6 +956,71 @@
     background-size: auto, 18px 18px;
   }
 
+  /* ------------------------------------------------------------------ */
+  /* Games hub cabinet grid                                             */
+  /* ------------------------------------------------------------------ */
+
+  .games-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: stretch;
+    gap: 1.25rem;
+  }
+
+  .game-card {
+    display: flex;
+    flex: 0 0 100%;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .game-card .cabinet-art {
+    height: 232px;
+  }
+
+  .game-card__desc {
+    min-height: 4.6rem;
+  }
+
+  .game-card .pdk-art-notes,
+  .game-card .pdk-art-summary {
+    display: none;
+  }
+
+  .game-card .dive-art-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .game-card .dive-art-inner > div:last-child {
+    align-self: center;
+    width: 88px;
+    height: 88px;
+  }
+
+  .game-card .dive-art-inner > div:last-child img {
+    width: 64px;
+    height: 64px;
+  }
+
+  @media (min-width: 640px) {
+    .games-grid {
+      gap: 1.5rem;
+    }
+
+    .game-card {
+      flex-basis: calc((100% - 1.5rem) / 2);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .game-card {
+      flex-basis: calc((100% - 3rem) / 3);
+    }
+  }
 }
 
 @layer utilities {

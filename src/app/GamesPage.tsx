@@ -38,16 +38,6 @@ import { GAMES, type GameSlug } from './games';
 import { RECORD_META, formatRecordValue } from './gameScores';
 import { useLocalScores } from './useLocalScores';
 
-const CARD_SPAN: Record<GameSlug, string> = {
-  'higher-or-lower': 'md:col-span-1 lg:col-span-7',
-  'whos-that-pokemon': 'md:col-span-1 lg:col-span-5',
-  impostor: 'md:col-span-1 lg:col-span-4',
-  'type-quiz': 'md:col-span-1 lg:col-span-4',
-  'stat-stack': 'md:col-span-1 lg:col-span-4',
-  pokedoku: 'md:col-span-1 lg:col-span-5',
-  'poke-dive': 'md:col-span-2 lg:col-span-7',
-};
-
 const CARD_SHELL =
   'group panel flex flex-col overflow-hidden text-ink no-underline transition-[transform,box-shadow] duration-150 hover:-translate-x-1 hover:-translate-y-1 hover:shadow-hard-lg focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-focus';
 
@@ -60,7 +50,7 @@ function CabinetArt({ slug }: { slug: GameSlug }) {
         <span className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 select-none font-display text-[10rem] font-extrabold leading-none text-sun-ink/10">
           VS
         </span>
-        <div className="relative mx-auto flex h-full w-full max-w-[440px] items-center justify-between gap-3">
+        <div className="hl-art-inner relative mx-auto flex h-full w-full max-w-[440px] items-center justify-between gap-3">
           <div className="art-fighter -rotate-2">
             <span className="pixel-label text-ink-faint">Current</span>
             <img src={pikachuArt.src} alt="" className="mx-auto h-[84px] w-[84px] object-contain" />
@@ -140,7 +130,7 @@ function CabinetArt({ slug }: { slug: GameSlug }) {
     return (
       <div className="cabinet-art cabinet-art--imp" aria-hidden="true">
         <div className="imp-lineup-bg absolute inset-0 opacity-70" />
-        <div className="relative flex h-full flex-col items-center justify-center gap-3">
+        <div className="imp-art-inner relative flex h-full flex-col items-center justify-center gap-3">
           <div className="flex items-end gap-2">
             {suspects.map((src, index) => {
               const odd = index === 3;
@@ -256,7 +246,7 @@ function CabinetArt({ slug }: { slug: GameSlug }) {
       <div className="cabinet-art cabinet-art--pdk" aria-hidden="true">
         <div className="pdk-ruled absolute inset-0 opacity-50" />
         <div className="relative flex h-full items-center justify-center gap-4 sm:gap-6">
-          <div className="hidden rotate-[-2deg] flex-col gap-1.5 sm:flex">
+          <div className="pdk-art-notes hidden rotate-[-2deg] flex-col gap-1.5 sm:flex">
             <span className="pixel-label text-ink-faint">Row clues</span>
             <span className="rounded-lg border-2 border-line bg-[#f7d02c] px-2.5 py-1.5 font-pixel text-[11px] font-bold uppercase text-[#2b2100]">
               Electric
@@ -268,7 +258,7 @@ function CabinetArt({ slug }: { slug: GameSlug }) {
               3-stage evo
             </span>
           </div>
-          <div className="grid grid-cols-3 gap-1.5 rounded-2xl border-2 border-line bg-surface p-2 shadow-hard">
+          <div className="pdk-art-grid grid grid-cols-3 gap-1.5 rounded-2xl border-2 border-line bg-surface p-2 shadow-hard">
             {Array.from({ length: 9 }, (_, index) => {
               const filledIndex = [0, 4, 8].indexOf(index);
               const sprite = filledIndex >= 0 ? filled[filledIndex] : null;
@@ -292,7 +282,7 @@ function CabinetArt({ slug }: { slug: GameSlug }) {
               );
             })}
           </div>
-          <div className="hidden rotate-[2deg] flex-col items-start gap-2 lg:flex">
+          <div className="pdk-art-summary hidden rotate-[2deg] flex-col items-start gap-2 lg:flex">
             <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-line bg-brand px-3 py-1.5 font-pixel text-[11px] font-bold uppercase text-brand-ink">
               <CheckCircleIcon size={13} weight="fill" />
               3 of 9 filled
@@ -311,7 +301,7 @@ function CabinetArt({ slug }: { slug: GameSlug }) {
       <span className="pointer-events-none absolute -left-2 top-2 select-none font-display text-[8rem] font-extrabold leading-none text-white/5">
         7,000
       </span>
-      <div className="relative flex h-full flex-col justify-between gap-3 sm:flex-row sm:items-center">
+      <div className="dive-art-inner relative flex h-full flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div className="min-w-0">
           <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-sun/60 bg-[#062335] px-2.5 py-1 font-pixel text-[10px] font-bold uppercase tracking-[0.12em] text-sun">
             <TimerIcon size={12} weight="bold" />
@@ -543,19 +533,19 @@ export default function GamesPage() {
               </p>
             </div>
 
-            <div className="mt-9 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-12">
+            <div className="games-grid mt-9">
               {GAMES.map((game, index) => {
                 const GameIcon = game.icon;
                 return (
                   <Link
                     key={game.slug}
                     to={`/games/${game.slug}`}
-                    className={`${CARD_SHELL} ${CARD_SPAN[game.slug]} cabinet-card cabinet-card--${game.theme} animate-fade-up`}
+                    className={`${CARD_SHELL} game-card game-card--${game.theme} animate-fade-up`}
                     style={{ animationDelay: `${index * 70}ms` }}
                   >
                     <CabinetArt slug={game.slug} />
 
-                    <div className="flex flex-1 flex-col p-5 sm:p-6">
+                    <div className="game-card__body flex flex-1 flex-col p-5 sm:p-6">
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex min-w-0 items-center gap-3">
                           <span
@@ -576,14 +566,14 @@ export default function GamesPage() {
                         </span>
                       </div>
 
-                      <h3 className="mt-4 font-display text-[28px] font-extrabold leading-[1.02] tracking-tight text-ink sm:text-3xl">
+                      <h3 className="game-card__title mt-4 font-display text-[24px] font-extrabold leading-[1.02] tracking-tight text-ink xl:text-[28px]">
                         {game.title}
                       </h3>
-                      <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-ink-soft">
+                      <p className="game-card__desc mt-2 max-w-xl text-[15px] leading-relaxed text-ink-soft">
                         {game.description}
                       </p>
 
-                      <div className="mt-auto flex items-center justify-end border-t-2 border-line-soft pt-4 sm:pt-5">
+                      <div className="game-card__footer mt-auto flex items-center justify-end border-t-2 border-line-soft pt-4 sm:pt-5">
                         <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border-2 border-line px-3 py-2 font-display text-sm font-extrabold leading-none shadow-hard-sm transition-transform duration-150 group-hover:-translate-y-0.5 ${game.accent}`}>
                           {game.action}
                           <ArrowRightIcon size={14} weight="bold" aria-hidden="true" />
