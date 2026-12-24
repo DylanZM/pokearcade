@@ -14,6 +14,7 @@ import {
 import AnimatedScore from '@/components/games/AnimatedScore';
 import GameHero from '@/components/games/GameHero';
 import GameHud, { HudStat } from '@/components/games/GameHud';
+import GameStart from '@/components/games/GameStart';
 import LoadError from '@/components/ui/LoadError';
 import TypeBadge from '@/components/ui/TypeBadge';
 import PokemonNameField from '@/components/games/PokemonNameField';
@@ -412,29 +413,32 @@ export default function PokeDive() {
       )}
 
       {state.status === 'ready' && phase === 'setup' && (
-        <div className="animate-fade-up">
-          <div className="arena-bg flex items-center justify-between gap-3 border-b-2 border-line px-5 py-4 sm:px-7">
-            <div className="flex items-center gap-2.5">
-              <span className="flex size-9 items-center justify-center rounded-xl border-2 border-line bg-night text-sun">
-                <AnchorIcon size={19} weight="bold" aria-hidden="true" />
-              </span>
-              <h2 className="font-display text-xl font-extrabold text-ink sm:text-2xl">
-                How deep can you go?
-              </h2>
-            </div>
-            <span className="chip border-line bg-surface text-ink">
-              <TrophyIcon size={14} weight="bold" aria-hidden="true" />
-              Best {formatMetres(best)}
-            </span>
-          </div>
-
-          <div className="p-5 sm:p-7">
-            {usedToday ? (
-              <div className="mt-5 border-y-2 border-line-soft py-4 sm:py-5">
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+        <GameStart
+          icon={<AnchorIcon size={26} weight="bold" aria-hidden="true" />}
+          title="How deep can you go?"
+          description="Name a Pokémon that fits each prompt before the clock runs out. Rarer answers push the sub deeper — reach 7,000 m."
+          bestValue={formatMetres(best)}
+          facts={[
+            {
+              icon: <WavesIcon size={16} weight="bold" aria-hidden="true" />,
+              label: '7 prompts',
+            },
+            {
+              icon: <TimerIcon size={16} weight="bold" aria-hidden="true" />,
+              label: '20 seconds each',
+            },
+            {
+              icon: <TrophyIcon size={16} weight="bold" aria-hidden="true" />,
+              label: 'One dive per day',
+            },
+          ]}
+          action={
+            usedToday ? (
+              <div className="flex flex-col gap-4">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-start gap-3">
                     <span
-                      className="flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-line bg-night text-sun"
+                      className="flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-line bg-sun text-sun-ink shadow-hard-sm"
                       aria-hidden="true"
                     >
                       <LockSimpleIcon size={19} weight="bold" />
@@ -444,12 +448,14 @@ export default function PokeDive() {
                         Today’s dive is logged
                       </p>
                       <p className="mt-1 text-sm leading-relaxed text-ink-soft">
-                        Poké Dive is once per day. A fresh run unlocks at local midnight.
+                        {dailyRecord?.completed
+                          ? 'Your result is saved for today. A fresh run unlocks at midnight.'
+                          : 'Today’s dive was started. A fresh run unlocks at midnight.'}
                       </p>
                     </div>
                   </div>
                   <div className="flex shrink-0 flex-wrap gap-2 sm:flex-col sm:items-end">
-                    <span className="chip border-line bg-surface text-ink">
+                    <span className="chip border-line bg-canvas text-ink">
                       Today · {formatMetres(dailyRecord?.depth ?? 0)}
                     </span>
                     <span className="chip border-line bg-night text-sun">
@@ -458,37 +464,25 @@ export default function PokeDive() {
                     </span>
                   </div>
                 </div>
-                <div className="mt-4 flex flex-col-reverse gap-2 border-t-2 border-line-soft pt-4 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="text-sm font-semibold text-ink-soft">
-                    {dailyRecord?.completed
-                      ? 'Your result is saved for today.'
-                      : 'Today’s dive was started. A fresh run unlocks after midnight.'}
-                  </p>
-                  <div className="flex shrink-0 flex-wrap gap-2">
-                    <Link to="/games" className="btn btn-sm bg-surface">
-                      Back to games
-                    </Link>
-                    <button
-                      type="button"
-                      className="btn btn-sm btn-primary"
-                      onClick={() => startDive('practice')}
-                    >
-                      <PlayIcon size={15} weight="fill" aria-hidden="true" />
-                      Practice mode
-                    </button>
-                  </div>
+                <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end">
+                  <Link to="/games" className="btn btn-sm bg-surface">
+                    Back to games
+                  </Link>
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-primary"
+                    onClick={() => startDive('practice')}
+                  >
+                    <PlayIcon size={15} weight="fill" aria-hidden="true" />
+                    Practice mode
+                  </button>
                 </div>
               </div>
             ) : (
-              <div className="mt-5 flex flex-col gap-4 border-y-2 border-line-soft py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:py-5">
-                <div>
-                  <p className="font-display text-lg font-bold leading-tight text-ink">
-                    Ready to dive?
-                  </p>
-                  <p className="mt-1 text-sm leading-relaxed text-ink-soft">
-                    Seven fresh prompts wait below the surface. You get one dive per day.
-                  </p>
-                </div>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <p className="font-display text-lg font-bold leading-tight text-ink">
+                  Ready to dive?
+                </p>
                 <div className="flex shrink-0 flex-wrap gap-2">
                   <button
                     type="button"
@@ -507,9 +501,9 @@ export default function PokeDive() {
                   </button>
                 </div>
               </div>
-            )}
-          </div>
-        </div>
+            )
+          }
+        />
       )}
 
       {state.status === 'ready' && phase === 'playing' && currentPrompt && (

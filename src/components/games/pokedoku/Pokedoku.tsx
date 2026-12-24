@@ -7,13 +7,13 @@ import {
   GridFourIcon,
   HeartIcon,
   PlayIcon,
-  TrophyIcon,
   XCircleIcon,
   XIcon,
 } from '@phosphor-icons/react';
 import AnimatedScore from '@/components/games/AnimatedScore';
 import GameHero from '@/components/games/GameHero';
 import GameHud, { HudStat } from '@/components/games/GameHud';
+import GameStart from '@/components/games/GameStart';
 import LoadError from '@/components/ui/LoadError';
 import Sprite from '@/components/ui/Sprite';
 import TypeBadge from '@/components/ui/TypeBadge';
@@ -351,38 +351,35 @@ export default function Pokedoku() {
       )}
 
       {state.status === 'ready' && phase === 'setup' && (
-        <div className="animate-fade-up">
-          <div className="arena-bg flex items-center justify-between gap-3 border-b-2 border-line px-5 py-4 sm:px-7">
-            <div className="flex items-center gap-2.5">
-              <span className="flex size-9 items-center justify-center rounded-xl border-2 border-line bg-night text-sun">
-                <GridFourIcon size={19} weight="bold" aria-hidden="true" />
-              </span>
-              <h2 className="font-display text-xl font-extrabold text-ink sm:text-2xl">
-                Nine squares, six clues
-              </h2>
-            </div>
-            <span className="chip border-line bg-surface text-ink">
-              <TrophyIcon size={14} weight="bold" aria-hidden="true" />
-              Grids solved {solvedCount}
-            </span>
-          </div>
-
-          <div className="p-5 sm:p-7">
-            <div className="flex flex-col gap-4 border-y-2 border-line-soft py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:py-5">
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="font-display text-lg font-bold leading-tight text-ink">
-                  Ready to fill the grid?
-                </p>
-                <span className="chip border-line bg-surface text-ink-soft">3 lives</span>
-                <span className="chip border-line bg-surface text-ink-soft">No repeats</span>
-              </div>
+        <GameStart
+          icon={<GridFourIcon size={26} weight="bold" aria-hidden="true" />}
+          title="Nine squares, six clues"
+          description="Fill every square with a Pokémon that matches its row and column clues. Three mistakes end the grid."
+          bestLabel="Grids solved"
+          bestValue={solvedCount}
+          facts={[
+            {
+              icon: <HeartIcon size={16} weight="fill" className="text-brand" aria-hidden="true" />,
+              label: '3 lives',
+            },
+            { icon: <XIcon size={16} weight="bold" aria-hidden="true" />, label: 'No repeats' },
+            {
+              icon: <GridFourIcon size={16} weight="bold" aria-hidden="true" />,
+              label: '9 squares',
+            },
+          ]}
+          action={
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <p className="font-display text-lg font-bold leading-tight text-ink">
+                Ready to fill the grid?
+              </p>
               <button type="button" className="btn btn-primary shrink-0" onClick={startNewPuzzle}>
                 <PlayIcon size={18} weight="fill" aria-hidden="true" />
                 Start puzzle
               </button>
             </div>
-          </div>
-        </div>
+          }
+        />
       )}
 
       {state.status === 'ready' && phase === 'playing' && puzzle && (

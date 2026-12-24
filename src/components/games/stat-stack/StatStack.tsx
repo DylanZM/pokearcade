@@ -11,13 +11,13 @@ import {
   RulerIcon,
   ScalesIcon,
   SwordIcon,
-  TargetIcon,
   TrophyIcon,
   XCircleIcon,
 } from '@phosphor-icons/react';
 import AnimatedScore from '@/components/games/AnimatedScore';
 import GameHero from '@/components/games/GameHero';
 import GameHud, { HudStat } from '@/components/games/GameHud';
+import GameStart from '@/components/games/GameStart';
 import LoadError from '@/components/ui/LoadError';
 import Sprite from '@/components/ui/Sprite';
 import { pokemonNumber, type Pokemon } from '@/lib/pokemon';
@@ -258,34 +258,37 @@ export default function StatStack() {
       )}
 
       {state.status === 'ready' && phase === 'setup' && (
-        <div className="animate-fade-up">
-          <div className="arena-bg flex items-center justify-between gap-3 border-b-2 border-line px-5 py-4 sm:px-7">
-            <div className="flex items-center gap-2.5">
-              <span className="flex size-9 items-center justify-center rounded-xl border-2 border-line bg-night text-sun">
-                <GaugeIcon size={19} weight="bold" aria-hidden="true" />
-              </span>
-              <h2 className="font-display text-xl font-extrabold text-ink sm:text-2xl">
-                How high can you stack?
-              </h2>
-            </div>
-            <span className="chip border-line bg-surface text-ink">
-              <TrophyIcon size={14} weight="bold" aria-hidden="true" />
-              Best {best}
-            </span>
-          </div>
-
-          <div className="p-5 sm:p-7">
-            <div className="flex flex-col gap-4 rounded-2xl border-2 border-line-soft bg-surface-2/60 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:p-5">
+        <GameStart
+          icon={<GaugeIcon size={26} weight="bold" aria-hidden="true" />}
+          title="How high can you stack?"
+          description="Sort four Pokémon from lowest to highest by one stat. Every round picks a new stat, and three mistakes end the run."
+          bestValue={best}
+          facts={[
+            {
+              icon: <HeartIcon size={16} weight="fill" className="text-brand" aria-hidden="true" />,
+              label: '3 lives',
+            },
+            {
+              icon: <RulerIcon size={16} weight="bold" aria-hidden="true" />,
+              label: 'Lowest to highest',
+            },
+            {
+              icon: <LightningIcon size={16} weight="bold" aria-hidden="true" />,
+              label: 'Endless rounds',
+            },
+          ]}
+          action={
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <p className="font-display text-lg font-bold leading-tight text-ink">
-                Ready to sort? Three lives. Lowest to highest.
+                Ready to sort?
               </p>
               <button type="button" className="btn btn-primary shrink-0" onClick={beginRun}>
                 <PlayIcon size={18} weight="fill" aria-hidden="true" />
                 Start run
               </button>
             </div>
-          </div>
-        </div>
+          }
+        />
       )}
 
       {state.status === 'ready' && phase === 'playing' && round && (

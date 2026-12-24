@@ -22,6 +22,7 @@ import Sprite from '@/components/ui/Sprite';
 import AnimatedScore from '@/components/games/AnimatedScore';
 import GameHero from '@/components/games/GameHero';
 import GameHud, { HudStat } from '@/components/games/GameHud';
+import GameStart from '@/components/games/GameStart';
 import LoadError from '@/components/ui/LoadError';
 import { artworkUrl, pokemonNumber, type Pokemon } from '@/lib/pokemon';
 import { readBest, saveBest } from '@/lib/storage';
@@ -332,78 +333,17 @@ export default function HigherLower() {
       )}
 
       {state.status === 'ready' && phase === 'setup' && (
-        <div className="animate-fade-up">
-          <div className="arena-bg flex items-center justify-between gap-3 border-b-2 border-line px-5 py-4 sm:px-7">
-            <div className="flex items-center gap-2.5">
-              <span className="flex size-9 items-center justify-center rounded-xl border-2 border-line bg-night text-sun">
-                <TargetIcon size={19} weight="bold" aria-hidden="true" />
-              </span>
-              <h2 className="font-display text-xl font-extrabold text-ink sm:text-2xl">
-                Pick your stat
-              </h2>
-            </div>
-            <span className="chip border-line bg-surface text-ink">
-              <TrophyIcon size={14} weight="bold" aria-hidden="true" />
-              Best {best}
-            </span>
-          </div>
-
-          <div className="p-5 sm:p-7">
-            <div
-              role="group"
-              aria-label="Choose which stat to compare"
-              className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
-            >
-              {STAT_IDS.map((id) => {
-                const def = getStatDef(id);
-                const StatIcon = STAT_ICONS[id];
-                const isSelected = id === selected;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    aria-pressed={isSelected}
-                    onClick={() => setSelected(id)}
-                    className={`flex min-h-[70px] items-center gap-3 rounded-2xl border-2 border-line px-3.5 py-3 text-left transition-[transform,box-shadow,background-color] duration-150 ${
-                      id === 'random' ? 'col-span-2 sm:col-span-3 lg:col-span-2' : ''
-                    } ${
-                      isSelected
-                        ? '-translate-y-0.5 bg-sun text-sun-ink shadow-hard-sm'
-                        : 'bg-surface text-ink hover:-translate-y-0.5 hover:bg-surface-2 hover:shadow-hard-sm'
-                    }`}
-                  >
-                    <span
-                      className={`flex size-9 shrink-0 items-center justify-center rounded-xl border-2 border-line ${
-                        isSelected ? 'bg-night text-sun' : 'bg-surface-2 text-ink'
-                      }`}
-                      aria-hidden="true"
-                    >
-                      <StatIcon size={19} weight="bold" />
-                    </span>
-                    <span className="flex min-w-0 flex-col">
-                      <span className="font-display text-[17px] font-bold leading-tight">
-                        {def.label}
-                      </span>
-                      <span
-                        className={`text-xs font-semibold ${
-                          isSelected ? 'text-sun-ink/75' : 'text-ink-faint'
-                        }`}
-                      >
-                        {STAT_TAGLINES[id]}
-                      </span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="mt-5 flex flex-col gap-4 border-y-2 border-line-soft py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:py-5">
+        <GameStart
+          icon={<TargetIcon size={26} weight="bold" aria-hidden="true" />}
+          title="Pick your stat"
+          description="Two Pokémon, one stat. Decide which one has the higher value. Ties count as equal, and one miss ends the run."
+          bestValue={best}
+          action={
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
+                <p className="pixel-label text-ink-faint">Selected stat</p>
                 <p className="font-display text-lg font-bold leading-tight text-ink">
                   {selected === 'random' ? 'Random stat' : selectedDef.label}
-                </p>
-                <p className="mt-1 text-sm leading-relaxed text-ink-soft">
-                  Ties count as equal.
                 </p>
               </div>
               <button type="button" className="btn btn-primary shrink-0" onClick={beginRun}>
@@ -411,8 +351,56 @@ export default function HigherLower() {
                 Start run
               </button>
             </div>
+          }
+        >
+          <div
+            role="group"
+            aria-label="Choose which stat to compare"
+            className="grid grid-cols-2 gap-2.5 sm:grid-cols-3"
+          >
+            {STAT_IDS.map((id) => {
+              const def = getStatDef(id);
+              const StatIcon = STAT_ICONS[id];
+              const isSelected = id === selected;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => setSelected(id)}
+                  className={`flex min-h-[68px] items-center gap-2.5 rounded-2xl border-2 border-line px-3 py-2.5 text-left transition-[transform,box-shadow,background-color] duration-150 ${
+                    id === 'random' ? 'col-span-2 sm:col-span-3' : ''
+                  } ${
+                    isSelected
+                      ? '-translate-y-0.5 bg-sun text-sun-ink shadow-hard-sm'
+                      : 'bg-canvas text-ink hover:-translate-y-0.5 hover:bg-surface-2 hover:shadow-hard-sm'
+                  }`}
+                >
+                  <span
+                    className={`flex size-9 shrink-0 items-center justify-center rounded-xl border-2 border-line ${
+                      isSelected ? 'bg-night text-sun' : 'bg-surface text-ink'
+                    }`}
+                    aria-hidden="true"
+                  >
+                    <StatIcon size={19} weight="bold" />
+                  </span>
+                  <span className="flex min-w-0 flex-col">
+                    <span className="font-display text-[17px] font-bold leading-tight">
+                      {def.label}
+                    </span>
+                    <span
+                      className={`text-xs font-semibold ${
+                        isSelected ? 'text-sun-ink/75' : 'text-ink-faint'
+                      }`}
+                    >
+                      {STAT_TAGLINES[id]}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
           </div>
-        </div>
+        </GameStart>
       )}
 
       {state.status === 'ready' && phase === 'playing' && left && right && activeStat && (
