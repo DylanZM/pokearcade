@@ -1,9 +1,8 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRightIcon, TrophyIcon } from '@phosphor-icons/react';
+import { ArrowRightIcon, CaretDownIcon, TrophyIcon } from '@phosphor-icons/react';
 import SiteHeader from '@/components/site/SiteHeader';
-import SiteFooter from '@/components/site/SiteFooter';
-import { GAMES } from '@/app/games';
+import { GAMES, type GameSlug } from '@/app/games';
 import { RECORD_META, formatRecordValue } from '@/app/gameScores';
 import { useLocalScores } from '@/app/useLocalScores';
 
@@ -54,7 +53,7 @@ function TopRuns({
 
 /**
  * Local classification table, laid out as full-width diagonal bands — one
- * band per cabinet with its personal best and top five runs.
+ * band per cabinet. Selecting a band expands its compact top-runs table.
  */
 export default function LeaderboardPage() {
   useEffect(() => {
@@ -62,6 +61,8 @@ export default function LeaderboardPage() {
   }, []);
 
   const scores = useLocalScores();
+  const [openSlug, setOpenSlug] = useState<GameSlug | null>(null);
+
   const played = scores
     ? GAMES.filter((game) => scores.records[RECORD_META[game.slug].key] > 0).length
     : null;
@@ -80,7 +81,7 @@ export default function LeaderboardPage() {
         {/* Intro */}
         <section className="relative overflow-hidden">
           <div className="relative mx-auto max-w-[1240px] px-5 pb-12 pt-12 sm:px-8 lg:pb-16 lg:pt-16">
-            <div className="grid items-end gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-14">
+            <div className="grid items-end gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-14">
               <div className="animate-fade-up">
                 <div className="flex flex-wrap items-center gap-2.5">
                   <span className="chip leader-chip">
@@ -97,58 +98,69 @@ export default function LeaderboardPage() {
                 </h1>
 
                 <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-soft sm:text-lg">
-                  One band for every game, with your personal best and top five runs. Set a new
-                  record and your place in the table updates instantly — no account and no server,
-                  just this browser keeping score.
+                  One band for every game. Tap a cabinet to open its compact top-runs table —
+                  records live in this browser and update the moment a run ends.
                 </p>
               </div>
 
-              <div className="animate-fade-up lg:pb-1">
-                <dl className="grid grid-cols-2 gap-6 border-y-2 border-line/20 py-5">
-                  <div>
-                    <dt className="pixel-label text-ink-faint">Cabinets played</dt>
-                    <dd className="leader-highlight mt-1.5 font-pixel text-4xl font-bold leading-none">
-                      {played === null ? (
-                        <span className="skeleton inline-block h-8 w-16 align-middle" />
-                      ) : (
-                        <>
-                          {played}
-                          <span className="text-xl text-ink-faint"> / {GAMES.length}</span>
-                        </>
-                      )}
-                    </dd>
+              <div className="animate-fade-up" style={{ animationDelay: '90ms' }}>
+                <div className="leader-summary">
+                  <div className="leader-summary__top">
+                    <span className="pixel-label text-ink-faint">Your season</span>
+                    <span className="chip leader-chip">
+                      <TrophyIcon size={12} weight="fill" aria-hidden="true" />
+                      Local
+                    </span>
                   </div>
-                  <div>
-                    <dt className="pixel-label text-ink-faint">Runs on the board</dt>
-                    <dd className="leader-highlight mt-1.5 font-pixel text-4xl font-bold leading-none">
-                      {runsOnBoard === null ? (
-                        <span className="skeleton inline-block h-8 w-16 align-middle" />
-                      ) : (
-                        runsOnBoard
-                      )}
-                    </dd>
-                  </div>
-                </dl>
-                <div
-                  className="mt-4 h-2.5 overflow-hidden rounded-full border-2 border-line/25 bg-surface-2/60"
-                  role="progressbar"
-                  aria-label="Cabinets played"
-                  aria-valuemin={0}
-                  aria-valuemax={GAMES.length}
-                  aria-valuenow={played ?? 0}
-                >
+
+                  <dl className="leader-summary__stats">
+                    <div>
+                      <dt className="pixel-label text-ink-faint">Cabinets played</dt>
+                      <dd className="leader-summary__value">
+                        {played === null ? (
+                          <span className="skeleton inline-block h-8 w-16 align-middle" />
+                        ) : (
+                          <>
+                            {played}
+                            <span className="leader-summary__total"> / {GAMES.length}</span>
+                          </>
+                        )}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="pixel-label text-ink-faint">Runs on the board</dt>
+                      <dd className="leader-summary__value">
+                        {runsOnBoard === null ? (
+                          <span className="skeleton inline-block h-8 w-16 align-middle" />
+                        ) : (
+                          runsOnBoard
+                        )}
+                      </dd>
+                    </div>
+                  </dl>
+
                   <div
-                    className="h-full rounded-r-full bg-brand transition-[width] duration-300"
-                    style={{ width: `${((played ?? 0) / GAMES.length) * 100}%` }}
-                  />
+                    className="leader-summary__progress"
+                    role="progressbar"
+                    aria-label="Cabinets played"
+                    aria-valuemin={0}
+                    aria-valuemax={GAMES.length}
+                    aria-valuenow={played ?? 0}
+                  >
+                    <div
+                      className="leader-summary__fill"
+                      style={{ width: `${((played ?? 0) / GAMES.length) * 100}%` }}
+                    />
+                  </div>
+
+                  <p className="mt-3 text-sm leading-snug text-ink-soft">
+                    {played === 0
+                      ? 'The table is empty. Pick a game and claim first place.'
+                      : played === GAMES.length
+                        ? 'Every game has a score on the board. A clean sweep.'
+                        : 'Beat a personal best and your band updates the moment the run ends.'}
+                  </p>
                 </div>
-                <p className="mt-3 text-sm leading-snug text-ink-soft">
-                  {played === 0
-                    ? 'The table is empty. Pick a game and claim first place.'
-                    : played === GAMES.length
-                      ? 'Every game has a score on the board. A clean sweep.'
-                      : 'Beat a personal best and your band updates the moment the run ends.'}
-                </p>
               </div>
             </div>
           </div>
@@ -167,15 +179,25 @@ export default function LeaderboardPage() {
                 const isCumulative = game.slug === 'pokedoku';
                 const entries = scores ? scores.leaderboard[meta.key] : null;
                 const hasRecord = entries !== null && entries.length > 0;
+                const isOpen = openSlug === game.slug;
+                const valueLabel = isCumulative ? 'Grids solved' : meta.label;
+                const detailId = `leader-detail-${game.slug}`;
                 return (
-                  <Link
+                  <article
                     key={game.slug}
-                    to={`/games/${game.slug}`}
-                    aria-label={`Play ${game.title}`}
-                    className={`cabinet-row leader-row game-theme-${game.theme} group animate-fade-up`}
+                    className={`cabinet-row leader-row game-theme-${game.theme} animate-fade-up ${
+                      isOpen ? 'is-open' : ''
+                    }`}
                     style={{ animationDelay: `${index * 55}ms` }}
                   >
-                    <span className="cabinet-row__inner leader-row__inner">
+                    <button
+                      type="button"
+                      className="cabinet-row__inner leader-row__inner leader-row__trigger"
+                      aria-expanded={isOpen}
+                      aria-controls={detailId}
+                      aria-label={`${game.title} — ${isOpen ? 'hide' : 'show'} top runs`}
+                      onClick={() => setOpenSlug(isOpen ? null : game.slug)}
+                    >
                       <span className="cabinet-row__num">{game.number}</span>
                       <span className="cabinet-row__icon" aria-hidden="true">
                         <GameIcon size={30} weight="bold" />
@@ -183,9 +205,7 @@ export default function LeaderboardPage() {
                       <span className="min-w-0 flex-1">
                         <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                           <span className="cabinet-row__title">{game.title}</span>
-                          <span className="cabinet-row__meta pixel-label">
-                            {isCumulative ? 'Grids solved' : meta.label}
-                          </span>
+                          <span className="cabinet-row__meta pixel-label">{valueLabel}</span>
                         </span>
                         <span className="leader-row__stats">
                           <span className="leader-row__best">
@@ -216,10 +236,80 @@ export default function LeaderboardPage() {
                         </span>
                       </span>
                       <span className="cabinet-row__arrow" aria-hidden="true">
-                        <ArrowRightIcon size={20} weight="bold" />
+                        <CaretDownIcon size={20} weight="bold" />
                       </span>
-                    </span>
-                  </Link>
+                    </button>
+
+                    {isOpen && (
+                      <div id={detailId} className="leader-detail">
+                        <div className="leader-detail__inner">
+                          <div className="leader-table-card">
+                            <div className="leader-table-card__head">
+                              <span className="pixel-label">Top runs</span>
+                              <span className="leader-table-card__count pixel-label">
+                                {entries === null ? '…' : `${entries.length} / 5`}
+                              </span>
+                            </div>
+
+                            {entries === null ? (
+                              <div className="leader-table-card__empty">Loading runs…</div>
+                            ) : entries.length === 0 ? (
+                              <div className="leader-table-card__empty">
+                                No runs logged yet. Play a round to open this table.
+                              </div>
+                            ) : (
+                              <table className="leader-table">
+                                <caption className="sr-only">
+                                  Top runs for {game.title}
+                                </caption>
+                                <thead>
+                                  <tr>
+                                    <th scope="col">#</th>
+                                    <th scope="col">{valueLabel}</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {entries.map((score, rankIndex) => (
+                                    <tr key={`${score}-${rankIndex}`}>
+                                      <td>
+                                        <span
+                                          className={`leader-rank ${
+                                            rankIndex < 3 ? `leader-rank--${rankIndex + 1}` : ''
+                                          }`}
+                                        >
+                                          {rankIndex + 1}
+                                        </span>
+                                      </td>
+                                      <td>
+                                        <span className="leader-score">
+                                          {formatRecordValue(game.slug, score)}
+                                        </span>
+                                        {rankIndex === 0 && (
+                                          <span className="leader-best-tag">Best</span>
+                                        )}
+                                      </td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            )}
+                          </div>
+
+                          <div className="leader-detail__side">
+                            <p className="leader-detail__note">
+                              {isCumulative
+                                ? 'Cumulative total of solved grids.'
+                                : 'Your five best runs for this cabinet.'}
+                            </p>
+                            <Link to={`/games/${game.slug}`} className="btn btn-sm leader-play">
+                              Play {game.title}
+                              <ArrowRightIcon size={15} weight="bold" aria-hidden="true" />
+                            </Link>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </article>
                 );
               })}
             </div>
@@ -240,8 +330,6 @@ export default function LeaderboardPage() {
           </div>
         </section>
       </main>
-
-      <SiteFooter />
     </>
   );
 }

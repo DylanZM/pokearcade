@@ -2,13 +2,15 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRightIcon } from '@phosphor-icons/react';
 import SiteHeader from '@/components/site/SiteHeader';
-import SiteFooter from '@/components/site/SiteFooter';
 import { GAMES } from './games';
+import { useLaunchNavigation } from './useLaunchNavigation';
 
 export default function GamesPage() {
   useEffect(() => {
     document.title = 'Games · PokéArcade';
   }, []);
+
+  const { launching, launch } = useLaunchNavigation();
 
   return (
     <>
@@ -20,11 +22,16 @@ export default function GamesPage() {
             <div className="cabinet-stack">
               {GAMES.map((game, index) => {
                 const GameIcon = game.icon;
+                const isLaunching = launching === game.slug;
                 return (
                   <Link
                     key={game.slug}
                     to={`/games/${game.slug}`}
-                    className={`cabinet-row game-theme-${game.theme} group animate-fade-up`}
+                    onClick={(event) => launch(event, `/games/${game.slug}`, game.slug)}
+                    aria-busy={isLaunching || undefined}
+                    className={`cabinet-row game-theme-${game.theme} group animate-fade-up ${
+                      isLaunching ? 'is-launching' : ''
+                    }`}
                     style={{ animationDelay: `${index * 55}ms` }}
                   >
                     <span className="cabinet-row__inner">
@@ -52,8 +59,6 @@ export default function GamesPage() {
           </div>
         </section>
       </main>
-
-      <SiteFooter />
     </>
   );
 }

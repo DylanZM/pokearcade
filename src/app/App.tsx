@@ -3,8 +3,7 @@ import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-do
 import HomePage from './HomePage';
 import GamesPage from './GamesPage';
 import LeaderboardPage from './LeaderboardPage';
-import GameTopBar from '@/components/site/GameTopBar';
-import SiteFooter from '@/components/site/SiteFooter';
+import SiteHeader from '@/components/site/SiteHeader';
 import { baseUrl } from '@/lib/pokemon';
 import { gameMeta, type GameSlug } from './games';
 
@@ -36,7 +35,7 @@ function GameRoute({
 
   return (
     <>
-      <GameTopBar />
+      <SiteHeader autoOpen={false} />
       <main id="main" className="min-h-[calc(100dvh-68px)]">
         <div className={`game-stage game-screen game-theme-${theme}`}>
           <Suspense
@@ -56,7 +55,6 @@ function GameRoute({
           </Suspense>
         </div>
       </main>
-      <SiteFooter />
     </>
   );
 }
@@ -65,7 +63,7 @@ function NotFound() {
   usePageTitle('Page not found');
   return (
     <>
-      <GameTopBar />
+      <SiteHeader autoOpen={false} />
       <main id="main" className="game-stage">
         <div className="mx-auto flex min-h-[calc(100dvh-68px)] max-w-[720px] flex-col items-center justify-center px-5 py-16 text-center">
         <span className="chip border-line bg-sun text-sun-ink">404</span>
@@ -85,7 +83,6 @@ function NotFound() {
         </div>
         </div>
       </main>
-      <SiteFooter />
     </>
   );
 }

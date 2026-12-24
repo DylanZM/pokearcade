@@ -4,25 +4,42 @@ import FullScreenMenu from './FullScreenMenu';
 import { baseUrl } from '@/lib/pokemon';
 
 let hasAutoOpenedMenu = false;
+type MenuState = 'open' | 'closing' | 'closed';
 
-export default function SiteHeader() {
+export default function SiteHeader({ autoOpen = true }: { autoOpen?: boolean }) {
   const base = baseUrl();
-  const [menuOpen, setMenuOpen] = useState(() => !hasAutoOpenedMenu);
+  const [menuState, setMenuState] = useState<MenuState>(() =>
+    autoOpen && !hasAutoOpenedMenu ? 'open' : 'closed',
+  );
 
   useEffect(() => {
     hasAutoOpenedMenu = true;
   }, []);
 
+  const menuOpen = menuState === 'open';
+  const menuMounted = menuState !== 'closed';
+
+  useEffect(() => {
+    if (menuState !== 'closing') return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const timer = window.setTimeout(() => setMenuState('closed'), reduced ? 0 : 430);
+    return () => window.clearTimeout(timer);
+  }, [menuState]);
+
+  const closeMenu = () => setMenuState((state) => (state === 'open' ? 'closing' : state));
+  const toggleMenu = () =>
+    setMenuState((state) => (state === 'open' ? 'closing' : 'open'));
+
   return (
     <>
       <header
         id="top"
-        className={`site-bar sticky top-0 ${menuOpen ? 'site-bar--menu-open' : ''}`}
+        className={`site-bar sticky top-0 ${menuMounted ? 'site-bar--menu-open' : ''}`}
       >
-        <div className="mx-auto flex h-[68px] max-w-[1240px] items-center gap-2.5 px-5 sm:px-8">
+        <div className="mx-auto flex h-[68px] max-w-[1280px] items-center gap-5 px-3 sm:gap-8 sm:px-5">
           <button
             type="button"
-            onClick={() => setMenuOpen((open) => !open)}
+            onClick={toggleMenu}
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-haspopup="dialog"
             aria-expanded={menuOpen}
@@ -34,12 +51,11 @@ export default function SiteHeader() {
               <span />
               <span />
             </span>
-            {!menuOpen && <span className="hidden sm:inline">Menu</span>}
           </button>
 
           <Link
             to="/"
-            onClick={() => setMenuOpen(false)}
+            onClick={closeMenu}
             className="group flex min-w-0 shrink-0 items-center gap-2.5 no-underline"
             aria-label="PokéArcade home"
           >
@@ -57,9 +73,9 @@ export default function SiteHeader() {
         </div>
       </header>
 
-      {menuOpen && (
+      {menuMounted && (
         <div id="fullscreen-menu">
-          <FullScreenMenu onClose={() => setMenuOpen(false)} />
+          <FullScreenMenu onClose={closeMenu} closing={menuState === 'closing'} />
         </div>
       )}
     </>

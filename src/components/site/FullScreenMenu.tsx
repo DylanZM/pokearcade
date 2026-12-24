@@ -1,14 +1,18 @@
 import { useEffect, useRef } from 'react';
-import type { CSSProperties } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import type { CSSProperties, MouseEvent } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowRightIcon,
+  GithubLogoIcon,
   HouseIcon,
   SquaresFourIcon,
   TrophyIcon,
 } from '@phosphor-icons/react';
 import type { Icon } from '@phosphor-icons/react';
 import ThemeToggle from './ThemeToggle';
+import Tooltip from '@/components/ui/Tooltip';
+
+const GITHUB_URL = 'https://github.com/DylanZM/pokearcade';
 
 interface MenuItem {
   label: string;
@@ -48,11 +52,29 @@ const ITEMS: MenuItem[] = [
 
 interface FullScreenMenuProps {
   onClose: () => void;
+  closing?: boolean;
 }
 
-export default function FullScreenMenu({ onClose }: FullScreenMenuProps) {
+export default function FullScreenMenu({ onClose, closing = false }: FullScreenMenuProps) {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const dialogRef = useRef<HTMLDivElement>(null);
+
+  const handleNavigate = (event: MouseEvent<HTMLAnchorElement>, to: string) => {
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    ) {
+      return;
+    }
+    event.preventDefault();
+    onClose();
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.setTimeout(() => navigate(to), reduced ? 0 : 340);
+  };
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
@@ -65,6 +87,7 @@ export default function FullScreenMenu({ onClose }: FullScreenMenuProps) {
         return;
       }
       if (event.key !== 'Tab' || !dialogRef.current) return;
+      if (closing) return;
       const focusables = Array.from(
         dialogRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'),
       );
@@ -85,7 +108,7 @@ export default function FullScreenMenu({ onClose }: FullScreenMenuProps) {
       window.removeEventListener('keydown', onKeyDown);
       document.body.style.overflow = previousOverflow;
     };
-  }, [onClose]);
+  }, [onClose, closing]);
 
   return (
     <div
@@ -94,7 +117,8 @@ export default function FullScreenMenu({ onClose }: FullScreenMenuProps) {
       aria-modal="true"
       aria-label="Main menu"
       tabIndex={-1}
-      className="menu-overlay"
+      className={`menu-overlay ${closing ? 'is-closing' : ''}`}
+      aria-hidden={closing || undefined}
     >
       <div className="menu-board">
         <nav aria-label="Main" className="menu-stack">
@@ -105,7 +129,7 @@ export default function FullScreenMenu({ onClose }: FullScreenMenuProps) {
               <Link
                 key={item.to}
                 to={item.to}
-                onClick={onClose}
+                onClick={(event) => handleNavigate(event, item.to)}
                 aria-current={isActive ? 'page' : undefined}
                 className="menu-band group"
                 style={
@@ -113,6 +137,7 @@ export default function FullScreenMenu({ onClose }: FullScreenMenuProps) {
                     '--menu-accent': item.accent,
                     '--menu-accent-ink': item.accentInk,
                     '--menu-delay': `${index * 95 + 90}ms`,
+                    '--menu-out-delay': `${(ITEMS.length - 1 - index) * 45}ms`,
                   } as CSSProperties
                 }
               >
@@ -133,8 +158,21 @@ export default function FullScreenMenu({ onClose }: FullScreenMenuProps) {
         </nav>
       </div>
       <div className="menu-foot">
-        <span className="pixel-label text-ink-faint">Theme</span>
-        <ThemeToggle />
+        <span className="pixel-label text-ink-faint">Fan-made arcade</span>
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <Tooltip content="GitHub" side="top" align="end">
+            <a
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub"
+              className="inline-flex size-11 items-center justify-center rounded-[0.85rem] border-2 border-line bg-surface text-ink shadow-hard-sm transition-[transform,box-shadow,background-color] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-surface-2 hover:shadow-hard active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+            >
+              <GithubLogoIcon size={20} weight="bold" aria-hidden="true" />
+            </a>
+          </Tooltip>
+        </div>
       </div>
     </div>
   );
