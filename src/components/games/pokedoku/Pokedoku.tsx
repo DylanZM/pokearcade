@@ -11,6 +11,7 @@ import {
   XCircleIcon,
   XIcon,
 } from '@phosphor-icons/react';
+import AnimatedScore from '@/components/games/AnimatedScore';
 import GameHero from '@/components/games/GameHero';
 import LoadError from '@/components/ui/LoadError';
 import Sprite from '@/components/ui/Sprite';
@@ -85,20 +86,59 @@ function LivesMeter({ lives, className = '' }: { lives: number; className?: stri
     >
       {Array.from({ length: START_LIVES }, (_, index) => (
         <HeartIcon
-          key={index}
+          key={`${index}-${lives}`}
           size={14}
           weight="fill"
           aria-hidden="true"
-          className={index < lives ? 'text-danger' : 'text-line-soft'}
+          className={
+            index < lives
+              ? 'text-danger'
+              : `text-line-soft ${index === lives ? 'animate-heart-lost' : ''}`
+          }
         />
       ))}
     </span>
   );
 }
 
+function GridProgressRing({ filled }: { filled: number }) {
+  const radius = 17;
+  const circumference = 2 * Math.PI * radius;
+  const ratio = Math.min(1, Math.max(0, filled / GRID_CELLS));
+  return (
+    <span
+      className="relative grid size-11 shrink-0 place-items-center"
+      role="progressbar"
+      aria-label="Grid progress"
+      aria-valuemin={0}
+      aria-valuemax={GRID_CELLS}
+      aria-valuenow={filled}
+    >
+      <svg viewBox="0 0 44 44" className="size-11 -rotate-90" aria-hidden="true">
+        <circle cx="22" cy="22" r={radius} fill="none" stroke="var(--line-soft)" strokeWidth="4" />
+        <circle
+          cx="22"
+          cy="22"
+          r={radius}
+          fill="none"
+          stroke="var(--brand)"
+          strokeWidth="4"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={circumference * (1 - ratio)}
+          className="transition-[stroke-dashoffset] duration-500 ease-out"
+        />
+      </svg>
+      <span className="absolute font-pixel text-[10px] font-bold leading-none text-ink">
+        <AnimatedScore value={filled} format={(value) => `${value}/${GRID_CELLS}`} />
+      </span>
+    </span>
+  );
+}
+
 function PokedokuSkeleton() {
   return (
-    <div className="panel overflow-hidden" aria-busy="true" aria-label="Loading Pokédoku">
+    <div aria-busy="true" aria-label="Loading Pokédoku">
       <div className="arena-bg flex items-center justify-between gap-3 border-b-2 border-line px-5 py-4">
         <div className="skeleton h-8 w-44" />
         <div className="skeleton h-8 w-24" />
@@ -246,7 +286,7 @@ export default function Pokedoku() {
     setQuery('');
     setSelectedId(null);
     setError(null);
-    setFeedback({ correct: true, message: `${answer.name} locked in!` });
+    setFeedback(null);
 
     const nextCount = Object.keys(nextFilled).length;
     if (nextCount >= GRID_CELLS) {
@@ -310,7 +350,7 @@ export default function Pokedoku() {
       )}
 
       {state.status === 'ready' && phase === 'setup' && (
-        <div className="panel animate-fade-up overflow-hidden">
+        <div className="animate-fade-up">
           <div className="arena-bg flex items-center justify-between gap-3 border-b-2 border-line px-5 py-4 sm:px-7">
             <div className="flex items-center gap-2.5">
               <span className="flex size-9 items-center justify-center rounded-xl border-2 border-line bg-night text-sun">
@@ -327,7 +367,7 @@ export default function Pokedoku() {
           </div>
 
           <div className="p-5 sm:p-7">
-            <div className="flex flex-col gap-4 rounded-2xl border-2 border-line bg-surface-2/60 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:p-5">
+            <div className="flex flex-col gap-4 border-y-2 border-line-soft py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:py-5">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="font-display text-lg font-bold leading-tight text-ink">
                   Ready to fill the grid?
@@ -345,11 +385,14 @@ export default function Pokedoku() {
       )}
 
       {state.status === 'ready' && phase === 'playing' && puzzle && (
-        <div className="panel animate-fade-up overflow-hidden">
+        <div className="animate-fade-up">
           <div className="arena-bg flex flex-wrap items-center justify-between gap-3 border-b-2 border-line px-4 py-3.5 sm:px-6">
             <div className="flex flex-wrap items-center gap-2" aria-label="Puzzle status">
               <span
-                className="chip border-line bg-surface text-ink"
+                key={`lives-${lives}`}
+                className={`chip border-line bg-surface text-ink ${
+                  lives < START_LIVES ? 'animate-shake' : ''
+                }`}
                 aria-label={`${lives} of ${START_LIVES} lives left`}
               >
                 <LivesMeter lives={lives} />
@@ -357,7 +400,15 @@ export default function Pokedoku() {
               </span>
               <span className="chip border-line bg-surface text-ink">
                 <TrophyIcon size={14} weight="bold" aria-hidden="true" />
-                Solved <strong className="font-pixel text-sm leading-none">{solvedCount}</strong>
+                Solved{' '}
+                <AnimatedScore
+                  value={solvedCount}
+                  className="font-pixel text-sm font-bold leading-none"
+                />
+              </span>
+              <span className="chip border-line bg-surface text-ink">
+                <GridProgressRing filled={filledCount} />
+                <span className="pixel-label text-ink-faint">Grid</span>
               </span>
             </div>
             <button
@@ -368,26 +419,6 @@ export default function Pokedoku() {
               <FlagIcon size={15} weight="bold" aria-hidden="true" />
               End puzzle
             </button>
-          </div>
-
-          <div className="flex items-center gap-3 border-b-2 border-line-soft bg-surface px-4 py-2.5 sm:px-6">
-            <span className="pixel-label shrink-0 text-ink-faint">Grid progress</span>
-            <div
-              className="h-2.5 flex-1 overflow-hidden rounded-full border-2 border-line bg-canvas"
-              role="progressbar"
-              aria-label="Grid progress"
-              aria-valuemin={0}
-              aria-valuemax={GRID_CELLS}
-              aria-valuenow={filledCount}
-            >
-              <div
-                className="h-full rounded-r-full bg-brand transition-[width] duration-300"
-                style={{ width: `${(filledCount / GRID_CELLS) * 100}%` }}
-              />
-            </div>
-            <span className="font-pixel text-sm font-bold leading-none text-ink">
-              {filledCount}/{GRID_CELLS}
-            </span>
           </div>
 
           <div className="dot-grid p-4 sm:p-7">
@@ -504,7 +535,7 @@ export default function Pokedoku() {
                     className={`flex items-start gap-3 rounded-2xl border-2 px-4 py-2.5 ${
                       feedback.correct
                         ? 'border-success bg-success-soft'
-                        : 'border-danger bg-danger-soft'
+                        : 'animate-wrong border-danger bg-danger-soft'
                     }`}
                   >
                     {feedback.correct ? (
@@ -607,7 +638,7 @@ export default function Pokedoku() {
         )}
 
       {state.status === 'ready' && phase === 'gameover' && puzzle && result && (
-        <div className="panel animate-fade-up overflow-hidden">
+        <div className="animate-fade-up">
           <div className="arena-bg flex items-center justify-between gap-3 border-b-2 border-line px-5 py-4 sm:px-7">
             <span className="chip border-line bg-night text-sun">
               {result.won ? 'Grid complete' : 'Out of lives'}

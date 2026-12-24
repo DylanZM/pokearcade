@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Icon } from '@phosphor-icons/react';
 import {
   ArrowClockwiseIcon,
   ArrowRightIcon,
@@ -7,17 +6,13 @@ import {
   ClockIcon,
   FlagIcon,
   HeartIcon,
-  HourglassIcon,
   LightningIcon,
   ListChecksIcon,
   PlayIcon,
-  RulerIcon,
-  ScalesIcon,
-  SwordIcon,
-  TagIcon,
   TrophyIcon,
   XCircleIcon,
 } from '@phosphor-icons/react';
+import AnimatedScore from '@/components/games/AnimatedScore';
 import GameHero from '@/components/games/GameHero';
 import LoadError from '@/components/ui/LoadError';
 import Sprite from '@/components/ui/Sprite';
@@ -27,20 +22,10 @@ import { usePokedex } from '@/lib/usePokedex';
 import RoundTimer from './RoundTimer';
 import {
   IMPOSTOR_CONFIG,
-  IMPOSTOR_RULES,
   pickPuzzle,
   type ImpostorPuzzle,
   type ImpostorRuleId,
 } from './logic';
-
-const RULE_ICONS: Record<ImpostorRuleId, Icon> = {
-  generation: HourglassIcon,
-  'shared-type': TagIcon,
-  heaviest: ScalesIcon,
-  tallest: RulerIcon,
-  fastest: LightningIcon,
-  attack: SwordIcon,
-};
 
 const FEEDBACK_MS = {
   correct: 1500,
@@ -69,7 +54,7 @@ interface RunResult {
 
 function ImpostorSkeleton() {
   return (
-    <div className="panel overflow-hidden" aria-busy="true" aria-label="Loading The Impostor">
+    <div aria-busy="true" aria-label="Loading The Impostor">
       <div className="arena-bg flex items-center justify-between gap-3 border-b-2 border-line px-5 py-4 sm:px-7">
         <div className="skeleton h-8 w-44" />
         <div className="skeleton h-8 w-24" />
@@ -294,7 +279,7 @@ export default function Impostor() {
       )}
 
       {state.status === 'ready' && phase === 'setup' && (
-        <div className="panel animate-fade-up overflow-hidden">
+        <div className="animate-fade-up">
           <div className="arena-bg flex items-center justify-between gap-3 border-b-2 border-line px-5 py-4 sm:px-7">
             <div className="flex items-center gap-2.5">
               <span className="flex size-9 items-center justify-center rounded-xl border-2 border-line bg-night text-sun">
@@ -311,7 +296,7 @@ export default function Impostor() {
           </div>
 
           <div className="p-5 sm:p-7">
-            <div className="flex flex-col gap-4 rounded-2xl border-2 border-line-soft bg-canvas p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:p-5">
+            <div className="flex flex-col gap-4 border-y-2 border-line-soft py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:py-5">
               <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-ink-soft">
                 <span className="inline-flex items-center gap-1.5">
                   <HeartIcon
@@ -342,35 +327,41 @@ export default function Impostor() {
 
       {state.status === 'ready' && phase === 'playing' && puzzle && (
         <>
-          <div className="panel animate-fade-up overflow-hidden">
+          <div className="animate-fade-up">
             <div className="arena-bg flex flex-wrap items-center justify-between gap-2 border-b-2 border-line px-4 py-3.5 sm:px-6">
               <div className="flex flex-wrap items-center gap-2" aria-label="Run stats">
-                <span className="chip border-line bg-night text-sun">
-                  {(() => {
-                    const RuleIcon = RULE_ICONS[puzzle.rule.id];
-                    return <RuleIcon size={14} weight="bold" aria-hidden="true" />;
-                  })()}
-                  {puzzle.rule.label}
-                </span>
                 <span className="chip border-line bg-surface text-ink">
                   Round <strong className="font-pixel text-sm leading-none">{roundNumber}</strong>
                 </span>
                 <span
-                  className="chip border-line bg-surface text-ink"
+                  key={`lives-${lives}`}
+                  className={`chip border-line bg-surface text-ink ${
+                    lives < IMPOSTOR_CONFIG.lives ? 'animate-shake' : ''
+                  }`}
                   aria-label={`${lives} of ${IMPOSTOR_CONFIG.lives} lives left`}
                 >
                   {Array.from({ length: IMPOSTOR_CONFIG.lives }, (_, index) => (
                     <HeartIcon
-                      key={index}
+                      key={`${index}-${lives}`}
                       size={15}
                       weight="fill"
                       aria-hidden="true"
-                      className={index < lives ? 'text-brand' : 'text-ink-faint/35'}
+                      className={
+                        index < lives
+                          ? 'text-brand'
+                          : `text-ink-faint/35 ${
+                              index === lives ? 'animate-heart-lost' : ''
+                            }`
+                      }
                     />
                   ))}
                 </span>
                 <span className="chip border-line bg-sun text-sun-ink">
-                  Streak <strong className="font-pixel text-sm leading-none">{streak}</strong>
+                  Streak{' '}
+                  <AnimatedScore
+                    value={streak}
+                    className="font-pixel text-sm font-bold leading-none"
+                  />
                 </span>
                 <span className="chip border-line bg-surface text-ink">
                   <TrophyIcon size={14} weight="bold" aria-hidden="true" />
@@ -399,16 +390,7 @@ export default function Impostor() {
             />
 
             <div className="dot-grid p-4 sm:p-7">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                <div>
-                  <span className="pixel-label text-ink-faint">Find the impostor</span>
-                  <h2 className="mt-1 font-display text-[28px] font-extrabold leading-[1.05] tracking-tight text-ink sm:text-[34px]">
-                    {puzzle.rule.label} — who doesn’t belong?
-                  </h2>
-                  <p className="mt-1.5 max-w-2xl text-[15px] leading-relaxed text-ink-soft">
-                    {puzzle.rule.instruction}
-                  </p>
-                </div>
+              <div className="flex items-center justify-end">
                 <span className="chip hidden shrink-0 border-line bg-surface text-ink-soft lg:inline-flex">
                   Press <kbd className="kbd">1</kbd>–<kbd className="kbd">4</kbd> to pick
                 </span>
@@ -498,8 +480,8 @@ export default function Impostor() {
                     role="status"
                     className={`flex flex-col gap-3 rounded-2xl border-2 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 ${
                       feedback.correct
-                        ? 'border-success bg-success-soft'
-                        : 'border-danger bg-danger-soft'
+                        ? 'animate-pop border-success bg-success-soft'
+                        : 'animate-wrong border-danger bg-danger-soft'
                     }`}
                   >
                     <div className="flex items-start gap-3">
@@ -531,6 +513,9 @@ export default function Impostor() {
                               : 'Not quite.'}
                         </p>
                         <p className="mt-0.5 text-sm font-semibold leading-snug text-ink-soft">
+                          <span className="font-bold text-ink">
+                            The rule: {puzzle.rule.label}.
+                          </span>{' '}
                           {feedback.timedOut
                             ? 'The clock ran out. '
                             : !feedback.correct && chosenPokemon
@@ -557,35 +542,11 @@ export default function Impostor() {
               </div>
             </div>
           </div>
-
-          <div className="mt-4 rounded-2xl border-2 border-line-soft bg-surface-2/60 px-4 py-3.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="pixel-label mr-1 text-ink-faint">Rule book</span>
-              {IMPOSTOR_RULES.map((rule) => {
-                const active = rule.id === puzzle.rule.id;
-                const RuleIcon = RULE_ICONS[rule.id];
-                return (
-                  <span
-                    key={rule.id}
-                    className={`inline-flex items-center gap-1.5 rounded-full border-2 px-3 py-1.5 text-[13px] font-bold leading-none ${
-                      active
-                        ? 'border-line bg-night text-sun'
-                        : 'border-line-soft bg-surface text-ink-soft'
-                    }`}
-                  >
-                    <RuleIcon size={14} weight="bold" aria-hidden="true" />
-                    {rule.label}
-                    {active && <span className="sr-only"> (current rule)</span>}
-                  </span>
-                );
-              })}
-            </div>
-          </div>
         </>
       )}
 
       {state.status === 'ready' && phase === 'gameover' && result && (
-        <div className="panel animate-fade-up overflow-hidden">
+        <div className="animate-fade-up">
           <div className="arena-bg flex items-center justify-between gap-3 border-b-2 border-line px-5 py-4 sm:px-7">
             <span
               className={`chip border-line ${

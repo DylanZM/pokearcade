@@ -19,6 +19,7 @@ import {
   XCircleIcon,
 } from '@phosphor-icons/react';
 import Sprite from '@/components/ui/Sprite';
+import AnimatedScore from '@/components/games/AnimatedScore';
 import GameHero from '@/components/games/GameHero';
 import LoadError from '@/components/ui/LoadError';
 import { artworkUrl, pokemonNumber, type Pokemon } from '@/lib/pokemon';
@@ -88,7 +89,7 @@ interface RunResult {
 
 function StatSkeleton() {
   return (
-    <div className="panel overflow-hidden" aria-busy="true" aria-label="Loading Higher or Lower">
+    <div aria-busy="true" aria-label="Loading Higher or Lower">
       <div className="arena-bg flex items-center justify-between gap-3 border-b-2 border-line px-5 py-4">
         <div className="skeleton h-8 w-40" />
         <div className="skeleton h-8 w-24" />
@@ -330,7 +331,7 @@ export default function HigherLower() {
       )}
 
       {state.status === 'ready' && phase === 'setup' && (
-        <div className="panel animate-fade-up overflow-hidden">
+        <div className="animate-fade-up">
           <div className="arena-bg flex items-center justify-between gap-3 border-b-2 border-line px-5 py-4 sm:px-7">
             <div className="flex items-center gap-2.5">
               <span className="flex size-9 items-center justify-center rounded-xl border-2 border-line bg-night text-sun">
@@ -395,7 +396,7 @@ export default function HigherLower() {
               })}
             </div>
 
-            <div className="mt-5 flex flex-col gap-4 rounded-2xl border-2 border-line-soft bg-surface-2/60 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:p-5">
+            <div className="mt-5 flex flex-col gap-4 border-y-2 border-line-soft py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:py-5">
               <div>
                 <p className="font-display text-lg font-bold leading-tight text-ink">
                   {selected === 'random' ? 'Random stat' : selectedDef.label}
@@ -414,7 +415,7 @@ export default function HigherLower() {
       )}
 
       {state.status === 'ready' && phase === 'playing' && left && right && activeStat && (
-        <div className="panel animate-fade-up overflow-hidden">
+        <div className="animate-fade-up">
           <div className="arena-bg flex flex-wrap items-center justify-between gap-3 border-b-2 border-line px-4 py-3.5 sm:px-6">
             <div className="flex flex-wrap items-center gap-2" aria-label="Run stats">
               <span className="chip border-line bg-night text-sun">
@@ -425,7 +426,7 @@ export default function HigherLower() {
                 {activeStat.label}
               </span>
               <span className="chip border-line bg-surface text-ink">
-                Streak <strong className="font-pixel text-sm leading-none">{streak}</strong>
+                Streak <AnimatedScore value={streak} className="font-pixel text-sm font-bold leading-none" />
               </span>
               <span className="chip border-line bg-surface text-ink">
                 <TrophyIcon size={14} weight="bold" aria-hidden="true" />
@@ -541,8 +542,8 @@ export default function HigherLower() {
                 <div
                   className={`flex items-start gap-3 rounded-2xl border-2 px-4 py-3 ${
                     feedback.correct
-                      ? 'border-success bg-success-soft'
-                      : 'border-danger bg-danger-soft'
+                      ? 'animate-pop border-success bg-success-soft'
+                      : 'animate-wrong border-danger bg-danger-soft'
                   }`}
                 >
                   {feedback.correct ? (
@@ -560,7 +561,7 @@ export default function HigherLower() {
                       aria-hidden="true"
                     />
                   )}
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <p
                       className={`font-display text-lg font-extrabold leading-tight ${
                         feedback.correct ? 'text-success' : 'text-danger'
@@ -573,6 +574,25 @@ export default function HigherLower() {
                         ? feedback.outcome
                         : `${right.name}’s ${activeStat.label} was ${feedback.outcome}`}
                     </p>
+                  </div>
+                  <div className="relative hidden shrink-0 rounded-xl border-2 border-line bg-surface p-1 shadow-hard-sm sm:block">
+                    <Sprite
+                      id={right.spriteId}
+                      alt={right.name}
+                      eager
+                      className="h-14 w-14"
+                    />
+                    <span
+                      className={`absolute -right-2 -top-2 flex size-6 items-center justify-center rounded-full border-2 border-line text-white shadow-hard-sm ${
+                        feedback.correct ? 'bg-success' : 'bg-danger'
+                      }`}
+                    >
+                      {feedback.correct ? (
+                        <CheckCircleIcon size={14} weight="fill" aria-hidden="true" />
+                      ) : (
+                        <XCircleIcon size={14} weight="fill" aria-hidden="true" />
+                      )}
+                    </span>
                   </div>
                 </div>
               ) : (
@@ -614,7 +634,7 @@ export default function HigherLower() {
       )}
 
       {state.status === 'ready' && phase === 'gameover' && result && (
-        <div className="panel animate-fade-up overflow-hidden">
+        <div className="animate-fade-up">
           <div className="arena-bg flex items-center justify-between gap-3 border-b-2 border-line px-5 py-4 sm:px-7">
             <span className="chip border-line bg-night text-sun">Run over</span>
             <span className="pixel-label text-ink-faint">

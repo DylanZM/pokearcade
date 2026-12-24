@@ -15,6 +15,7 @@ import {
   TrophyIcon,
   XCircleIcon,
 } from '@phosphor-icons/react';
+import AnimatedScore from '@/components/games/AnimatedScore';
 import GameHero from '@/components/games/GameHero';
 import LoadError from '@/components/ui/LoadError';
 import Sprite from '@/components/ui/Sprite';
@@ -55,7 +56,7 @@ interface RunResult {
 
 function StackSkeleton() {
   return (
-    <div className="panel overflow-hidden" aria-busy="true" aria-label="Loading Stat Stack">
+    <div aria-busy="true" aria-label="Loading Stat Stack">
       <div className="arena-bg flex items-center justify-between gap-3 border-b-2 border-line px-5 py-4">
         <div className="skeleton h-8 w-40" />
         <div className="skeleton h-8 w-24" />
@@ -256,7 +257,7 @@ export default function StatStack() {
       )}
 
       {state.status === 'ready' && phase === 'setup' && (
-        <div className="panel animate-fade-up overflow-hidden">
+        <div className="animate-fade-up">
           <div className="arena-bg flex items-center justify-between gap-3 border-b-2 border-line px-5 py-4 sm:px-7">
             <div className="flex items-center gap-2.5">
               <span className="flex size-9 items-center justify-center rounded-xl border-2 border-line bg-night text-sun">
@@ -287,7 +288,7 @@ export default function StatStack() {
       )}
 
       {state.status === 'ready' && phase === 'playing' && round && (
-        <div className="panel animate-fade-up overflow-hidden">
+        <div className="animate-fade-up">
           <div className="arena-bg flex flex-wrap items-center justify-between gap-3 border-b-2 border-line px-4 py-3.5 sm:px-6">
             <div className="flex flex-wrap items-center gap-2" aria-label="Run stats">
               <span className="chip border-line bg-night text-sun">
@@ -298,25 +299,37 @@ export default function StatStack() {
                 {round.stat.label}
               </span>
               <span className="chip border-line bg-surface text-ink">
-                Solved <strong className="font-pixel text-sm leading-none">{score}</strong>
+                Solved{' '}
+                <AnimatedScore value={score} className="font-pixel text-sm font-bold leading-none" />
               </span>
               <span
-                className="chip border-line bg-surface text-ink"
+                key={`lives-${lives}`}
+                className={`chip border-line bg-surface text-ink ${
+                  lives < START_LIVES ? 'animate-shake' : ''
+                }`}
                 aria-label={`${lives} of ${START_LIVES} lives left`}
               >
                 {Array.from({ length: START_LIVES }, (_, index) => (
                   <HeartIcon
-                    key={index}
+                    key={`${index}-${lives}`}
                     size={14}
                     weight="fill"
                     aria-hidden="true"
-                    className={index < lives ? 'text-danger' : 'text-line-soft'}
+                    className={
+                      index < lives
+                        ? 'text-danger'
+                        : `text-line-soft ${index === lives ? 'animate-heart-lost' : ''}`
+                    }
                   />
                 ))}
               </span>
               <span className="chip border-line bg-surface text-ink">
                 <TrophyIcon size={14} weight="bold" aria-hidden="true" />
-                Best <strong className="font-pixel text-sm leading-none">{bestShown}</strong>
+                Best{' '}
+                <AnimatedScore
+                  value={bestShown}
+                  className="font-pixel text-sm font-bold leading-none"
+                />
               </span>
             </div>
             <button
@@ -443,8 +456,8 @@ export default function StatStack() {
                 <div
                   className={`flex items-start gap-3 rounded-2xl border-2 px-4 py-3 ${
                     feedback.correct
-                      ? 'border-success bg-success-soft'
-                      : 'border-danger bg-danger-soft'
+                      ? 'animate-pop border-success bg-success-soft'
+                      : 'animate-wrong border-danger bg-danger-soft'
                   }`}
                 >
                   {feedback.correct ? (
@@ -486,7 +499,7 @@ export default function StatStack() {
       )}
 
       {state.status === 'ready' && phase === 'gameover' && result && (
-        <div className="panel animate-fade-up overflow-hidden">
+        <div className="animate-fade-up">
           <div className="arena-bg flex items-center justify-between gap-3 border-b-2 border-line px-5 py-4 sm:px-7">
             <span className="chip border-line bg-night text-sun">Out of lives</span>
             <span className="pixel-label text-ink-faint">Stat Stack</span>

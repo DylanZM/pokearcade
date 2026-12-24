@@ -232,24 +232,43 @@ export default function GameHero({
   description,
 }: GameHeroProps) {
   return (
-    <header className="animate-fade-up relative mb-7 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-      <div className="min-w-0 max-w-2xl">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <span className="chip border-line bg-night text-sun">Game {number}</span>
-          <span className="pixel-label text-ink-faint">{kicker}</span>
+    <header className="animate-fade-up relative mb-7 border-b-2 border-line pb-6 sm:mb-8 sm:pb-7">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-10 -top-16 -z-10 hidden size-56 rounded-full bg-sun/30 blur-3xl sm:block"
+      />
+      <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
+        <div className="min-w-0 max-w-2xl">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="chip border-line bg-night text-sun">
+              <span className="font-pixel text-xs leading-none text-sun/70">{number}</span>
+              <span aria-hidden="true" className="text-sun/40">
+                /
+              </span>
+              Game
+            </span>
+            <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true" />
+            <span className="pixel-label text-ink-faint">{kicker}</span>
+          </div>
+          <h1
+            id={titleId}
+            className="mt-3 font-display text-5xl font-extrabold leading-[0.95] tracking-tight text-ink sm:text-6xl"
+          >
+            {title}
+          </h1>
+          <p className="mt-3 max-w-xl border-l-4 border-brand pl-3.5 text-[15px] leading-relaxed text-ink-soft sm:text-base">
+            {description}
+          </p>
         </div>
-        <h1
-          id={titleId}
-          className="mt-3 font-display text-5xl font-extrabold leading-[0.95] tracking-tight text-ink sm:text-6xl"
-        >
-          {title}
-        </h1>
-        <p className="mt-2.5 max-w-xl text-[15px] leading-relaxed text-ink-soft sm:text-base">
-          {description}
-        </p>
-      </div>
-      <div className="animate-float-slow hidden shrink-0 sm:block">
-        <HeroArt slug={slug} />
+        <div className="relative hidden shrink-0 sm:block">
+          <span
+            aria-hidden="true"
+            className="absolute -inset-4 -z-10 rounded-full border-2 border-dashed border-line-soft/70"
+          />
+          <div className="animate-float-slow">
+            <HeroArt slug={slug} />
+          </div>
+        </div>
       </div>
     </header>
   );
