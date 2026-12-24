@@ -10,11 +10,9 @@ interface HudStatProps {
 /** One labelled value cell inside the in-game status header. */
 export function HudStat({ label, children, accent = false, className = '' }: HudStatProps) {
   return (
-    <div className={`hud-stat ${className}`.trim()}>
+    <div className={`hud-stat ${accent ? 'hud-stat--accent' : ''} ${className}`.trim()}>
       <span className="hud-stat__label">{label}</span>
-      <span className={`hud-stat__value ${accent ? 'hud-stat__value--accent' : ''}`.trim()}>
-        {children}
-      </span>
+      <span className="hud-stat__value">{children}</span>
     </div>
   );
 }
@@ -23,12 +21,21 @@ interface GameHudProps {
   label: ReactNode;
   children: ReactNode;
   action?: ReactNode;
+  /** Stacks the stats above the board instead of beside it on large screens. */
+  vertical?: boolean;
+  className?: string;
 }
 
 /** Shared status header for the playing screen of every game. */
-export default function GameHud({ label, children, action }: GameHudProps) {
+export default function GameHud({
+  label,
+  children,
+  action,
+  vertical = false,
+  className = '',
+}: GameHudProps) {
   return (
-    <div className="game-hud">
+    <div className={`game-hud ${vertical ? 'game-hud--vertical' : ''} ${className}`.trim()}>
       <div className="game-hud__label">{label}</div>
       <div className="game-hud__stats" aria-label="Run stats">
         {children}

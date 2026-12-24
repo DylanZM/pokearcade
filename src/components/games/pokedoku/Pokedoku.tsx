@@ -108,14 +108,14 @@ function GridProgressRing({ filled }: { filled: number }) {
   const ratio = Math.min(1, Math.max(0, filled / GRID_CELLS));
   return (
     <span
-      className="relative grid size-11 shrink-0 place-items-center"
+      className="relative grid size-7 shrink-0 place-items-center"
       role="progressbar"
       aria-label="Grid progress"
       aria-valuemin={0}
       aria-valuemax={GRID_CELLS}
       aria-valuenow={filled}
     >
-      <svg viewBox="0 0 44 44" className="size-11 -rotate-90" aria-hidden="true">
+      <svg viewBox="0 0 44 44" className="size-7 -rotate-90" aria-hidden="true">
         <circle cx="22" cy="22" r={radius} fill="none" stroke="var(--line-soft)" strokeWidth="4" />
         <circle
           cx="22"

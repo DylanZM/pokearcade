@@ -361,7 +361,7 @@ export default function Impostor() {
                       className={
                         index < lives
                           ? 'text-brand'
-                          : `text-surface/30 ${
+                          : `text-line-soft ${
                               index === lives ? 'animate-heart-lost' : ''
                             }`
                       }

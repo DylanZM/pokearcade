@@ -332,7 +332,7 @@ export default function PokeDive() {
     const answer = match.pokemon;
     const corrected = match.kind === 'fuzzy';
 
-    if (!prompt.matches(answer)) {
+    if (!prompt.matches(answer, pool)) {
       setError(
         corrected
           ? `“${rawQuery}” counted as ${answer.name}, which doesn’t fit this prompt. Wrong guesses are free — keep digging!`
@@ -514,37 +514,40 @@ export default function PokeDive() {
 
       {state.status === 'ready' && phase === 'playing' && currentPrompt && (
         <div className="animate-fade-up">
-          <GameHud
-            label={
-              <>
-                <AnchorIcon size={14} weight="bold" aria-hidden="true" />
-                Poké Dive
-              </>
-            }
-            action={
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm px-2.5"
-                onClick={handleQuit}
-              >
-                <FlagIcon size={15} weight="bold" aria-hidden="true" />
-                End dive
-              </button>
-            }
-          >
-            <HudStat label="Depth" accent>
-              <AnimatedScore value={depth} format={(value) => formatMetres(value)} />
-            </HudStat>
-            <HudStat label="Prompt">
-              {promptIndex + 1}/{prompts.length}
-            </HudStat>
-            <HudStat label="Zone">{zone}</HudStat>
-            <HudStat label="Best">{formatMetres(best)}</HudStat>
-            {mode === 'practice' && <HudStat label="Mode">Practice</HudStat>}
-          </GameHud>
-
           <div className="dot-grid p-4 sm:p-7">
-            <div className="mx-auto max-w-[720px]">
+            <div className="mx-auto grid max-w-[960px] gap-5 lg:grid-cols-[minmax(0,1fr)_210px] lg:items-start lg:gap-7">
+              <GameHud
+                vertical
+                className="lg:order-2"
+                label={
+                  <>
+                    <AnchorIcon size={14} weight="bold" aria-hidden="true" />
+                    Poké Dive
+                  </>
+                }
+                action={
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm px-2.5"
+                    onClick={handleQuit}
+                  >
+                    <FlagIcon size={15} weight="bold" aria-hidden="true" />
+                    End dive
+                  </button>
+                }
+              >
+                <HudStat label="Depth" accent>
+                  <AnimatedScore value={depth} format={(value) => formatMetres(value)} />
+                </HudStat>
+                <HudStat label="Prompt">
+                  {promptIndex + 1}/{prompts.length}
+                </HudStat>
+                <HudStat label="Zone">{zone}</HudStat>
+                <HudStat label="Best">{formatMetres(best)}</HudStat>
+                {mode === 'practice' && <HudStat label="Mode">Practice</HudStat>}
+              </GameHud>
+
+              <div className="min-w-0 lg:order-1">
               {/* Prompt progress */}
               <ol className="mb-4 flex items-center gap-1.5" aria-label="Prompt progress">
                 {prompts.map((prompt, index) => {
@@ -736,6 +739,7 @@ export default function PokeDive() {
                   />
                 </div>
               </div>
+              </div>
             </div>
           </div>
         </div>
@@ -792,6 +796,58 @@ export default function PokeDive() {
                 </span>
               </p>
             )}
+
+            <div className="mx-auto mt-6 max-w-2xl text-left">
+              <div className="flex items-center justify-between gap-2">
+                <span className="pixel-label text-ink-faint">Your dive</span>
+                <span className="pixel-label text-ink-faint">
+                  {result.history.filter((entry) => entry.answerName).length}/{result.history.length}{' '}
+                  answered
+                </span>
+              </div>
+              <ol className="mt-3 grid gap-2">
+                {result.history.map((entry, index) => {
+                  const typed = entry.typedName ?? entry.answerName;
+                  return (
+                    <li
+                      key={entry.prompt.id}
+                      className={`flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 px-3.5 py-2.5 ${
+                        entry.answerName
+                          ? 'border-line bg-surface shadow-hard-sm'
+                          : 'border-line-soft bg-surface-2/60'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <p className="pixel-label text-ink-faint">
+                          {index + 1}. {entry.prompt.label}
+                        </p>
+                        <p
+                          className={`mt-1 font-display text-lg font-extrabold leading-tight ${
+                            entry.answerName ? 'text-ink' : 'text-ink-faint'
+                          }`}
+                        >
+                          {typed ?? 'No answer'}
+                        </p>
+                        {entry.answerName && entry.typedName && (
+                          <p className="mt-0.5 text-xs font-semibold text-ink-faint">
+                            Counted as “{entry.answerName}”
+                          </p>
+                        )}
+                      </div>
+                      <span
+                        className={`chip ${
+                          entry.answerName
+                            ? 'border-line bg-canvas text-ink'
+                            : 'border-line-soft bg-transparent text-ink-faint'
+                        }`}
+                      >
+                        {entry.answerName ? `+${formatMetres(entry.gained)}` : 'Missed'}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
 
             {mode === 'daily' && (
               <p className="mt-5 inline-flex flex-wrap items-center justify-center gap-2 text-sm font-semibold text-ink-soft">

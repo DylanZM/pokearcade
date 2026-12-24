@@ -42,7 +42,18 @@ describe('prompt catalog', () => {
 
     const megaAnswers = validAnswers(pool, mega);
     expect(megaAnswers.length).toBeGreaterThanOrEqual(DIVE_CONFIG.minAnswers);
-    expect(megaAnswers.every((pokemon) => pokemon.form === 'mega')).toBe(true);
+    expect(
+      megaAnswers.some((pokemon) => pokemon.form === 'mega' && pokemon.name === 'Mega Charizard X'),
+    ).toBe(true);
+    expect(
+      megaAnswers.some((pokemon) => pokemon.form === undefined && pokemon.name === 'Charizard'),
+    ).toBe(true);
+    for (const answer of megaAnswers) {
+      const canMega =
+        answer.form === 'mega' ||
+        pool.some((entry) => entry.form === 'mega' && entry.dexNo === answer.dexNo);
+      expect(canMega).toBe(true);
+    }
 
     const gmaxAnswers = validAnswers(pool, gmax);
     expect(gmaxAnswers.length).toBeGreaterThanOrEqual(DIVE_CONFIG.minAnswers);

@@ -573,7 +573,7 @@ export default function WhoIsThat() {
                           className={
                             alive
                               ? 'text-brand'
-                              : `text-surface/30 ${
+                              : `text-line-soft ${
                                   index === lives ? 'animate-heart-lost' : ''
                                 }`
                           }

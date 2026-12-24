@@ -331,7 +331,7 @@ export default function StatStack() {
                     className={
                       index < lives
                         ? 'text-brand'
-                        : `text-surface/30 ${index === lives ? 'animate-heart-lost' : ''}`
+                        : `text-line-soft ${index === lives ? 'animate-heart-lost' : ''}`
                     }
                   />
                 ))}

@@ -16,7 +16,7 @@ export interface DivePrompt {
   label: string;
   kind: DivePromptKind;
   type?: PokemonType;
-  matches: (pokemon: Pokemon) => boolean;
+  matches: (pokemon: Pokemon, pool?: readonly Pokemon[]) => boolean;
 }
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'] as const;
@@ -120,9 +120,13 @@ const SPECIAL_PROMPTS: DivePrompt[] = [
   },
   {
     id: 'mega-form',
-    label: 'a Mega-Evolved Pokémon',
+    label: 'a Pokémon that can Mega Evolve',
     kind: 'special',
-    matches: (pokemon) => pokemon.form === 'mega',
+    matches: (pokemon, pool) => {
+      if (pokemon.form === 'mega') return true;
+      if (!pool) return false;
+      return pool.some((entry) => entry.form === 'mega' && entry.dexNo === pokemon.dexNo);
+    },
   },
   {
     id: 'gmax-form',
@@ -145,7 +149,7 @@ export const DIVE_PROMPTS: DivePrompt[] = [
 ];
 
 export function validAnswers(pool: readonly Pokemon[], prompt: DivePrompt): Pokemon[] {
-  return pool.filter((pokemon) => prompt.matches(pokemon));
+  return pool.filter((pokemon) => prompt.matches(pokemon, pool));
 }
 
 /** Picks seven distinct prompts that each have enough valid answers in the pool. */
@@ -190,7 +194,7 @@ export function scoreAnswer(
   prompt: DivePrompt,
   answer: Pokemon,
 ): DiveScore | null {
-  if (!prompt.matches(answer)) return null;
+  if (!prompt.matches(answer, pool)) return null;
   const valid = validAnswers(pool, prompt).sort((left, right) => left.id - right.id);
   const rank = valid.findIndex((pokemon) => pokemon.id === answer.id);
   if (rank < 0) return null;
