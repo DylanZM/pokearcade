@@ -21,6 +21,7 @@ import {
 import Sprite from '@/components/ui/Sprite';
 import AnimatedScore from '@/components/games/AnimatedScore';
 import GameHero from '@/components/games/GameHero';
+import GameHud, { HudStat } from '@/components/games/GameHud';
 import LoadError from '@/components/ui/LoadError';
 import { artworkUrl, pokemonNumber, type Pokemon } from '@/lib/pokemon';
 import { readBest, saveBest } from '@/lib/storage';
@@ -416,33 +417,33 @@ export default function HigherLower() {
 
       {state.status === 'ready' && phase === 'playing' && left && right && activeStat && (
         <div className="animate-fade-up">
-          <div className="arena-bg flex flex-wrap items-center justify-between gap-3 border-b-2 border-line px-4 py-3.5 sm:px-6">
-            <div className="flex flex-wrap items-center gap-2" aria-label="Run stats">
-              <span className="chip border-line bg-night text-sun">
+          <GameHud
+            label={
+              <>
                 {(() => {
                   const StatIcon = STAT_ICONS[activeStat.id];
                   return <StatIcon size={14} weight="bold" aria-hidden="true" />;
                 })()}
                 {activeStat.label}
-              </span>
-              <span className="chip border-line bg-surface text-ink">
-                Streak <AnimatedScore value={streak} className="font-pixel text-sm font-bold leading-none" />
-              </span>
-              <span className="chip border-line bg-surface text-ink">
-                <TrophyIcon size={14} weight="bold" aria-hidden="true" />
-                Best <strong className="font-pixel text-sm leading-none">{bestShown}</strong>
-              </span>
-            </div>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm px-2.5 text-ink-soft hover:text-ink"
-              onClick={handleQuit}
-              disabled={revealed}
-            >
-              <FlagIcon size={15} weight="bold" aria-hidden="true" />
-              End run
-            </button>
-          </div>
+              </>
+            }
+            action={
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm px-2.5"
+                onClick={handleQuit}
+                disabled={revealed}
+              >
+                <FlagIcon size={15} weight="bold" aria-hidden="true" />
+                End run
+              </button>
+            }
+          >
+            <HudStat label="Streak" accent>
+              <AnimatedScore value={streak} />
+            </HudStat>
+            <HudStat label="Best">{bestShown}</HudStat>
+          </GameHud>
 
           <div className="dot-grid p-4 sm:p-7">
             <div className="grid items-stretch gap-3 md:grid-cols-[minmax(0,1fr)_3.5rem_minmax(0,1fr)] md:gap-0">
@@ -542,17 +543,14 @@ export default function HigherLower() {
                 <div
                   className={`flex items-start gap-3 rounded-2xl border-2 px-4 py-3 ${
                     feedback.correct
-                      ? 'animate-pop border-success bg-success-soft'
+                      ? 'animate-pop result-win'
                       : 'animate-wrong border-danger bg-danger-soft'
                   }`}
                 >
                   {feedback.correct ? (
-                    <CheckCircleIcon
-                      size={24}
-                      weight="fill"
-                      className="mt-0.5 shrink-0 text-success"
-                      aria-hidden="true"
-                    />
+                    <span className="result-win__icon mt-0.5">
+                      <CheckCircleIcon size={19} weight="fill" aria-hidden="true" />
+                    </span>
                   ) : (
                     <XCircleIcon
                       size={24}
@@ -564,7 +562,7 @@ export default function HigherLower() {
                   <div className="min-w-0 flex-1">
                     <p
                       className={`font-display text-lg font-extrabold leading-tight ${
-                        feedback.correct ? 'text-success' : 'text-danger'
+                        feedback.correct ? 'text-ink' : 'text-danger'
                       }`}
                     >
                       {feedback.correct ? 'Correct!' : 'Not quite.'}
@@ -583,8 +581,8 @@ export default function HigherLower() {
                       className="h-14 w-14"
                     />
                     <span
-                      className={`absolute -right-2 -top-2 flex size-6 items-center justify-center rounded-full border-2 border-line text-white shadow-hard-sm ${
-                        feedback.correct ? 'bg-success' : 'bg-danger'
+                      className={`absolute -right-2 -top-2 flex size-6 items-center justify-center rounded-full border-2 border-line shadow-hard-sm ${
+                        feedback.correct ? 'bg-sun text-sun-ink' : 'bg-danger text-white'
                       }`}
                     >
                       {feedback.correct ? (

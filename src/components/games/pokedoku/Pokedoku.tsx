@@ -13,6 +13,7 @@ import {
 } from '@phosphor-icons/react';
 import AnimatedScore from '@/components/games/AnimatedScore';
 import GameHero from '@/components/games/GameHero';
+import GameHud, { HudStat } from '@/components/games/GameHud';
 import LoadError from '@/components/ui/LoadError';
 import Sprite from '@/components/ui/Sprite';
 import TypeBadge from '@/components/ui/TypeBadge';
@@ -386,40 +387,44 @@ export default function Pokedoku() {
 
       {state.status === 'ready' && phase === 'playing' && puzzle && (
         <div className="animate-fade-up">
-          <div className="arena-bg flex flex-wrap items-center justify-between gap-3 border-b-2 border-line px-4 py-3.5 sm:px-6">
-            <div className="flex flex-wrap items-center gap-2" aria-label="Puzzle status">
+          <GameHud
+            label={
+              <>
+                <GridFourIcon size={14} weight="bold" aria-hidden="true" />
+                Pokédoku
+              </>
+            }
+            action={
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm px-2.5"
+                onClick={handleQuit}
+              >
+                <FlagIcon size={15} weight="bold" aria-hidden="true" />
+                End puzzle
+              </button>
+            }
+          >
+            <HudStat label="Lives">
               <span
                 key={`lives-${lives}`}
-                className={`chip border-line bg-surface text-ink ${
+                className={`inline-flex items-center gap-1 ${
                   lives < START_LIVES ? 'animate-shake' : ''
                 }`}
                 aria-label={`${lives} of ${START_LIVES} lives left`}
               >
                 <LivesMeter lives={lives} />
-                <span className="ml-0.5">{lives} left</span>
+                <span>{lives}</span>
               </span>
-              <span className="chip border-line bg-surface text-ink">
-                <TrophyIcon size={14} weight="bold" aria-hidden="true" />
-                Solved{' '}
-                <AnimatedScore
-                  value={solvedCount}
-                  className="font-pixel text-sm font-bold leading-none"
-                />
-              </span>
-              <span className="chip border-line bg-surface text-ink">
-                <GridProgressRing filled={filledCount} />
-                <span className="pixel-label text-ink-faint">Grid</span>
-              </span>
-            </div>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm px-2.5 text-ink-soft hover:text-ink"
-              onClick={handleQuit}
-            >
-              <FlagIcon size={15} weight="bold" aria-hidden="true" />
-              End puzzle
-            </button>
-          </div>
+            </HudStat>
+            <HudStat label="Solved" accent>
+              <AnimatedScore value={solvedCount} />
+            </HudStat>
+            <HudStat label="Grid">
+              <GridProgressRing filled={filledCount} />
+              {filledCount}/{GRID_CELLS}
+            </HudStat>
+          </GameHud>
 
           <div className="dot-grid p-4 sm:p-7">
             <div className="overflow-x-auto pb-2">
@@ -534,17 +539,14 @@ export default function Pokedoku() {
                   <div
                     className={`flex items-start gap-3 rounded-2xl border-2 px-4 py-2.5 ${
                       feedback.correct
-                        ? 'border-success bg-success-soft'
+                        ? 'animate-pop result-win'
                         : 'animate-wrong border-danger bg-danger-soft'
                     }`}
                   >
                     {feedback.correct ? (
-                      <CheckCircleIcon
-                        size={20}
-                        weight="fill"
-                        className="mt-0.5 shrink-0 text-success"
-                        aria-hidden="true"
-                      />
+                      <span className="result-win__icon size-8">
+                        <CheckCircleIcon size={17} weight="fill" aria-hidden="true" />
+                      </span>
                     ) : (
                       <XCircleIcon
                         size={20}
@@ -555,7 +557,7 @@ export default function Pokedoku() {
                     )}
                     <p
                       className={`text-sm font-bold leading-snug ${
-                        feedback.correct ? 'text-success' : 'text-danger'
+                        feedback.correct ? 'text-ink' : 'text-danger'
                       }`}
                     >
                       {feedback.message}

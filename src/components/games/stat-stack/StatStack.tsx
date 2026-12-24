@@ -17,6 +17,7 @@ import {
 } from '@phosphor-icons/react';
 import AnimatedScore from '@/components/games/AnimatedScore';
 import GameHero from '@/components/games/GameHero';
+import GameHud, { HudStat } from '@/components/games/GameHud';
 import LoadError from '@/components/ui/LoadError';
 import Sprite from '@/components/ui/Sprite';
 import { pokemonNumber, type Pokemon } from '@/lib/pokemon';
@@ -289,22 +290,34 @@ export default function StatStack() {
 
       {state.status === 'ready' && phase === 'playing' && round && (
         <div className="animate-fade-up">
-          <div className="arena-bg flex flex-wrap items-center justify-between gap-3 border-b-2 border-line px-4 py-3.5 sm:px-6">
-            <div className="flex flex-wrap items-center gap-2" aria-label="Run stats">
-              <span className="chip border-line bg-night text-sun">
+          <GameHud
+            label={
+              <>
                 {(() => {
                   const StatIcon = STAT_ICONS[round.stat.id as StackStatId];
                   return <StatIcon size={14} weight="bold" aria-hidden="true" />;
                 })()}
                 {round.stat.label}
-              </span>
-              <span className="chip border-line bg-surface text-ink">
-                Solved{' '}
-                <AnimatedScore value={score} className="font-pixel text-sm font-bold leading-none" />
-              </span>
+              </>
+            }
+            action={
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm px-2.5"
+                onClick={handleQuit}
+              >
+                <FlagIcon size={15} weight="bold" aria-hidden="true" />
+                End run
+              </button>
+            }
+          >
+            <HudStat label="Solved" accent>
+              <AnimatedScore value={score} />
+            </HudStat>
+            <HudStat label="Lives">
               <span
                 key={`lives-${lives}`}
-                className={`chip border-line bg-surface text-ink ${
+                className={`inline-flex items-center gap-1 ${
                   lives < START_LIVES ? 'animate-shake' : ''
                 }`}
                 aria-label={`${lives} of ${START_LIVES} lives left`}
@@ -312,35 +325,22 @@ export default function StatStack() {
                 {Array.from({ length: START_LIVES }, (_, index) => (
                   <HeartIcon
                     key={`${index}-${lives}`}
-                    size={14}
+                    size={16}
                     weight="fill"
                     aria-hidden="true"
                     className={
                       index < lives
-                        ? 'text-danger'
-                        : `text-line-soft ${index === lives ? 'animate-heart-lost' : ''}`
+                        ? 'text-brand'
+                        : `text-surface/30 ${index === lives ? 'animate-heart-lost' : ''}`
                     }
                   />
                 ))}
               </span>
-              <span className="chip border-line bg-surface text-ink">
-                <TrophyIcon size={14} weight="bold" aria-hidden="true" />
-                Best{' '}
-                <AnimatedScore
-                  value={bestShown}
-                  className="font-pixel text-sm font-bold leading-none"
-                />
-              </span>
-            </div>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm px-2.5 text-ink-soft hover:text-ink"
-              onClick={handleQuit}
-            >
-              <FlagIcon size={15} weight="bold" aria-hidden="true" />
-              End run
-            </button>
-          </div>
+            </HudStat>
+            <HudStat label="Best">
+              <AnimatedScore value={bestShown} />
+            </HudStat>
+          </GameHud>
 
           <div className="dot-grid p-4 sm:p-7">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -456,17 +456,14 @@ export default function StatStack() {
                 <div
                   className={`flex items-start gap-3 rounded-2xl border-2 px-4 py-3 ${
                     feedback.correct
-                      ? 'animate-pop border-success bg-success-soft'
+                      ? 'animate-pop result-win'
                       : 'animate-wrong border-danger bg-danger-soft'
                   }`}
                 >
                   {feedback.correct ? (
-                    <CheckCircleIcon
-                      size={24}
-                      weight="fill"
-                      className="mt-0.5 shrink-0 text-success"
-                      aria-hidden="true"
-                    />
+                    <span className="result-win__icon mt-0.5">
+                      <CheckCircleIcon size={19} weight="fill" aria-hidden="true" />
+                    </span>
                   ) : (
                     <XCircleIcon
                       size={24}
@@ -478,7 +475,7 @@ export default function StatStack() {
                   <div className="min-w-0">
                     <p
                       className={`font-display text-lg font-extrabold leading-tight ${
-                        feedback.correct ? 'text-success' : 'text-danger'
+                        feedback.correct ? 'text-ink' : 'text-danger'
                       }`}
                     >
                       {feedback.correct ? 'Perfect stack!' : 'Not quite.'}

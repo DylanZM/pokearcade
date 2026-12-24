@@ -14,6 +14,7 @@ import {
 } from '@phosphor-icons/react';
 import AnimatedScore from '@/components/games/AnimatedScore';
 import GameHero from '@/components/games/GameHero';
+import GameHud, { HudStat } from '@/components/games/GameHud';
 import LoadError from '@/components/ui/LoadError';
 import Sprite from '@/components/ui/Sprite';
 import { pokemonNumber, type Pokemon } from '@/lib/pokemon';
@@ -328,14 +329,25 @@ export default function Impostor() {
       {state.status === 'ready' && phase === 'playing' && puzzle && (
         <>
           <div className="animate-fade-up">
-            <div className="arena-bg flex flex-wrap items-center justify-between gap-2 border-b-2 border-line px-4 py-3.5 sm:px-6">
-              <div className="flex flex-wrap items-center gap-2" aria-label="Run stats">
-                <span className="chip border-line bg-surface text-ink">
-                  Round <strong className="font-pixel text-sm leading-none">{roundNumber}</strong>
-                </span>
+            <GameHud
+              label="The Impostor"
+              action={
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm px-2.5"
+                  onClick={handleQuit}
+                  disabled={revealed}
+                >
+                  <FlagIcon size={15} weight="bold" aria-hidden="true" />
+                  End run
+                </button>
+              }
+            >
+              <HudStat label="Round">{roundNumber}</HudStat>
+              <HudStat label="Lives">
                 <span
                   key={`lives-${lives}`}
-                  className={`chip border-line bg-surface text-ink ${
+                  className={`inline-flex items-center gap-1 ${
                     lives < IMPOSTOR_CONFIG.lives ? 'animate-shake' : ''
                   }`}
                   aria-label={`${lives} of ${IMPOSTOR_CONFIG.lives} lives left`}
@@ -343,44 +355,25 @@ export default function Impostor() {
                   {Array.from({ length: IMPOSTOR_CONFIG.lives }, (_, index) => (
                     <HeartIcon
                       key={`${index}-${lives}`}
-                      size={15}
+                      size={16}
                       weight="fill"
                       aria-hidden="true"
                       className={
                         index < lives
                           ? 'text-brand'
-                          : `text-ink-faint/35 ${
+                          : `text-surface/30 ${
                               index === lives ? 'animate-heart-lost' : ''
                             }`
                       }
                     />
                   ))}
                 </span>
-                <span className="chip border-line bg-sun text-sun-ink">
-                  Streak{' '}
-                  <AnimatedScore
-                    value={streak}
-                    className="font-pixel text-sm font-bold leading-none"
-                  />
-                </span>
-                <span className="chip border-line bg-surface text-ink">
-                  <TrophyIcon size={14} weight="bold" aria-hidden="true" />
-                  Best{' '}
-                  <strong className="font-pixel text-sm leading-none">
-                    {numberFormat.format(bestShown)}
-                  </strong>
-                </span>
-              </div>
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm px-2.5 text-ink-soft hover:text-ink"
-                onClick={handleQuit}
-                disabled={revealed}
-              >
-                <FlagIcon size={15} weight="bold" aria-hidden="true" />
-                End run
-              </button>
-            </div>
+              </HudStat>
+              <HudStat label="Streak" accent>
+                <AnimatedScore value={streak} />
+              </HudStat>
+              <HudStat label="Best">{numberFormat.format(bestShown)}</HudStat>
+            </GameHud>
 
             <RoundTimer
               durationMs={IMPOSTOR_CONFIG.roundMs}
@@ -407,8 +400,8 @@ export default function Impostor() {
                     'border-line bg-surface shadow-hard-sm hover:-translate-y-1 hover:shadow-hard active:translate-y-0';
                   let factTone = 'border-line-soft bg-canvas text-ink-soft';
                   if (showCorrect) {
-                    cardTone = 'border-success bg-success-soft/70 animate-success-pulse';
-                    factTone = 'border-success bg-surface text-success';
+                    cardTone = 'border-line bg-sun/70 animate-success-pulse';
+                    factTone = 'border-line bg-surface text-ink';
                   } else if (showWrong) {
                     cardTone = 'border-danger bg-danger-soft/70 animate-shake';
                     factTone = 'border-danger bg-surface text-danger';
@@ -480,18 +473,15 @@ export default function Impostor() {
                     role="status"
                     className={`flex flex-col gap-3 rounded-2xl border-2 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 ${
                       feedback.correct
-                        ? 'animate-pop border-success bg-success-soft'
+                        ? 'animate-pop result-win'
                         : 'animate-wrong border-danger bg-danger-soft'
                     }`}
                   >
                     <div className="flex items-start gap-3">
                       {feedback.correct ? (
-                        <CheckCircleIcon
-                          size={24}
-                          weight="fill"
-                          className="mt-0.5 shrink-0 text-success"
-                          aria-hidden="true"
-                        />
+                        <span className="result-win__icon mt-0.5">
+                          <CheckCircleIcon size={19} weight="fill" aria-hidden="true" />
+                        </span>
                       ) : (
                         <XCircleIcon
                           size={24}
@@ -503,7 +493,7 @@ export default function Impostor() {
                       <div className="min-w-0">
                         <p
                           className={`font-display text-xl font-extrabold leading-tight ${
-                            feedback.correct ? 'text-success' : 'text-danger'
+                            feedback.correct ? 'text-ink' : 'text-danger'
                           }`}
                         >
                           {feedback.correct

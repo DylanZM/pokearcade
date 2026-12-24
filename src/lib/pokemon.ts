@@ -178,13 +178,28 @@ async function fetchJson<T>(path: string): Promise<T> {
   return (await response.json()) as T;
 }
 
+/** Gmax forms read naturally as "Charizard Gmax" instead of "Gigantamax Charizard". */
+function normalizeFormName(pokemon: Pokemon): Pokemon {
+  if (pokemon.form === 'gmax' && pokemon.name.startsWith('Gigantamax ')) {
+    return { ...pokemon, name: `${pokemon.name.slice('Gigantamax '.length)} Gmax` };
+  }
+  return pokemon;
+}
+
 /** Fetches the static National Dex once per page load. */
 export function loadPokedex(): Promise<PokedexDataset> {
   if (!datasetPromise) {
-    datasetPromise = fetchJson<PokedexDataset>('data/pokemon.json').catch((error) => {
-      datasetPromise = null;
-      throw error;
-    });
+    datasetPromise = fetchJson<PokedexDataset>('data/pokemon.json')
+      .then((dataset) => {
+        const pokemon = dataset.pokemon.map(normalizeFormName);
+        return pokemon.some((entry, index) => entry !== dataset.pokemon[index])
+          ? { ...dataset, pokemon }
+          : dataset;
+      })
+      .catch((error) => {
+        datasetPromise = null;
+        throw error;
+      });
   }
   return datasetPromise;
 }

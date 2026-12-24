@@ -15,6 +15,7 @@ import {
 } from '@phosphor-icons/react';
 import AnimatedScore from '@/components/games/AnimatedScore';
 import GameHero from '@/components/games/GameHero';
+import GameHud, { HudStat } from '@/components/games/GameHud';
 import LoadError from '@/components/ui/LoadError';
 import Sprite from '@/components/ui/Sprite';
 import TypeBadge from '@/components/ui/TypeBadge';
@@ -283,34 +284,30 @@ export default function TypeQuiz() {
 
       {state.status === 'ready' && phase === 'playing' && question && (
         <div className="animate-fade-up">
-          <div className="arena-bg flex flex-wrap items-center justify-between gap-2 border-b-2 border-line px-4 py-3.5 sm:px-6">
-            <div className="flex flex-wrap items-center gap-2" aria-label="Run stats">
-              <span className="chip border-line bg-night text-sun">
+          <GameHud
+            label={
+              <>
                 <LightningIcon size={14} weight="bold" aria-hidden="true" />
                 Type sprint
-              </span>
-              <span className="chip border-line bg-sun text-sun-ink">
-                Hits{' '}
-                <AnimatedScore value={hits} className="font-pixel text-sm font-bold leading-none" />
-              </span>
-              <span className="chip border-line bg-surface text-ink">
-                <TrophyIcon size={14} weight="bold" aria-hidden="true" />
-                Best{' '}
-                <strong className="font-pixel text-sm leading-none">
-                  {numberFormat.format(bestShown)}
-                </strong>
-              </span>
-            </div>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm px-2.5 text-ink-soft hover:text-ink"
-              onClick={handleQuit}
-              disabled={revealed}
-            >
-              <FlagIcon size={15} weight="bold" aria-hidden="true" />
-              End run
-            </button>
-          </div>
+              </>
+            }
+            action={
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm px-2.5"
+                onClick={handleQuit}
+                disabled={revealed}
+              >
+                <FlagIcon size={15} weight="bold" aria-hidden="true" />
+                End run
+              </button>
+            }
+          >
+            <HudStat label="Hits" accent>
+              <AnimatedScore value={hits} />
+            </HudStat>
+            <HudStat label="Best">{numberFormat.format(bestShown)}</HudStat>
+          </GameHud>
 
           <QuizTimer
             running={phase === 'playing' && feedback === null}
@@ -465,17 +462,14 @@ export default function TypeQuiz() {
                   role="status"
                   className={`flex items-start gap-3 rounded-2xl border-2 px-4 py-3.5 ${
                     feedback.correct
-                      ? 'animate-pop border-success bg-success-soft'
+                      ? 'animate-pop result-win'
                       : 'animate-wrong border-danger bg-danger-soft'
                   }`}
                 >
                   {feedback.correct ? (
-                    <CheckCircleIcon
-                      size={24}
-                      weight="fill"
-                      className="mt-0.5 shrink-0 text-success"
-                      aria-hidden="true"
-                    />
+                    <span className="result-win__icon mt-0.5">
+                      <CheckCircleIcon size={19} weight="fill" aria-hidden="true" />
+                    </span>
                   ) : (
                     <XCircleIcon
                       size={24}
@@ -487,7 +481,7 @@ export default function TypeQuiz() {
                   <div className="min-w-0">
                     <p
                       className={`font-display text-xl font-extrabold leading-tight ${
-                        feedback.correct ? 'text-success' : 'text-danger'
+                        feedback.correct ? 'text-ink' : 'text-danger'
                       }`}
                     >
                       {feedback.correct

@@ -21,6 +21,7 @@ import {
   XCircleIcon,
 } from '@phosphor-icons/react';
 import GameHero from '@/components/games/GameHero';
+import GameHud, { HudStat } from '@/components/games/GameHud';
 import LoadError from '@/components/ui/LoadError';
 import AnimatedScore from '@/components/games/AnimatedScore';
 import Sprite from '@/components/ui/Sprite';
@@ -549,58 +550,46 @@ export default function WhoIsThat() {
 
           {!summary && target && (
             <div className="animate-fade-up">
-              <div className="arena-bg flex flex-wrap items-center gap-2 border-b-2 border-line px-4 py-3.5 sm:px-6">
-                <span className="chip border-line bg-night text-sun">
-                  {MODE_INFO[mode].tabLabel}
-                </span>
-                <span className="chip border-line bg-surface text-ink">
-                  Round{' '}
-                  <strong className="font-pixel text-sm leading-none">
-                    {roundIndex + 1}/{QUIZ_CONFIG.rounds}
-                  </strong>
-                </span>
-                <span
-                  key={`lives-${lives}`}
-                  className={`chip border-line bg-surface text-ink ${
-                    lives < QUIZ_CONFIG.lives ? 'animate-shake' : ''
-                  }`}
-                  aria-label={`${lives} of ${QUIZ_CONFIG.lives} lives left`}
-                >
-                  {Array.from({ length: QUIZ_CONFIG.lives }, (_, index) => {
-                    const alive = index < lives;
-                    return (
-                      <HeartIcon
-                        key={`${index}-${lives}`}
-                        size={15}
-                        weight="fill"
-                        aria-hidden="true"
-                        className={
-                          alive
-                            ? 'text-brand'
-                            : `text-ink-faint/35 ${
-                                index === lives ? 'animate-heart-lost' : ''
-                              }`
-                        }
-                      />
-                    );
-                  })}
-                </span>
-                <span className="chip border-line bg-sun text-sun-ink">
-                  Score{' '}
+              <GameHud label={MODE_INFO[mode].tabLabel}>
+                <HudStat label="Round">
+                  {roundIndex + 1}/{QUIZ_CONFIG.rounds}
+                </HudStat>
+                <HudStat label="Lives">
+                  <span
+                    key={`lives-${lives}`}
+                    className={`inline-flex items-center gap-1 ${
+                      lives < QUIZ_CONFIG.lives ? 'animate-shake' : ''
+                    }`}
+                    aria-label={`${lives} of ${QUIZ_CONFIG.lives} lives left`}
+                  >
+                    {Array.from({ length: QUIZ_CONFIG.lives }, (_, index) => {
+                      const alive = index < lives;
+                      return (
+                        <HeartIcon
+                          key={`${index}-${lives}`}
+                          size={16}
+                          weight="fill"
+                          aria-hidden="true"
+                          className={
+                            alive
+                              ? 'text-brand'
+                              : `text-surface/30 ${
+                                  index === lives ? 'animate-heart-lost' : ''
+                                }`
+                          }
+                        />
+                      );
+                    })}
+                  </span>
+                </HudStat>
+                <HudStat label="Score" accent>
                   <AnimatedScore
                     value={score}
                     format={(value) => numberFormat.format(value)}
-                    className="font-pixel text-sm font-bold leading-none"
                   />
-                </span>
-                <span className="chip border-line bg-surface text-ink">
-                  <TrophyIcon size={14} weight="bold" aria-hidden="true" />
-                  Best{' '}
-                  <strong className="font-pixel text-sm leading-none">
-                    {numberFormat.format(bestShown)}
-                  </strong>
-                </span>
-              </div>
+                </HudStat>
+                <HudStat label="Best">{numberFormat.format(bestShown)}</HudStat>
+              </GameHud>
 
               <div className="grid gap-6 p-4 sm:p-7 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-8">
                 {/* Clue stage */}
@@ -769,17 +758,14 @@ export default function WhoIsThat() {
                       aria-live="polite"
                       className={`flex items-start gap-3 rounded-2xl border-2 p-4 ${
                         feedback.correct
-                          ? 'animate-pop border-success bg-success-soft'
+                          ? 'animate-pop result-win'
                           : 'animate-wrong border-danger bg-danger-soft'
                       }`}
                     >
                       {feedback.correct ? (
-                        <CheckCircleIcon
-                          size={26}
-                          weight="fill"
-                          className="mt-0.5 shrink-0 text-success"
-                          aria-hidden="true"
-                        />
+                        <span className="result-win__icon mt-0.5">
+                          <CheckCircleIcon size={19} weight="fill" aria-hidden="true" />
+                        </span>
                       ) : (
                         <XCircleIcon
                           size={26}
@@ -791,7 +777,7 @@ export default function WhoIsThat() {
                       <div className="min-w-0 flex-1">
                         <p
                           className={`font-display text-2xl font-extrabold leading-tight ${
-                            feedback.correct ? 'text-success' : 'text-danger'
+                            feedback.correct ? 'text-ink' : 'text-danger'
                           }`}
                         >
                           {feedback.correct
@@ -822,8 +808,8 @@ export default function WhoIsThat() {
                           className="h-20 w-20 sm:h-24 sm:w-24"
                         />
                         <span
-                          className={`absolute -right-2 -top-2 flex size-7 items-center justify-center rounded-full border-2 border-line text-white shadow-hard-sm ${
-                            feedback.correct ? 'bg-success' : 'bg-danger'
+                          className={`absolute -right-2 -top-2 flex size-7 items-center justify-center rounded-full border-2 border-line shadow-hard-sm ${
+                            feedback.correct ? 'bg-sun text-sun-ink' : 'bg-danger text-white'
                           }`}
                         >
                           {feedback.correct ? (

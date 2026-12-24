@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import {
   AnchorIcon,
   ArrowRightIcon,
-  CheckCircleIcon,
   FlagIcon,
   LockSimpleIcon,
   PlayIcon,
@@ -14,6 +13,7 @@ import {
 } from '@phosphor-icons/react';
 import AnimatedScore from '@/components/games/AnimatedScore';
 import GameHero from '@/components/games/GameHero';
+import GameHud, { HudStat } from '@/components/games/GameHud';
 import LoadError from '@/components/ui/LoadError';
 import TypeBadge from '@/components/ui/TypeBadge';
 import PokemonNameField from '@/components/games/PokemonNameField';
@@ -58,6 +58,7 @@ interface Feedback {
   detail: string;
   pokemon?: Pokemon;
   gained?: number;
+  tier?: string | null;
 }
 
 interface DiveResult {
@@ -168,11 +169,24 @@ export default function PokeDive() {
     setPhase('gameover');
   };
 
+  const advancePrompt = (currentIndex: number) => {
+    if (currentIndex + 1 >= prompts.length) {
+      finishDive();
+      return;
+    }
+    clearTimer();
+    resolvedRef.current = false;
+    setPromptIndex(currentIndex + 1);
+    setQuery('');
+    setError(null);
+    setFeedback(null);
+  };
+
   const completePrompt = (
     entry: DiveHistoryEntry,
     currentIndex: number,
     feedbackValue: Feedback,
-    delay: number,
+    delay: number | null,
   ) => {
     resolvedRef.current = true;
     const nextDepth = Math.min(DIVE_CONFIG.maxDepth, depthRef.current + entry.gained);
@@ -184,18 +198,33 @@ export default function PokeDive() {
     setFeedback(feedbackValue);
     setError(null);
 
+    if (delay === null) return;
     timeoutRef.current = window.setTimeout(() => {
       timeoutRef.current = null;
-      if (currentIndex + 1 >= prompts.length) {
-        finishDive();
-      } else {
-        resolvedRef.current = false;
-        setPromptIndex(currentIndex + 1);
-        setQuery('');
-        setError(null);
-        setFeedback(null);
-      }
+      advancePrompt(currentIndex);
     }, delay);
+  };
+
+  const handleNext = () => {
+    if (phase !== 'playing' || feedback === null) return;
+    advancePrompt(promptIndex);
+  };
+
+  const handleSkip = () => {
+    if (phase !== 'playing' || resolvedRef.current || feedback !== null) return;
+    const prompt = prompts[promptIndex];
+    if (!prompt) return;
+    clearTimer();
+    completePrompt(
+      { prompt, answerName: null, gained: 0, tier: null },
+      promptIndex,
+      {
+        kind: 'miss',
+        title: 'Skipped.',
+        detail: 'No depth gained. The sub moves on to the next prompt.',
+      },
+      1300,
+    );
   };
 
   const startDive = (nextMode: DiveMode = 'daily') => {
@@ -335,8 +364,9 @@ export default function PokeDive() {
         detail: `${corrected ? `“${rawQuery}” counted as ${answer.name}. ` : ''}${score.tier} pick — the sub dives deeper.`,
         pokemon: answer,
         gained: score.depth,
+        tier: score.tier,
       },
-      1600,
+      null,
     );
   };
 
@@ -431,7 +461,7 @@ export default function PokeDive() {
                 <div className="mt-4 flex flex-col-reverse gap-2 border-t-2 border-line-soft pt-4 sm:flex-row sm:items-center sm:justify-between">
                   <p className="text-sm font-semibold text-ink-soft">
                     {dailyRecord?.completed
-                      ? 'Your result is saved in today’s dive log.'
+                      ? 'Your result is saved for today.'
                       : 'Today’s dive was started. A fresh run unlocks after midnight.'}
                   </p>
                   <div className="flex shrink-0 flex-wrap gap-2">
@@ -484,220 +514,227 @@ export default function PokeDive() {
 
       {state.status === 'ready' && phase === 'playing' && currentPrompt && (
         <div className="animate-fade-up">
-          <div className="arena-bg flex flex-wrap items-center justify-between gap-3 border-b-2 border-line px-4 py-3.5 sm:px-6">
-            <div className="flex flex-wrap items-center gap-2" aria-label="Dive status">
-              <span className="chip border-line bg-night text-sun">
+          <GameHud
+            label={
+              <>
                 <AnchorIcon size={14} weight="bold" aria-hidden="true" />
-                <AnimatedScore
-                  value={depth}
-                  format={(value) => formatMetres(value)}
-                />
-              </span>
-              <span className="chip border-line bg-surface text-ink">
-                Prompt{' '}
-                <strong className="font-pixel text-sm leading-none">
-                  {promptIndex + 1}/{prompts.length}
-                </strong>
-              </span>
-              <span className="chip border-line bg-surface text-ink">
-                <TrophyIcon size={14} weight="bold" aria-hidden="true" />
-                Best {formatMetres(best)}
-              </span>
-              {mode === 'practice' && (
-                <span className="chip border-line bg-sun text-sun-ink">Practice</span>
-              )}
-            </div>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm px-2.5 text-ink-soft hover:text-ink"
-              onClick={handleQuit}
-            >
-              <FlagIcon size={15} weight="bold" aria-hidden="true" />
-              End dive
-            </button>
-          </div>
+                Poké Dive
+              </>
+            }
+            action={
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm px-2.5"
+                onClick={handleQuit}
+              >
+                <FlagIcon size={15} weight="bold" aria-hidden="true" />
+                End dive
+              </button>
+            }
+          >
+            <HudStat label="Depth" accent>
+              <AnimatedScore value={depth} format={(value) => formatMetres(value)} />
+            </HudStat>
+            <HudStat label="Prompt">
+              {promptIndex + 1}/{prompts.length}
+            </HudStat>
+            <HudStat label="Zone">{zone}</HudStat>
+            <HudStat label="Best">{formatMetres(best)}</HudStat>
+            {mode === 'practice' && <HudStat label="Mode">Practice</HudStat>}
+          </GameHud>
 
           <div className="dot-grid p-4 sm:p-7">
-            <div className="grid gap-4 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-5">
-              {/* Dive panel */}
-              <div className="flex flex-col gap-4 rounded-[1.5rem] border-2 border-line bg-surface p-4 shadow-hard-sm sm:p-5">
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div>
-                    <span className="pixel-label text-ink-faint">Current depth</span>
-                    <p className="mt-1 font-pixel text-5xl font-bold leading-none text-ink sm:text-6xl">
-                      <AnimatedScore
-                        value={depth}
-                        format={(value) => new Intl.NumberFormat('en-US').format(value)}
-                      />
-                      <span className="ml-1 text-2xl text-ink-soft">m</span>
-                    </p>
-                    <span className="chip mt-2 border-line bg-surface-2 text-ink">
-                      <WavesIcon size={14} weight="bold" aria-hidden="true" />
-                      {zone}
-                    </span>
-                  </div>
-
-                  <div className="flex flex-col items-center gap-1.5">
-                    <span className="pixel-label text-ink-faint">Time left</span>
-                    <div className="rounded-full border-2 border-line bg-surface p-1.5">
-                      <DiveTimer
-                        durationMs={DIVE_CONFIG.promptMs}
-                        running={feedback === null}
-                        resetKey={`${runKey}-${promptIndex}`}
-                        onExpire={handleExpire}
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Depth gauge */}
-                <div>
-                  <div
-                    className="relative h-5 overflow-hidden rounded-full border-2 border-line bg-canvas"
-                    role="progressbar"
-                    aria-label="Depth progress"
-                    aria-valuemin={0}
-                    aria-valuemax={DIVE_CONFIG.maxDepth}
-                    aria-valuenow={depth}
-                  >
-                    <div
-                      className="h-full rounded-r-full bg-brand transition-[width] duration-500"
-                      style={{ width: `${progress}%` }}
-                    />
-                  </div>
-                  <div className="mt-1.5 flex justify-between font-pixel text-[11px] font-semibold uppercase tracking-wider text-ink-faint">
-                    <span>0 m</span>
-                    <span>3,500 m</span>
-                    <span>7,000 m</span>
-                  </div>
-                </div>
-
-                {/* Prompt dots */}
-                <ol className="flex items-center gap-2" aria-label="Prompt progress">
-                  {prompts.map((prompt, index) => {
-                    const done = history[index];
-                    const state =
-                      done && done.answerName
-                        ? 'bg-success'
-                        : done
-                          ? 'bg-danger'
+            <div className="mx-auto max-w-[720px]">
+              {/* Prompt progress */}
+              <ol className="mb-4 flex items-center gap-1.5" aria-label="Prompt progress">
+                {prompts.map((prompt, index) => {
+                  const done = history[index];
+                  const state =
+                    done && done.answerName
+                      ? 'bg-sun'
+                      : done
+                        ? 'bg-danger'
+                        : index === promptIndex
+                          ? 'bg-surface'
+                          : 'bg-surface-3';
+                  return (
+                    <li
+                      key={prompt.id}
+                      aria-label={`Prompt ${index + 1}: ${
+                        done
+                          ? done.answerName
+                            ? 'answered'
+                            : 'missed'
                           : index === promptIndex
-                            ? 'bg-sun'
-                            : 'bg-surface-3';
-                    return (
-                      <li
-                        key={prompt.id}
-                        aria-label={`Prompt ${index + 1}: ${
-                          done
-                            ? done.answerName
-                              ? 'answered'
-                              : 'missed'
-                            : index === promptIndex
-                              ? 'current'
-                              : 'upcoming'
-                        }`}
-                        className={`h-2.5 flex-1 rounded-full ${state}`}
-                      />
-                    );
-                  })}
-                </ol>
+                            ? 'current'
+                            : 'upcoming'
+                      }`}
+                      className={`relative h-3.5 flex-1 overflow-hidden rounded-md border-2 border-line shadow-[2px_2px_0_0_rgba(17,24,39,0.4)] ${state}`}
+                    >
+                      {index === promptIndex && !done && (
+                        <span
+                          className="absolute inset-0 animate-pulse bg-sun"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
 
-                <p className="mt-auto border-t-2 border-line-soft pt-3 text-sm font-semibold leading-snug text-ink-soft">
-                  Name the Pokémon that fits each prompt. Wrong guesses are free — the clock costs
-                  the depth.
-                </p>
-              </div>
-
-              {/* Prompt card */}
-              <div className="flex flex-col rounded-[1.5rem] border-2 border-line bg-surface p-4 shadow-hard-sm sm:p-5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="pixel-label text-ink-faint">
-                    Prompt {promptIndex + 1} of {prompts.length}
-                  </span>
-                  {currentPrompt.type && <TypeBadge type={currentPrompt.type} size="md" />}
-                </div>
-                <h2 className="mt-2 font-display text-3xl font-extrabold leading-[1.05] tracking-tight text-ink sm:text-4xl">
-                  Name {currentPrompt.label}.
-                </h2>
-
+              {/* Game card */}
+              <div className="rounded-[1.75rem] border-2 border-line bg-surface p-5 shadow-hard sm:p-7">
                 {feedback ? (
                   feedback.kind === 'success' && feedback.pokemon ? (
-                    <div
-                      aria-live="polite"
-                      className="animate-pop mt-4 overflow-hidden rounded-2xl border-2 border-success bg-success-soft"
-                    >
-                      <div className="flex items-center gap-4 p-4">
-                        <div className="relative shrink-0 rounded-2xl border-2 border-line bg-surface p-1.5 shadow-hard-sm">
+                    <div aria-live="polite" className="animate-fade-up">
+                      <div className="flex items-center gap-4 sm:gap-6">
+                        <div className="relative flex size-24 shrink-0 items-center justify-center rounded-full border-2 border-line bg-sun shadow-hard-sm sm:size-28">
                           <Sprite
                             id={feedback.pokemon.spriteId}
                             alt={feedback.pokemon.name}
                             eager
-                            className="h-24 w-24 sm:h-28 sm:w-28"
-                            imgClassName="drop-shadow-[0_8px_0_rgba(17,24,39,0.08)]"
+                            className="h-32 w-32 sm:h-36 sm:w-36"
+                            imgClassName="animate-pop drop-shadow-[0_8px_0_rgba(17,24,39,0.16)]"
                           />
-                          <span className="absolute -right-2 -top-2 flex size-8 items-center justify-center rounded-full border-2 border-line bg-success text-white shadow-hard-sm">
-                            <CheckCircleIcon size={18} weight="fill" aria-hidden="true" />
-                          </span>
                         </div>
                         <div className="min-w-0">
-                          <span className="pixel-label text-success">Correct!</span>
-                          <p className="font-display text-2xl font-extrabold leading-tight text-ink sm:text-[28px]">
+                          <span className="pixel-label text-ink-faint">You answered</span>
+                          <p className="font-display text-3xl font-extrabold leading-none text-ink sm:text-4xl">
                             {feedback.pokemon.name}
                           </p>
-                          <span className="animate-score-pop mt-2 inline-flex items-center rounded-xl border-2 border-line bg-sun px-3 py-1.5 font-pixel text-2xl font-bold leading-none text-sun-ink shadow-hard-sm">
-                            +{formatMetres(feedback.gained ?? 0)}
-                          </span>
+                          {feedback.tier && (
+                            <span className="animate-pop mt-3 inline-block -rotate-3 rounded-lg border-2 border-line bg-sun px-3 py-1 font-pixel text-[11px] font-bold uppercase tracking-[0.1em] text-sun-ink shadow-hard-sm">
+                              {feedback.tier}
+                            </span>
+                          )}
                         </div>
                       </div>
-                      <p className="border-t-2 border-success/30 px-4 py-2.5 text-sm font-semibold leading-snug text-ink-soft">
+
+                      <div className="mt-6 flex items-baseline gap-2.5 border-t-2 border-dashed border-line-soft pt-4">
+                        <span className="animate-score-pop font-display text-5xl font-extrabold leading-none text-ink sm:text-6xl">
+                          +{formatMetres(feedback.gained ?? 0)}
+                        </span>
+                        <span className="pixel-label text-ink-faint">deeper</span>
+                      </div>
+                      <p className="mt-2 text-[15px] font-semibold leading-snug text-ink-soft">
                         {feedback.detail}
                       </p>
+
+                      <button
+                        type="button"
+                        className="btn btn-primary mt-5 w-full justify-center py-3.5 text-lg"
+                        onClick={handleNext}
+                      >
+                        {promptIndex + 1 >= prompts.length ? 'See results' : 'Next prompt'}
+                        <ArrowRightIcon size={18} weight="bold" aria-hidden="true" />
+                      </button>
                     </div>
                   ) : (
                     <div
                       role="status"
                       aria-live="polite"
-                      className="animate-wrong mt-4 flex items-start gap-3 rounded-2xl border-2 border-danger bg-danger-soft px-4 py-3"
+                      className="animate-wrong rounded-2xl border-2 border-danger bg-danger-soft px-4 py-4"
                     >
-                      <XCircleIcon
-                        size={22}
-                        weight="fill"
-                        className="mt-0.5 shrink-0 text-danger"
-                        aria-hidden="true"
-                      />
-                      <div className="min-w-0">
-                        <p className="font-display text-lg font-extrabold leading-tight text-danger">
-                          {feedback.title}
-                        </p>
-                        <p className="mt-0.5 text-sm font-semibold leading-snug text-ink-soft">
-                          {feedback.detail}
-                        </p>
+                      <div className="flex items-start gap-3">
+                        <XCircleIcon
+                          size={24}
+                          weight="fill"
+                          className="mt-0.5 shrink-0 text-danger"
+                          aria-hidden="true"
+                        />
+                        <div className="min-w-0">
+                          <p className="font-display text-xl font-extrabold leading-tight text-danger">
+                            {feedback.title}
+                          </p>
+                          <p className="mt-0.5 text-sm font-semibold leading-snug text-ink-soft">
+                            {feedback.detail}
+                          </p>
+                        </div>
                       </div>
                     </div>
                   )
                 ) : (
-                  <form onSubmit={handleSubmit} className="mt-4 text-ink" noValidate>
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-                      <div className="min-w-0 flex-1">
-                        <PokemonNameField
-                          value={query}
-                          onChange={(value) => {
-                            setQuery(value);
-                            if (error) setError(null);
-                          }}
-                          error={error}
-                          label="Your answer"
-                          helper="Type a name and lock it in. Typos within a letter or two are forgiven, and wrong guesses are free while the clock runs."
-                          placeholder="e.g. Magikarp"
+                  <div aria-live="polite">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="chip border-line bg-night text-sun">
+                          Prompt {promptIndex + 1}/{prompts.length}
+                        </span>
+                        {currentPrompt.type && (
+                          <TypeBadge type={currentPrompt.type} size="md" />
+                        )}
+                      </div>
+                      <div className="rounded-full border-2 border-line bg-surface p-1.5 shadow-hard-sm">
+                        <DiveTimer
+                          durationMs={DIVE_CONFIG.promptMs}
+                          running={feedback === null}
+                          resetKey={`${runKey}-${promptIndex}`}
+                          onExpire={handleExpire}
                         />
                       </div>
-                      <button type="submit" className="btn btn-primary shrink-0 sm:mb-1">
-                        Lock it in
-                        <ArrowRightIcon size={17} weight="bold" aria-hidden="true" />
-                      </button>
                     </div>
-                  </form>
+
+                    <h2 className="mt-5 font-display text-3xl font-extrabold leading-[1.02] tracking-tight text-ink sm:text-[42px]">
+                      Name {currentPrompt.label}.
+                    </h2>
+
+                    <form onSubmit={handleSubmit} className="mt-6 text-ink" noValidate>
+                      <PokemonNameField
+                        value={query}
+                        onChange={(value) => {
+                          setQuery(value);
+                          if (error) setError(null);
+                        }}
+                        error={error}
+                        label="Your answer"
+                        helper="Type a name and lock it in. Typos within a letter or two are forgiven, and wrong guesses are free while the clock runs."
+                        placeholder="e.g. Magikarp"
+                      />
+                      <div className="mt-3.5 flex gap-2.5">
+                        <button
+                          type="button"
+                          className="btn btn-ghost px-5 py-3"
+                          onClick={handleSkip}
+                        >
+                          Skip
+                        </button>
+                        <button
+                          type="submit"
+                          className="btn btn-primary flex-1 justify-center py-3 text-lg"
+                        >
+                          Lock it in
+                          <ArrowRightIcon size={18} weight="bold" aria-hidden="true" />
+                        </button>
+                      </div>
+                    </form>
+
+                    <p className="mt-4 text-sm leading-snug text-ink-faint">
+                      Wrong guesses are free while the clock runs. Rarer answers push the sub deeper.
+                    </p>
+                  </div>
                 )}
+              </div>
+
+              {/* Depth gauge */}
+              <div className="mt-5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="pixel-label text-ink-faint">Surface</span>
+                  <span className="pixel-label text-ink-faint">{zone}</span>
+                  <span className="pixel-label text-ink-faint">7,000 m</span>
+                </div>
+                <div
+                  className="relative mt-1.5 h-4 overflow-hidden rounded-full border-2 border-line bg-surface"
+                  role="progressbar"
+                  aria-label="Depth progress"
+                  aria-valuemin={0}
+                  aria-valuemax={DIVE_CONFIG.maxDepth}
+                  aria-valuenow={depth}
+                >
+                  <div
+                    className="h-full rounded-r-full bg-brand transition-[width] duration-500"
+                    style={{ width: `${progress}%` }}
+                  />
+                </div>
               </div>
             </div>
           </div>
@@ -755,44 +792,6 @@ export default function PokeDive() {
                 </span>
               </p>
             )}
-
-            <div className="mx-auto mt-6 max-w-2xl rounded-2xl border-2 border-line-soft bg-surface-2/70 p-4 text-left sm:p-5">
-              <span className="pixel-label text-ink-faint">Dive log</span>
-              <ol className="mt-3 grid gap-2">
-                {result.history.map((entry, index) => (
-                  <li
-                    key={entry.prompt.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-line-soft bg-surface px-3 py-2"
-                  >
-                    <span className="min-w-0 text-sm font-semibold leading-snug text-ink">
-                      <span className="pixel-label mr-2 text-ink-faint">{index + 1}</span>
-                      {entry.prompt.label}
-                    </span>
-                    <span className="flex items-center gap-2 text-sm font-bold">
-                      {entry.answerName ? (
-                        <>
-                          <span className="text-ink-soft">
-                            {entry.answerName}
-                            {entry.typedName && (
-                              <span className="block text-xs font-semibold text-ink-faint">
-                                typed “{entry.typedName}”
-                              </span>
-                            )}
-                          </span>
-                          <span className="chip border-transparent bg-success-soft text-success">
-                            +{formatMetres(entry.gained)}
-                          </span>
-                        </>
-                      ) : (
-                        <span className="chip border-transparent bg-danger-soft text-danger">
-                          Timed out
-                        </span>
-                      )}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            </div>
 
             {mode === 'daily' && (
               <p className="mt-5 inline-flex flex-wrap items-center justify-center gap-2 text-sm font-semibold text-ink-soft">
