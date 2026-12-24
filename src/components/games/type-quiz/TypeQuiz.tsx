@@ -225,7 +225,7 @@ export default function TypeQuiz() {
       <GameHero
         slug="type-quiz"
         number="04"
-        kicker="60-second sprint · type chart"
+        kicker="Type chart sprint"
         title="Type Quiz"
         titleId="type-quiz-title"
         description="Read the matchup, do the type math and lock the exact multiplier. Dual types multiply, so stay sharp — the clock starts now."
@@ -245,7 +245,6 @@ export default function TypeQuiz() {
         <GameStart
           icon={<GaugeIcon size={26} weight="bold" aria-hidden="true" />}
           title="60 seconds on the clock"
-          description="How effective is the attacking type against this defender? Pick the exact Gen VI+ multiplier before time runs out."
           bestLabel="Best hits"
           bestValue={numberFormat.format(best)}
           facts={[
@@ -317,9 +316,6 @@ export default function TypeQuiz() {
               <h2 className="mt-1 font-display text-[28px] font-extrabold leading-[1.05] tracking-tight text-ink sm:text-[34px]">
                 What’s the multiplier?
               </h2>
-              <p className="mx-auto mt-1.5 max-w-xl text-[15px] leading-relaxed text-ink-soft">
-                How effective is the attacking type against this defender?
-              </p>
             </div>
 
             {/* Matchup board */}
@@ -494,12 +490,7 @@ export default function TypeQuiz() {
                     </p>
                   </div>
                 </div>
-              ) : (
-                <p className="flex min-h-[5.25rem] items-center justify-center text-center text-sm font-semibold text-ink-faint">
-                  Pick the exact multiplier — or press 1–6. The clock pauses while feedback is
-                  shown.
-                </p>
-              )}
+                              ) : null}
             </div>
           </div>
         </div>

@@ -334,7 +334,7 @@ export default function Pokedoku() {
       <GameHero
         slug="pokedoku"
         number="06"
-        kicker="3×3 logic grid · 3 lives"
+        kicker="Logic grid"
         title="Pokédoku"
         titleId="pokedoku-title"
         description="Every row and every column carries a clue. Fill all nine squares with Pokémon that fit both — without repeating a pick."
@@ -354,7 +354,6 @@ export default function Pokedoku() {
         <GameStart
           icon={<GridFourIcon size={26} weight="bold" aria-hidden="true" />}
           title="Nine squares, six clues"
-          description="Fill every square with a Pokémon that matches its row and column clues. Three mistakes end the grid."
           bestLabel="Grids solved"
           bestValue={solvedCount}
           facts={[
@@ -528,8 +527,7 @@ export default function Pokedoku() {
 
             <div className="mx-auto mt-5 max-w-[800px]">
               <p className="rounded-2xl border-2 border-dashed border-line-soft bg-surface/80 px-4 py-3 text-center text-sm font-semibold text-ink-soft">
-                Tap any empty square to open the answer box. A filled square turns green and stays
-                on the board for the rest of the grid.
+                A filled square stays on the board for the rest of the grid.
               </p>
 
               <div className="mt-3 min-h-[2.5rem]" aria-live="polite">

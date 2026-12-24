@@ -264,7 +264,7 @@ export default function Impostor() {
       <GameHero
         slug="impostor"
         number="03"
-        kicker="Odd one out · 10 seconds"
+        kicker="Odd one out"
         title="The Impostor"
         titleId="impostor-title"
         description="Four Pokémon step into the lineup. Three share a rule and one breaks it — name the impostor before the clock runs out."
@@ -284,7 +284,6 @@ export default function Impostor() {
         <GameStart
           icon={<ListChecksIcon size={26} weight="bold" aria-hidden="true" />}
           title="Spot the impostor"
-          description="Three Pokémon follow the rule and one breaks it. Tap the odd one out before the round timer runs out."
           bestValue={numberFormat.format(best)}
           facts={[
             {
@@ -373,13 +372,7 @@ export default function Impostor() {
             </GameHud>
 
             <div className="dot-grid p-4 sm:p-7">
-              <div className="flex items-center justify-end">
-                <span className="chip hidden shrink-0 border-line bg-surface text-ink-soft lg:inline-flex">
-                  Press <kbd className="kbd">1</kbd>–<kbd className="kbd">4</kbd> to pick
-                </span>
-              </div>
-
-              <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
                 {puzzle.options.map((pokemon, index) => {
                   const isImpostor = pokemon.id === puzzle.impostorId;
                   const isChosen = feedback?.chosenId === pokemon.id;
@@ -390,8 +383,8 @@ export default function Impostor() {
                     'border-line bg-surface shadow-hard-sm hover:-translate-y-1 hover:shadow-hard active:translate-y-0';
                   let factTone = 'border-line-soft bg-canvas text-ink-soft';
                   if (showCorrect) {
-                    cardTone = 'border-line bg-sun/70 animate-success-pulse';
-                    factTone = 'border-line bg-surface text-ink';
+                    cardTone = 'border-success bg-success-soft animate-success-pulse';
+                    factTone = 'border-success bg-surface text-success';
                   } else if (showWrong) {
                     cardTone = 'border-danger bg-danger-soft/70 animate-shake';
                     factTone = 'border-danger bg-surface text-danger';
@@ -487,7 +480,7 @@ export default function Impostor() {
                           }`}
                         >
                           {feedback.correct
-                            ? `Correct! Streak ${streak}`
+                            ? 'Correct!'
                             : feedback.timedOut
                               ? 'Time’s up!'
                               : 'Not quite.'}
@@ -514,11 +507,7 @@ export default function Impostor() {
                       <ArrowRightIcon size={16} weight="bold" aria-hidden="true" />
                     </button>
                   </div>
-                ) : (
-                  <p className="flex min-h-[4.5rem] items-center justify-center text-center text-sm font-semibold text-ink-faint">
-                    Tap the Pokémon that doesn’t fit the rule. One miss or timeout costs a life.
-                  </p>
-                )}
+                ) : null}
               </div>
             </div>
           </div>

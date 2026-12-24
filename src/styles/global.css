@@ -369,10 +369,12 @@
     }
 
     .game-hud--vertical .game-hud__label {
+      order: 1;
       align-self: flex-start;
     }
 
     .game-hud--vertical .game-hud__stats {
+      order: 3;
       flex-direction: column;
       align-items: stretch;
       gap: 0.55rem;
@@ -387,6 +389,7 @@
     }
 
     .game-hud--vertical .game-hud__action {
+      order: 4;
       margin-left: 0;
     }
 
@@ -395,9 +398,11 @@
     }
 
     .game-hud--vertical .game-hud__timer {
+      order: 2;
       justify-content: center;
       margin-left: 0;
-      padding-top: 0.35rem;
+      padding: 0.15rem 0 0.7rem;
+      border-bottom: 2px dashed var(--line-soft);
     }
   }
 

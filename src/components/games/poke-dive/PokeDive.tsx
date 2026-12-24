@@ -386,7 +386,7 @@ export default function PokeDive() {
       <GameHero
         slug="poke-dive"
         number="07"
-        kicker="7 prompts · 20s each · one dive a day"
+        kicker="Deep-sea naming"
         title="Poké Dive"
         titleId="poke-dive-title"
         description="Name any Pokémon that fits the prompt before the clock runs out. Rarer picks carry your sub deeper toward 7,000 m."
@@ -419,7 +419,6 @@ export default function PokeDive() {
         <GameStart
           icon={<AnchorIcon size={26} weight="bold" aria-hidden="true" />}
           title="How deep can you go?"
-          description="Name a Pokémon that fits each prompt before the clock runs out. Rarer answers push the sub deeper — reach 7,000 m."
           bestValue={formatMetres(best)}
           facts={[
             {
@@ -545,6 +544,38 @@ export default function PokeDive() {
               </GameHud>
 
               <div className="min-w-0 lg:order-1">
+              {/* Depth gauge */}
+              <div className="mb-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 pixel-label text-ink-soft">
+                    <WavesIcon size={13} weight="bold" aria-hidden="true" />
+                    Surface
+                  </span>
+                  <span className="pixel-label text-ink-faint">7,000 m</span>
+                </div>
+                <div
+                  className="relative mt-2 h-4 overflow-hidden rounded-full border-2 border-line bg-surface"
+                  role="progressbar"
+                  aria-label="Depth progress"
+                  aria-valuemin={0}
+                  aria-valuemax={DIVE_CONFIG.maxDepth}
+                  aria-valuenow={depth}
+                >
+                  <div
+                    className="h-full rounded-r-full bg-brand transition-[width] duration-500"
+                    style={{ width: `${progress}%` }}
+                  />
+                  <span
+                    className="pointer-events-none absolute inset-0 flex justify-between px-[14%]"
+                    aria-hidden="true"
+                  >
+                    {Array.from({ length: 5 }, (_, index) => (
+                      <span key={index} className="h-full w-0.5 bg-line/30" />
+                    ))}
+                  </span>
+                </div>
+              </div>
+
               {/* Prompt progress */}
               <ol className="mb-4 flex items-center gap-1.5" aria-label="Prompt progress">
                 {prompts.map((prompt, index) => {
@@ -657,9 +688,6 @@ export default function PokeDive() {
                   <div aria-live="polite">
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="chip border-line bg-night text-sun">
-                          Prompt {promptIndex + 1}/{prompts.length}
-                        </span>
                         {currentPrompt.type && (
                           <TypeBadge type={currentPrompt.type} size="md" />
                         )}
@@ -708,51 +736,8 @@ export default function PokeDive() {
                       </div>
                     </form>
 
-                    <p className="mt-4 text-sm leading-snug text-ink-faint">
-                      Wrong guesses are free while the clock runs. Rarer answers push the sub deeper.
-                    </p>
                   </div>
                 )}
-              </div>
-
-              {/* Depth gauge */}
-              <div className="mt-5 rounded-2xl border-2 border-line bg-surface px-4 py-3.5 shadow-hard-sm">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 pixel-label text-ink-soft">
-                    <WavesIcon size={13} weight="bold" aria-hidden="true" />
-                    Surface
-                  </span>
-                  <span className="chip border-line bg-night text-sun">{zone}</span>
-                  <span className="pixel-label text-ink-faint">7,000 m</span>
-                </div>
-                <div
-                  className="relative mt-3 h-5 overflow-hidden rounded-full border-2 border-line bg-surface-2"
-                  role="progressbar"
-                  aria-label="Depth progress"
-                  aria-valuemin={0}
-                  aria-valuemax={DIVE_CONFIG.maxDepth}
-                  aria-valuenow={depth}
-                >
-                  <div
-                    className="h-full rounded-r-full bg-brand transition-[width] duration-500"
-                    style={{ width: `${progress}%` }}
-                  />
-                  <span
-                    className="pointer-events-none absolute inset-0 flex justify-between px-[14%]"
-                    aria-hidden="true"
-                  >
-                    {Array.from({ length: 5 }, (_, index) => (
-                      <span key={index} className="h-full w-0.5 bg-line/30" />
-                    ))}
-                  </span>
-                </div>
-                <div className="mt-2 flex items-center justify-between gap-2 text-xs font-semibold text-ink-faint">
-                  <span>0 m</span>
-                  <span className="font-pixel text-[11px] font-bold text-ink">
-                    {formatMetres(depth)}
-                  </span>
-                  <span>7,000 m</span>
-                </div>
               </div>
               </div>
             </div>

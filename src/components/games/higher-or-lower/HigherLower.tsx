@@ -336,7 +336,6 @@ export default function HigherLower() {
         <GameStart
           icon={<TargetIcon size={26} weight="bold" aria-hidden="true" />}
           title="Pick your stat"
-          description="Two Pokémon, one stat. Decide which one has the higher value. Ties count as equal, and one miss ends the run."
           bestValue={best}
           action={
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -582,11 +581,7 @@ export default function HigherLower() {
                     </span>
                   </div>
                 </div>
-              ) : (
-                <p className="flex min-h-[4.25rem] items-center justify-center text-center text-sm font-semibold text-ink-faint">
-                  Make your call — one wrong answer ends the run.
-                </p>
-              )}
+              ) : null}
             </div>
 
             <div className="mt-2 grid gap-3 sm:grid-cols-3">

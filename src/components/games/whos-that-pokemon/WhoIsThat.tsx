@@ -384,7 +384,7 @@ export default function WhoIsThat() {
       <GameHero
         slug="whos-that-pokemon"
         number="02"
-        kicker="Clue quiz · 10 rounds · 3 lives"
+        kicker="Clue quiz · 10 rounds"
         title="Who’s That Pokémon?"
         titleId="wit-title"
         description="Silhouette, stats, field notes or pixel zoom. Read the clue, name the Pokémon and guard your three lives across ten rounds."
@@ -736,10 +736,7 @@ export default function WhoIsThat() {
                 {/* Answer panel */}
                 <div className="flex flex-col justify-center gap-5">
                   <div>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="pixel-label text-ink-faint">
-                        Round {roundIndex + 1} of {QUIZ_CONFIG.rounds}
-                      </span>
+                    <div className="flex flex-wrap items-center justify-end gap-2">
                       <span className="chip border-line bg-sun text-sun-ink">
                         Worth {numberFormat.format(currentPoints)} pts
                       </span>

@@ -241,7 +241,7 @@ export default function StatStack() {
       <GameHero
         slug="stat-stack"
         number="05"
-        kicker="Order by stat · 3 lives"
+        kicker="Order by stat"
         title="Stat Stack"
         titleId="stack-title"
         description="Four Pokémon, one hidden stat. Tap them from lowest to highest and build the stack without a slip — three lives, endless rounds."
@@ -261,7 +261,6 @@ export default function StatStack() {
         <GameStart
           icon={<GaugeIcon size={26} weight="bold" aria-hidden="true" />}
           title="How high can you stack?"
-          description="Sort four Pokémon from lowest to highest by one stat. Every round picks a new stat, and three mistakes end the run."
           bestValue={best}
           facts={[
             {
@@ -491,7 +490,7 @@ export default function StatStack() {
                 </div>
               ) : (
                 <p className="flex min-h-[4.25rem] items-center justify-center text-center text-sm font-semibold text-ink-faint">
-                  Tap the cards from lowest to highest. Tap a picked card to undo it.
+                  Tap a picked card to undo it.
                 </p>
               )}
             </div>
