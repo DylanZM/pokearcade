@@ -331,6 +331,14 @@ export default function Impostor() {
                   End run
                 </button>
               }
+              timer={
+                <RoundTimer
+                  durationMs={IMPOSTOR_CONFIG.roundMs}
+                  running={phase === 'playing' && feedback === null}
+                  resetKey={roundKey}
+                  onExpire={handleTimeout}
+                />
+              }
             >
               <HudStat label="Round">{roundNumber}</HudStat>
               <HudStat label="Lives">
@@ -363,13 +371,6 @@ export default function Impostor() {
               </HudStat>
               <HudStat label="Best">{numberFormat.format(bestShown)}</HudStat>
             </GameHud>
-
-            <RoundTimer
-              durationMs={IMPOSTOR_CONFIG.roundMs}
-              running={phase === 'playing' && feedback === null}
-              resetKey={roundKey}
-              onExpire={handleTimeout}
-            />
 
             <div className="dot-grid p-4 sm:p-7">
               <div className="flex items-center justify-end">

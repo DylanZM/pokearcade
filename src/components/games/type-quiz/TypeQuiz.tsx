@@ -287,28 +287,29 @@ export default function TypeQuiz() {
               </>
             }
             action={
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm px-2.5"
-                onClick={handleQuit}
-                disabled={revealed}
-              >
-                <FlagIcon size={15} weight="bold" aria-hidden="true" />
-                End run
-              </button>
-            }
-          >
+                              <button
+                  type="button"
+                  className="btn btn-ghost btn-sm px-2.5"
+                  onClick={handleQuit}
+                  disabled={revealed}
+                >
+                  <FlagIcon size={15} weight="bold" aria-hidden="true" />
+                  End run
+                </button>
+              }
+              timer={
+                <QuizTimer
+                  running={phase === 'playing' && feedback === null}
+                  resetKey={runKey}
+                  onExpire={handleTimeUp}
+                />
+              }
+            >
             <HudStat label="Hits" accent>
               <AnimatedScore value={hits} />
             </HudStat>
             <HudStat label="Best">{numberFormat.format(bestShown)}</HudStat>
           </GameHud>
-
-          <QuizTimer
-            running={phase === 'playing' && feedback === null}
-            resetKey={runKey}
-            onExpire={handleTimeUp}
-          />
 
           <div className="dot-grid p-4 sm:p-7">
             <div className="text-center">

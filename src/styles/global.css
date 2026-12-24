@@ -334,6 +334,13 @@
     margin-left: auto;
   }
 
+  .game-hud__timer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    margin-left: auto;
+  }
+
   @media (min-width: 1024px) {
     .game-play {
       display: grid;
@@ -385,6 +392,12 @@
 
     .game-hud--vertical .game-hud__action .btn {
       width: 100%;
+    }
+
+    .game-hud--vertical .game-hud__timer {
+      justify-content: center;
+      margin-left: 0;
+      padding-top: 0.35rem;
     }
   }
 

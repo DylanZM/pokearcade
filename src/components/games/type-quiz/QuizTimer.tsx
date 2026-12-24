@@ -23,16 +23,14 @@ export default function QuizTimer({ running, resetKey, onExpire }: QuizTimerProp
   const urgent = remainingMs > 0 && remainingMs <= 10_000;
 
   return (
-    <div className="flex items-center justify-end px-4 pt-4 sm:px-7">
-      <CountdownRing
-        remainingMs={remainingMs}
-        durationMs={QUIZ_DURATION_MS}
-        urgent={urgent}
-        size={72}
-        ariaLabel={`${seconds} ${seconds === 1 ? 'second' : 'seconds'} left`}
-      >
-        <span className="text-2xl">{seconds}</span>
-      </CountdownRing>
-    </div>
+    <CountdownRing
+      remainingMs={remainingMs}
+      durationMs={QUIZ_DURATION_MS}
+      urgent={urgent}
+      size={72}
+      ariaLabel={`${seconds} ${seconds === 1 ? 'second' : 'seconds'} left`}
+    >
+      <span className="text-2xl">{seconds}</span>
+    </CountdownRing>
   );
 }

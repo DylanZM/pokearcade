@@ -21,6 +21,8 @@ interface GameHudProps {
   label: ReactNode;
   children: ReactNode;
   action?: ReactNode;
+  /** Optional countdown ring shown with the stats. */
+  timer?: ReactNode;
   /** Stacks the stats above the board instead of beside it on large screens. */
   vertical?: boolean;
   className?: string;
@@ -31,6 +33,7 @@ export default function GameHud({
   label,
   children,
   action,
+  timer,
   vertical = false,
   className = '',
 }: GameHudProps) {
@@ -41,6 +44,7 @@ export default function GameHud({
         {children}
       </div>
       {action ? <div className="game-hud__action">{action}</div> : null}
+      {timer ? <div className="game-hud__timer">{timer}</div> : null}
     </div>
   );
 }

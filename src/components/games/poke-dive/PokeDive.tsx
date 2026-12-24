@@ -49,6 +49,8 @@ interface DiveHistoryEntry {
   answerName: string | null;
   /** Set when a forgiving name match accepted a near-miss spelling. */
   typedName?: string;
+  /** Sprite of the accepted Pokémon, shown in the final summary. */
+  spriteId?: number;
   gained: number;
   tier: string | null;
 }
@@ -355,6 +357,7 @@ export default function PokeDive() {
         prompt,
         answerName: answer.name,
         typedName: corrected ? rawQuery : undefined,
+        spriteId: answer.spriteId,
         gained: score.depth,
         tier: score.tier,
       },
@@ -817,19 +820,29 @@ export default function PokeDive() {
                   answered
                 </span>
               </div>
-              <ol className="mt-3 grid gap-2">
+              <ol className="mt-2 divide-y-2 divide-dashed divide-line-soft border-y-2 border-dashed border-line-soft">
                 {result.history.map((entry, index) => {
                   const typed = entry.typedName ?? entry.answerName;
                   return (
                     <li
                       key={entry.prompt.id}
-                      className={`flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 px-3.5 py-2.5 ${
-                        entry.answerName
-                          ? 'border-line bg-surface shadow-hard-sm'
-                          : 'border-line-soft bg-surface-2/60'
-                      }`}
+                      className="flex items-center gap-3.5 py-3"
                     >
-                      <div className="min-w-0">
+                      <div className="flex size-14 shrink-0 items-center justify-center">
+                        {entry.spriteId != null && entry.answerName ? (
+                          <Sprite
+                            id={entry.spriteId}
+                            alt={entry.answerName}
+                            className="h-14 w-14"
+                            imgClassName="drop-shadow-[0_4px_0_rgba(17,24,39,0.12)]"
+                          />
+                        ) : (
+                          <span className="flex size-9 items-center justify-center rounded-full border-2 border-dashed border-line-soft text-ink-faint">
+                            <XCircleIcon size={16} weight="bold" aria-hidden="true" />
+                          </span>
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
                         <p className="pixel-label text-ink-faint">
                           {index + 1}. {entry.prompt.label}
                         </p>
@@ -847,10 +860,10 @@ export default function PokeDive() {
                         )}
                       </div>
                       <span
-                        className={`chip ${
+                        className={`shrink-0 ${
                           entry.answerName
-                            ? 'border-line bg-canvas text-ink'
-                            : 'border-line-soft bg-transparent text-ink-faint'
+                            ? 'font-pixel text-sm font-bold text-ink'
+                            : 'text-xs font-bold uppercase tracking-wide text-ink-faint'
                         }`}
                       >
                         {entry.answerName ? `+${formatMetres(entry.gained)}` : 'Missed'}

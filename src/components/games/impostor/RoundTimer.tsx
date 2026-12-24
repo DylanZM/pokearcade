@@ -23,16 +23,14 @@ export default function RoundTimer({
   const urgent = remainingMs > 0 && remainingMs <= 3000;
 
   return (
-    <div className="flex items-center justify-end px-4 pt-4 sm:px-7">
-      <CountdownRing
-        remainingMs={remainingMs}
-        durationMs={durationMs}
-        urgent={urgent}
-        size={62}
-        ariaLabel={`${seconds} ${seconds === 1 ? 'second' : 'seconds'} left`}
-      >
-        <span className="text-xl">{seconds}</span>
-      </CountdownRing>
-    </div>
+    <CountdownRing
+      remainingMs={remainingMs}
+      durationMs={durationMs}
+      urgent={urgent}
+      size={62}
+      ariaLabel={`${seconds} ${seconds === 1 ? 'second' : 'seconds'} left`}
+    >
+      <span className="text-xl">{seconds}</span>
+    </CountdownRing>
   );
 }
