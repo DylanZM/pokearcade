@@ -335,6 +335,24 @@
   }
 
   @media (min-width: 1024px) {
+    .game-play {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 210px;
+      column-gap: 1.75rem;
+      align-items: start;
+    }
+
+    .game-play > * {
+      grid-column: 1;
+      min-width: 0;
+    }
+
+    .game-play > .game-hud--vertical {
+      grid-column: 2;
+      grid-row: 1 / span 8;
+      min-width: 0;
+    }
+
     .game-hud--vertical {
       flex-direction: column;
       align-items: stretch;

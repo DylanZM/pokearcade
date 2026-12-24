@@ -386,8 +386,9 @@ export default function Pokedoku() {
       )}
 
       {state.status === 'ready' && phase === 'playing' && puzzle && (
-        <div className="animate-fade-up">
+        <div className="animate-fade-up game-play">
           <GameHud
+            vertical
             label={
               <>
                 <GridFourIcon size={14} weight="bold" aria-hidden="true" />

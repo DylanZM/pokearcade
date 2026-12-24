@@ -328,8 +328,9 @@ export default function Impostor() {
 
       {state.status === 'ready' && phase === 'playing' && puzzle && (
         <>
-          <div className="animate-fade-up">
+          <div className="animate-fade-up game-play">
             <GameHud
+              vertical
               label="The Impostor"
               action={
                 <button

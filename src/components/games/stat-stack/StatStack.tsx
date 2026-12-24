@@ -289,8 +289,9 @@ export default function StatStack() {
       )}
 
       {state.status === 'ready' && phase === 'playing' && round && (
-        <div className="animate-fade-up">
+        <div className="animate-fade-up game-play">
           <GameHud
+            vertical
             label={
               <>
                 {(() => {

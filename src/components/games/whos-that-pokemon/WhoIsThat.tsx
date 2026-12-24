@@ -549,8 +549,8 @@ export default function WhoIsThat() {
           )}
 
           {!summary && target && (
-            <div className="animate-fade-up">
-              <GameHud label={MODE_INFO[mode].tabLabel}>
+            <div className="animate-fade-up game-play">
+              <GameHud vertical label={MODE_INFO[mode].tabLabel}>
                 <HudStat label="Round">
                   {roundIndex + 1}/{QUIZ_CONFIG.rounds}
                 </HudStat>

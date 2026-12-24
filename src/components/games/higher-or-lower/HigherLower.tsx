@@ -416,8 +416,9 @@ export default function HigherLower() {
       )}
 
       {state.status === 'ready' && phase === 'playing' && left && right && activeStat && (
-        <div className="animate-fade-up">
+        <div className="animate-fade-up game-play">
           <GameHud
+            vertical
             label={
               <>
                 {(() => {

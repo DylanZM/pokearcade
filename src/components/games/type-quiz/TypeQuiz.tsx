@@ -283,8 +283,9 @@ export default function TypeQuiz() {
       )}
 
       {state.status === 'ready' && phase === 'playing' && question && (
-        <div className="animate-fade-up">
+        <div className="animate-fade-up game-play">
           <GameHud
+            vertical
             label={
               <>
                 <LightningIcon size={14} weight="bold" aria-hidden="true" />
