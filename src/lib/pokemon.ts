@@ -226,10 +226,15 @@ const ARTWORK_PROXY = (spriteId: number) =>
 
 /** Candidate artwork and pixel-sprite URLs, tried in order by the Sprite component. */
 export function spriteCandidates(spriteId: number, kind: 'artwork' | 'pixel'): string[] {
+  const local = baseUrl();
   if (kind === 'pixel') {
-    return SPRITE_BASES.map((base) => `${base}/${spriteId}.png`);
+    return [
+      `${local}sprites/pixel/${spriteId}.png`,
+      ...SPRITE_BASES.map((base) => `${base}/${spriteId}.png`),
+    ];
   }
   return [
+    `${local}sprites/artwork/${spriteId}.webp`,
     ARTWORK_PROXY(spriteId),
     ...SPRITE_BASES.map((base) => `${base}/other/official-artwork/${spriteId}.png`),
   ];
@@ -237,10 +242,6 @@ export function spriteCandidates(spriteId: number, kind: 'artwork' | 'pixel'): s
 
 export function artworkUrl(spriteId: number): string {
   return spriteCandidates(spriteId, 'artwork')[0];
-}
-
-export function pixelSpriteUrl(spriteId: number): string {
-  return spriteCandidates(spriteId, 'pixel')[0];
 }
 
 const preloadedSprites = new Map<string, HTMLImageElement>();
