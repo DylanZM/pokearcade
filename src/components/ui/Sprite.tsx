@@ -34,6 +34,13 @@ export default function Sprite({
   const exhausted = sourceIndex >= candidates.length;
   const src = candidates[Math.min(sourceIndex, candidates.length - 1)];
 
+  // If a mirror hangs, move on to the next candidate instead of waiting forever.
+  useEffect(() => {
+    if (loaded || exhausted) return;
+    const timer = window.setTimeout(() => setSourceIndex((current) => current + 1), 5000);
+    return () => window.clearTimeout(timer);
+  }, [loaded, exhausted, sourceIndex, id, kind]);
+
   return (
     <div className={`relative flex items-center justify-center ${className}`}>
       {!loaded && !exhausted && (

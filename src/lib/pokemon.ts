@@ -220,12 +220,19 @@ const SPRITE_BASES = [
   'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon',
 ] as const;
 
+// Small WebP conversion of the official artwork (~15 KB instead of ~120 KB).
+const ARTWORK_PROXY = (spriteId: number) =>
+  `https://images.weserv.nl/?url=raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${spriteId}.png&w=360&h=360&fit=contain&output=webp&q=82`;
+
 /** Candidate artwork and pixel-sprite URLs, tried in order by the Sprite component. */
 export function spriteCandidates(spriteId: number, kind: 'artwork' | 'pixel'): string[] {
   if (kind === 'pixel') {
     return SPRITE_BASES.map((base) => `${base}/${spriteId}.png`);
   }
-  return SPRITE_BASES.map((base) => `${base}/other/official-artwork/${spriteId}.png`);
+  return [
+    ARTWORK_PROXY(spriteId),
+    ...SPRITE_BASES.map((base) => `${base}/other/official-artwork/${spriteId}.png`),
+  ];
 }
 
 export function artworkUrl(spriteId: number): string {

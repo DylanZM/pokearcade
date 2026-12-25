@@ -4,19 +4,12 @@ import FullScreenMenu from './FullScreenMenu';
 import { baseUrl } from '@/lib/pokemon';
 import { useLaunchNavigation } from '@/app/useLaunchNavigation';
 
-let hasAutoOpenedMenu = false;
 type MenuState = 'open' | 'closing' | 'closed';
 
-export default function SiteHeader({ autoOpen = true }: { autoOpen?: boolean }) {
+export default function SiteHeader() {
   const base = baseUrl();
   const { launch } = useLaunchNavigation();
-  const [menuState, setMenuState] = useState<MenuState>(() =>
-    autoOpen && !hasAutoOpenedMenu ? 'open' : 'closed',
-  );
-
-  useEffect(() => {
-    hasAutoOpenedMenu = true;
-  }, []);
+  const [menuState, setMenuState] = useState<MenuState>('closed');
 
   const menuOpen = menuState === 'open';
   const menuMounted = menuState !== 'closed';

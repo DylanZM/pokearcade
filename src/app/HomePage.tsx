@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRightIcon,
   CaretDownIcon,
+  ClockIcon,
   LightningIcon,
   PlayIcon,
   SparkleIcon,
@@ -11,7 +12,7 @@ import {
   WavesIcon,
 } from '@phosphor-icons/react';
 import SiteHeader from '@/components/site/SiteHeader';
-import { DEX_META, baseUrl } from '@/lib/pokemon';
+import { baseUrl } from '@/lib/pokemon';
 import { STORAGE_KEYS, readRaw } from '@/lib/storage';
 import {
   formatCountdown,
@@ -40,11 +41,6 @@ const HOME_FAQ = [
     question: 'How is Poké Dive different?',
     answer:
       'It is the one daily mode. You get one dive of seven prompts per local day, and the prompts are random for each dive — not shared between players.',
-  },
-  {
-    question: 'Where do the sprites come from?',
-    answer:
-      'Sprites load from the public PokeAPI sprite mirror, while stats, types and Pokédex notes ship as static JSON files with the site.',
   },
 ] as const;
 
@@ -167,6 +163,12 @@ export default function HomePage() {
                   <ArrowRightIcon size={16} weight="bold" aria-hidden="true" />
                 </Link>
               </div>
+
+              <div className="home-countdown">
+                <ClockIcon size={15} weight="bold" aria-hidden="true" />
+                <span>{diveUsedToday ? 'Next dive unlocks in' : 'Next Poké Dive in'}</span>
+                <strong>{nextDiveIn}</strong>
+              </div>
             </div>
 
             <div
@@ -187,10 +189,16 @@ export default function HomePage() {
                 return (
                   <span
                     key={game.slug}
-                    className={`home-hero__sticker game-theme-${game.theme} home-hero__sticker--${index + 1}`}
-                    style={{ animationDelay: `${index * 280}ms` }}
+                    className={`home-hero__slot home-hero__slot--${index + 1}`}
+                    style={
+                      {
+                        '--slot-angle': `${(index * 360) / GAMES.length}deg`,
+                      } as CSSProperties
+                    }
                   >
-                    <GameIcon size={26} weight="bold" />
+                    <span className={`home-hero__sticker game-theme-${game.theme}`}>
+                      <GameIcon size={26} weight="bold" />
+                    </span>
                   </span>
                 );
               })}
@@ -281,9 +289,7 @@ export default function HomePage() {
                     <span className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
                       <span className="cabinet-row__title">Poké Dive</span>
                       <span className="cabinet-row__meta pixel-label">
-                        {diveUsedToday
-                          ? `Logged today · next in ${nextDiveIn}`
-                          : 'Open today'}
+                        {diveUsedToday ? 'Logged today' : 'Open today'}
                       </span>
                     </span>
                     <span className="cabinet-row__desc home-band__desc">
@@ -435,42 +441,6 @@ export default function HomePage() {
                 );
               })}
             </ol>
-          </div>
-        </section>
-
-        {/* Under the hood */}
-        <section className="home-under" aria-labelledby="home-under-title">
-          <div className="home-under__inner">
-            <div className="home-under__copy animate-fade-up">
-              <span className="pixel-label home-under__eyebrow">Under the hood</span>
-              <h2 id="home-under-title" className="home-under__title">
-                Fresh prompts, <mark>not a fixed quiz.</mark>
-              </h2>
-              <p>
-                There is no pre-written question bank and no server. Each round is built live in
-                your browser from a local snapshot of {DEX_META.count.toLocaleString('en-US')}{' '}
-                Pokémon entries — pick a game and every prompt is drawn on the spot.
-              </p>
-            </div>
-
-            <dl className="home-stats animate-fade-up" style={{ animationDelay: '90ms' }}>
-              <div className="home-stat">
-                <dt>Dex entries</dt>
-                <dd>{DEX_META.count.toLocaleString('en-US')}</dd>
-              </div>
-              <div className="home-stat">
-                <dt>Mini-games</dt>
-                <dd>{GAMES.length}</dd>
-              </div>
-              <div className="home-stat">
-                <dt>Types</dt>
-                <dd>18</dd>
-              </div>
-              <div className="home-stat">
-                <dt>Accounts</dt>
-                <dd>0</dd>
-              </div>
-            </dl>
           </div>
         </section>
 

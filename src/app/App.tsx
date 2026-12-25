@@ -4,7 +4,7 @@ import HomePage from './HomePage';
 import GamesPage from './GamesPage';
 import LeaderboardPage from './LeaderboardPage';
 import SiteHeader from '@/components/site/SiteHeader';
-import { baseUrl } from '@/lib/pokemon';
+import { baseUrl, loadDexEntries, loadPokedex } from '@/lib/pokemon';
 import { gameMeta, type GameSlug } from './games';
 import { PageTransitionProvider } from './pageTransition';
 import { useLaunchNavigation } from './useLaunchNavigation';
@@ -37,7 +37,7 @@ function GameRoute({
 
   return (
     <>
-      <SiteHeader autoOpen={false} />
+      <SiteHeader />
       <main id="main" className="min-h-[calc(100dvh-68px)]">
         <div className={`game-stage game-screen game-theme-${theme}`}>
           <Suspense
@@ -66,7 +66,7 @@ function NotFound() {
   const { launching, launch } = useLaunchNavigation();
   return (
     <>
-      <SiteHeader autoOpen={false} />
+      <SiteHeader />
       <main id="main" className="game-stage">
         <div className="mx-auto flex min-h-[calc(100dvh-68px)] max-w-[720px] flex-col items-center justify-center px-5 py-16 text-center">
         <span className="chip border-line bg-sun text-sun-ink">404</span>
@@ -124,6 +124,27 @@ function ScrollManager() {
 export default function App() {
   const base = baseUrl();
   const basename = base === '/' ? undefined : base.replace(/\/$/, '');
+
+  // Warm the static data right away and the game chunks once the first screen
+  // is idle, so opening a game does not wait for downloads.
+  useEffect(() => {
+    void loadPokedex().catch(() => {});
+    void loadDexEntries().catch(() => {});
+    const idle = window.requestIdleCallback ?? ((callback: () => void) => window.setTimeout(callback, 1200));
+    const handle = idle(() => {
+      void import('@/components/games/higher-or-lower/HigherLower');
+      void import('@/components/games/whos-that-pokemon/WhoIsThat');
+      void import('@/components/games/impostor/Impostor');
+      void import('@/components/games/type-quiz/TypeQuiz');
+      void import('@/components/games/stat-stack/StatStack');
+      void import('@/components/games/pokedoku/Pokedoku');
+      void import('@/components/games/poke-dive/PokeDive');
+    });
+    return () => {
+      if (window.cancelIdleCallback) window.cancelIdleCallback(handle);
+      else window.clearTimeout(handle);
+    };
+  }, []);
 
   return (
     <BrowserRouter basename={basename}>

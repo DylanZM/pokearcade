@@ -1000,6 +1000,20 @@
     transform: rotate(-14deg) scaleY(0.86);
   }
 
+  .home-hero__slot {
+    position: absolute;
+    inset: 6%;
+    rotate: var(--slot-angle, 0deg);
+    animation: home-slot-orbit 24s linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes home-slot-orbit {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
   .home-hero__logo {
     position: absolute;
     left: 50%;
@@ -1015,6 +1029,9 @@
 
   .home-hero__sticker {
     position: absolute;
+    top: 0;
+    left: 50%;
+    translate: -50% -50%;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1025,51 +1042,16 @@
     background-color: var(--game-accent);
     color: var(--game-accent-ink);
     box-shadow: var(--shadow-hard-sm);
-    rotate: var(--tilt, 0deg);
-    animation: home-sticker-float 4.6s ease-in-out infinite alternate;
+    animation: home-sticker-counter 24s linear infinite;
   }
 
-  .home-hero__sticker--1 {
-    top: 7%;
-    left: 11%;
-    --tilt: -8deg;
-  }
-
-  .home-hero__sticker--2 {
-    top: 2%;
-    right: 13%;
-    --tilt: 7deg;
-  }
-
-  .home-hero__sticker--3 {
-    top: 38%;
-    left: 0;
-    --tilt: 5deg;
-  }
-
-  .home-hero__sticker--4 {
-    top: 35%;
-    right: 1%;
-    --tilt: -6deg;
-  }
-
-  .home-hero__sticker--5 {
-    bottom: 13%;
-    left: 11%;
-    --tilt: -5deg;
-  }
-
-  .home-hero__sticker--6 {
-    bottom: 6%;
-    right: 12%;
-    --tilt: 8deg;
-  }
-
-  .home-hero__sticker--7 {
-    bottom: -1%;
-    left: 50%;
-    margin-left: calc(clamp(3rem, 4.6vw, 3.9rem) / -2);
-    --tilt: 4deg;
+  @keyframes home-sticker-counter {
+    from {
+      rotate: calc(-1 * (var(--slot-angle, 0deg) + 4deg));
+    }
+    to {
+      rotate: calc(-1 * (var(--slot-angle, 0deg) + 364deg));
+    }
   }
 
   .home-hero__spark {
@@ -1088,15 +1070,6 @@
     bottom: 23%;
     left: 23%;
     animation: home-spark-pulse 3.4s ease-in-out 1.2s infinite;
-  }
-
-  @keyframes home-sticker-float {
-    from {
-      translate: 0 4px;
-    }
-    to {
-      translate: 0 -6px;
-    }
   }
 
   @keyframes home-spark-pulse {
@@ -1188,10 +1161,13 @@
   .home-title mark {
     display: inline-block;
     white-space: nowrap;
-    border-radius: 0.16em;
-    padding-inline: 0.08em;
-    color: var(--sun-ink);
-    background: var(--sun);
+    color: var(--brand);
+    background: none;
+    text-decoration: underline;
+    text-decoration-color: var(--sun);
+    text-decoration-thickness: 0.1em;
+    text-decoration-skip-ink: none;
+    text-underline-offset: 0.1em;
   }
 
   .home-copy {
@@ -1222,6 +1198,38 @@
     flex-wrap: wrap;
     gap: 0.75rem;
     margin-top: 1.75rem;
+  }
+
+  .home-countdown {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    padding: 0.45rem 0.8rem;
+    border: 2px solid var(--line);
+    border-radius: 0.85rem;
+    background-color: var(--surface);
+    box-shadow: var(--shadow-hard-sm);
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .home-countdown svg {
+    flex-shrink: 0;
+    color: var(--brand);
+  }
+
+  .home-countdown strong {
+    padding: 0.2rem 0.4rem;
+    border-radius: 0.4rem;
+    background-color: var(--sun);
+    color: var(--sun-ink);
+    font-family: var(--font-pixel);
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
   }
 
   /* Home diagonal bands */
@@ -1300,12 +1308,19 @@
   .home-under__title mark {
     display: inline;
     white-space: normal;
-    border-radius: 0.14em;
-    padding-inline: 0.08em;
-    color: var(--sun-ink);
-    background: var(--sun);
+    color: var(--brand);
+    background: none;
+    text-decoration: underline;
+    text-decoration-color: var(--sun);
+    text-decoration-thickness: 0.1em;
+    text-decoration-skip-ink: none;
+    text-underline-offset: 0.1em;
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
+  }
+
+  .home-under__title mark {
+    color: var(--sun);
   }
 
   .home-steps {
@@ -2973,6 +2988,7 @@
     .menu-band,
     .menu-foot,
     .menu-morph > span,
+    .home-hero__slot,
     .home-hero__sticker,
     .home-hero__spark,
     .home-ticker__track,
