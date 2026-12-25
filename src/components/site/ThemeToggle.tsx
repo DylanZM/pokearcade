@@ -5,7 +5,13 @@ import Tooltip from '@/components/ui/Tooltip';
 const THEME_KEY = 'pokearcade:v1:theme';
 type Theme = 'light' | 'dark';
 
-export default function ThemeToggle({ className = '' }: { className?: string }) {
+export default function ThemeToggle({
+  className = '',
+  side = 'bottom',
+}: {
+  className?: string;
+  side?: 'top' | 'bottom';
+}) {
   const [theme, setTheme] = useState<Theme | null>(null);
 
   useEffect(() => {
@@ -28,7 +34,7 @@ export default function ThemeToggle({ className = '' }: { className?: string }) 
   const label = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
 
   return (
-    <Tooltip content={label} side="top" align="end">
+    <Tooltip content={label} side={side} align="end">
       <button
         type="button"
         onClick={toggle}

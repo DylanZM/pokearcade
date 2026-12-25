@@ -1140,12 +1140,6 @@
     }
   }
 
-  .home-hero__chip {
-    border-color: var(--line);
-    background-color: var(--sun);
-    color: var(--sun-ink);
-    box-shadow: 2px 2px 0 0 var(--shadow-color);
-  }
 
   .home-title {
     margin-top: 1.15rem;
@@ -1318,66 +1312,22 @@
     box-decoration-break: clone;
   }
 
-  .home-steps {
-    display: grid;
-    gap: 1rem;
-    margin-top: 2.25rem;
+  /* Home how it works — bands like the menu, no container */
+  .home-how__board {
+    margin: 2rem 0 0;
     padding: 0;
     list-style: none;
+    overflow-x: clip;
   }
 
-  @media (min-width: 768px) {
-    .home-steps {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 1.25rem;
-    }
+  .home-how__title {
+    margin: 0;
   }
 
-  .home-step {
-    position: relative;
-    border: 2px solid var(--line);
-    border-radius: 1.4rem;
-    background-color: color-mix(in srgb, var(--game-accent) 13%, var(--surface));
-    padding: 1.35rem 1.35rem 1.45rem;
-    box-shadow: var(--shadow-hard-sm);
-    transition:
-      transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
-      box-shadow 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-
-  .home-step:hover {
-    transform: translate(-3px, -3px);
-    box-shadow: var(--shadow-hard);
-  }
-
-  .home-step__icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    border: 2px solid var(--line);
-    border-radius: 0.95rem;
-    background-color: var(--game-accent);
-    color: var(--game-accent-ink);
-    box-shadow: 2px 2px 0 0 var(--shadow-color);
-  }
-
-  .home-step__title {
-    margin-top: 0.95rem;
+  .home-how .home-band__desc {
     font-family: var(--font-display);
-    font-size: 1.45rem;
-    font-weight: 800;
-    line-height: 1.05;
-    letter-spacing: -0.025em;
-    color: var(--ink);
-  }
-
-  .home-step__copy {
-    margin-top: 0.45rem;
-    font-size: 0.94rem;
-    line-height: 1.55;
-    color: var(--ink-soft);
+    font-weight: 600;
+    letter-spacing: -0.01em;
   }
 
   /* Home arcade card */
@@ -1385,55 +1335,20 @@
     padding-block: clamp(2.75rem, 5.5vw, 4.5rem) 0;
   }
 
-  .home-card__inner {
-    width: 100%;
-    max-width: 1240px;
-    margin-inline: auto;
-    padding-inline: 1.25rem;
+  .home-card__board,
+  .home-cta__board {
+    overflow-x: clip;
   }
 
-  @media (min-width: 640px) {
-    .home-card__inner {
-      padding-inline: 2rem;
-    }
-  }
-
-  .home-card__ticket {
-    display: flex;
+  .home-card__row .cabinet-row__inner {
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 1.5rem 2.5rem;
-    border: 2px solid var(--line);
-    border-radius: var(--radius-panel);
-    background-color: var(--surface);
-    background-image: radial-gradient(var(--dot) 1px, transparent 1px);
-    background-size: 18px 18px;
-    padding: clamp(1.4rem, 3.4vw, 2.2rem);
-    box-shadow: var(--shadow-hard);
+    gap: 1.25rem 2rem;
   }
 
   .home-card__copy {
     flex: 1 1 22rem;
     min-width: 0;
-  }
-
-  .home-card__title {
-    margin-top: 0.55rem;
-    font-family: var(--font-display);
-    font-size: clamp(1.6rem, 3.2vw, 2.4rem);
-    font-weight: 800;
-    line-height: 1;
-    letter-spacing: -0.035em;
-    color: var(--ink);
-  }
-
-  .home-card__text {
-    max-width: 34rem;
-    margin-top: 0.55rem;
-    font-size: 0.95rem;
-    line-height: 1.55;
-    color: var(--ink-soft);
   }
 
   .home-card__actions {
@@ -1446,8 +1361,10 @@
   .home-card__stamps {
     display: flex;
     flex-wrap: wrap;
+    justify-content: flex-end;
     gap: 0.55rem;
-    margin: 0;
+    max-width: 15rem;
+    margin: 0 0 0 auto;
     padding: 0;
     list-style: none;
   }
@@ -1572,8 +1489,11 @@
     margin-inline: auto;
     padding: 0 1.25rem 1.5rem;
     transform: skewY(3.5deg);
-    font-size: 0.98rem;
-    line-height: 1.6;
+    font-family: var(--font-display);
+    font-size: clamp(1rem, 1.8vw, 1.2rem);
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
     color: color-mix(in srgb, var(--game-accent-ink) 82%, transparent);
   }
 
@@ -1595,51 +1515,19 @@
   }
 
   .home-cta {
-    padding-block: clamp(3rem, 6vw, 5rem);
+    padding-block: clamp(3rem, 6vw, 5rem) 0;
   }
 
-  .home-cta__inner {
-    width: 100%;
-    max-width: 1240px;
-    margin-inline: auto;
-    padding-inline: 1.25rem;
-  }
-
-  @media (min-width: 640px) {
-    .home-cta__inner {
-      padding-inline: 2rem;
-    }
-  }
-
-  .home-cta__panel {
-    display: flex;
+  .home-cta__row .cabinet-row__inner {
     flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.5rem;
-    border: 2px solid var(--line);
-    border-radius: var(--radius-panel);
-    background-color: color-mix(in srgb, var(--sun) 12%, var(--surface));
-    background-image: radial-gradient(var(--halftone-dot) 1.1px, transparent 1.1px);
-    background-size: 14px 14px;
-    padding: clamp(1.5rem, 4vw, 2.4rem);
-    box-shadow: var(--shadow-hard);
-  }
-
-  .home-cta__title {
-    margin-top: 0.55rem;
-    font-family: var(--font-display);
-    font-size: clamp(1.9rem, 3.6vw, 2.9rem);
-    font-weight: 800;
-    line-height: 0.95;
-    letter-spacing: -0.04em;
-    color: var(--ink);
+    gap: 1.25rem 2rem;
   }
 
   .home-cta__actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
+    margin-left: auto;
   }
 
   /* Leaderboard helpers */
@@ -1987,24 +1875,6 @@
     transform-origin: center;
   }
 
-  .menu-foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    flex-shrink: 0;
-    border-top: 2px solid var(--line);
-    padding: 0.5rem 1.25rem;
-    background-color: color-mix(in srgb, var(--canvas) 86%, var(--surface));
-    animation: menu-fade 320ms ease-out 400ms both;
-  }
-
-  @media (min-width: 640px) {
-    .menu-foot {
-      padding-inline: 2rem;
-    }
-  }
-
   .menu-band {
     position: relative;
     display: flex;
@@ -2057,18 +1927,8 @@
     }
   }
 
-  .menu-overlay.is-closing .menu-foot {
-    animation: menu-foot-out 180ms ease-in both;
-  }
+    
 
-  @keyframes menu-foot-out {
-    from {
-      opacity: 1;
-    }
-    to {
-      opacity: 0;
-    }
-  }
 
   .menu-band:first-child {
     border-top-color: transparent;
@@ -2891,7 +2751,6 @@
   @media (prefers-reduced-motion: reduce) {
     .menu-overlay,
     .menu-band,
-    .menu-foot,
     .menu-morph > span,
     .home-hero__slot,
     .home-hero__sticker,

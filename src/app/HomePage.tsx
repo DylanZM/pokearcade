@@ -126,11 +126,6 @@ export default function HomePage() {
         <section className="home-hero" aria-labelledby="home-title">
           <div className="home-hero__inner">
             <div className="home-hero__lead animate-fade-up">
-              <span className="chip home-hero__chip">
-                <SparkleIcon size={13} weight="fill" aria-hidden="true" />
-                Fan-made arcade
-              </span>
-
               <h1 id="home-title" className="home-title">
                 Know your Pokédex <mark>by heart?</mark>
               </h1>
@@ -347,76 +342,83 @@ export default function HomePage() {
 
         {/* Your arcade card */}
         <section className="home-card" aria-labelledby="home-card-title">
-          <div className="home-card__inner">
-            <div className="home-card__ticket animate-fade-up">
-              <div className="home-card__copy">
-                <span className="pixel-label text-ink-faint">Your arcade card</span>
-                <h2 id="home-card-title" className="home-card__title">
-                  {played === null
-                    ? 'Loading your card…'
-                    : played === 0
-                      ? 'Your card is still blank.'
-                      : `${played} of ${GAMES.length} cabinets stamped.`}
-                </h2>
-                <p className="home-card__text">
-                  {played === 0
-                    ? 'Play one round and your first stamp lands here. Every record stays in this browser.'
-                    : `You have ${runsOnBoard ?? 0} runs on the board. Next up: ${nextUp.title}.`}
-                </p>
-                <div className="home-card__actions">
-                  <Link
-                    to={`/games/${nextUp.slug}`}
-                    onClick={(event) =>
-                      launch(event, `/games/${nextUp.slug}`, `card-${nextUp.slug}`)
-                    }
-                    className={`btn btn-primary btn-sm ${
-                      launching === `card-${nextUp.slug}` ? 'is-launching' : ''
-                    }`}
-                  >
-                    <PlayIcon size={15} weight="fill" aria-hidden="true" />
-                    Play {nextUp.title}
-                  </Link>
-                  <Link
-                    to="/leaderboard"
-                    onClick={(event) => launch(event, '/leaderboard', 'card-leaderboard')}
-                    className={`btn bg-surface btn-sm ${
-                      launching === 'card-leaderboard' ? 'is-launching' : ''
-                    }`}
-                  >
-                    <TrophyIcon size={15} weight="bold" aria-hidden="true" />
-                    Open table
-                  </Link>
+          <div className="home-card__board animate-fade-up">
+            <div className="cabinet-stack">
+              <div className="cabinet-row home-band home-card__row game-theme-ss">
+                <div className="cabinet-row__inner home-band__inner">
+                  <span className="cabinet-row__icon" aria-hidden="true">
+                    <SquaresFourIcon size={30} weight="bold" />
+                  </span>
+                  <div className="home-card__copy">
+                    <span className="home-band__eyebrow pixel-label">Your arcade card</span>
+                    <h2 id="home-card-title" className="cabinet-row__title">
+                      {played === null
+                        ? 'Loading your card…'
+                        : played === 0
+                          ? 'Your card is still blank.'
+                          : `${played} of ${GAMES.length} cabinets stamped.`}
+                    </h2>
+                    <p className="cabinet-row__desc home-band__desc">
+                      {played === 0
+                        ? 'Play one round and your first stamp lands here. Every record stays in this browser.'
+                        : `You have ${runsOnBoard ?? 0} runs on the board. Next up: ${nextUp.title}.`}
+                    </p>
+                    <div className="home-card__actions">
+                      <Link
+                        to={`/games/${nextUp.slug}`}
+                        onClick={(event) =>
+                          launch(event, `/games/${nextUp.slug}`, `card-${nextUp.slug}`)
+                        }
+                        className={`btn btn-primary btn-sm ${
+                          launching === `card-${nextUp.slug}` ? 'is-launching' : ''
+                        }`}
+                      >
+                        <PlayIcon size={15} weight="fill" aria-hidden="true" />
+                        Play {nextUp.title}
+                      </Link>
+                      <Link
+                        to="/leaderboard"
+                        onClick={(event) => launch(event, '/leaderboard', 'card-leaderboard')}
+                        className={`btn bg-surface btn-sm ${
+                          launching === 'card-leaderboard' ? 'is-launching' : ''
+                        }`}
+                      >
+                        <TrophyIcon size={15} weight="bold" aria-hidden="true" />
+                        Open table
+                      </Link>
+                    </div>
+                  </div>
+
+                  <ol className="home-card__stamps" aria-label="Cabinets played">
+                    {GAMES.map((game) => {
+                      const GameIcon = game.icon;
+                      const hasRecord = scores
+                        ? scores.records[RECORD_META[game.slug].key] > 0
+                        : false;
+                      return (
+                        <li
+                          key={game.slug}
+                          className={`home-stamp game-theme-${game.theme} ${
+                            hasRecord ? 'is-stamped' : ''
+                          }`}
+                          title={game.title}
+                        >
+                          <GameIcon size={18} weight="bold" aria-hidden="true" />
+                          <span className="sr-only">
+                            {game.title}: {hasRecord ? 'played' : 'not played yet'}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ol>
                 </div>
               </div>
-
-              <ol className="home-card__stamps" aria-label="Cabinets played">
-                {GAMES.map((game) => {
-                  const GameIcon = game.icon;
-                  const hasRecord = scores
-                    ? scores.records[RECORD_META[game.slug].key] > 0
-                    : false;
-                  return (
-                    <li
-                      key={game.slug}
-                      className={`home-stamp game-theme-${game.theme} ${
-                        hasRecord ? 'is-stamped' : ''
-                      }`}
-                      title={game.title}
-                    >
-                      <GameIcon size={18} weight="bold" aria-hidden="true" />
-                      <span className="sr-only">
-                        {game.title}: {hasRecord ? 'played' : 'not played yet'}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ol>
             </div>
           </div>
         </section>
 
         {/* How it works */}
-        <section className="home-section" aria-labelledby="home-how-title">
+        <section className="home-section home-how" aria-labelledby="home-how-title">
           <div className="home-section__inner">
             <div className="home-section__head animate-fade-up">
               <span className="pixel-label text-ink-faint">How it works</span>
@@ -424,26 +426,30 @@ export default function HomePage() {
                 Pick up. Play. <mark>Beat your best.</mark>
               </h2>
             </div>
-
-            <ol className="home-steps">
-              {HOME_STEPS.map((step, index) => {
-                const StepIcon = step.icon;
-                return (
-                  <li
-                    key={step.title}
-                    className={`home-step game-theme-${step.theme} animate-fade-up`}
-                    style={{ animationDelay: `${index * 70}ms` }}
-                  >
-                    <span className="home-step__icon" aria-hidden="true">
-                      <StepIcon size={22} weight="bold" />
-                    </span>
-                    <h3 className="home-step__title">{step.title}</h3>
-                    <p className="home-step__copy">{step.copy}</p>
-                  </li>
-                );
-              })}
-            </ol>
           </div>
+
+          <ol className="home-how__board cabinet-stack animate-fade-up">
+            {HOME_STEPS.map((step, index) => {
+              const StepIcon = step.icon;
+              return (
+                <li
+                  key={step.title}
+                  className={`cabinet-row home-band home-how__row game-theme-${step.theme}`}
+                >
+                  <div className="cabinet-row__inner home-band__inner">
+                    <span className="cabinet-row__num">0{index + 1}</span>
+                    <span className="cabinet-row__icon" aria-hidden="true">
+                      <StepIcon size={30} weight="bold" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <h3 className="cabinet-row__title home-how__title">{step.title}</h3>
+                      <span className="cabinet-row__desc home-band__desc">{step.copy}</span>
+                    </span>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
         </section>
 
         {/* FAQ */}
@@ -501,35 +507,42 @@ export default function HomePage() {
 
         {/* Closing call to action */}
         <section className="home-cta" aria-labelledby="home-cta-title">
-          <div className="home-cta__inner">
-            <div className="home-cta__panel animate-fade-up">
-              <div>
-                <span className="pixel-label text-ink-faint">Seven cabinets open</span>
-                <h2 id="home-cta-title" className="home-cta__title">
-                  Your Pokédex is waiting.
-                </h2>
-              </div>
-              <div className="home-cta__actions">
-                <Link
-                  to="/games"
-                  onClick={(event) => launch(event, '/games', 'cta-games')}
-                  className={`btn btn-primary ${
-                    launching === 'cta-games' ? 'is-launching' : ''
-                  }`}
-                >
-                  <PlayIcon size={17} weight="fill" aria-hidden="true" />
-                  Browse all games
-                </Link>
-                <Link
-                  to="/leaderboard"
-                  onClick={(event) => launch(event, '/leaderboard', 'cta-leaderboard')}
-                  className={`btn bg-surface ${
-                    launching === 'cta-leaderboard' ? 'is-launching' : ''
-                  }`}
-                >
-                  <TrophyIcon size={17} weight="bold" aria-hidden="true" />
-                  Leaderboard
-                </Link>
+          <div className="home-cta__board animate-fade-up">
+            <div className="cabinet-stack">
+              <div className="cabinet-row home-band home-cta__row game-theme-dive">
+                <div className="cabinet-row__inner home-band__inner">
+                  <span className="cabinet-row__icon" aria-hidden="true">
+                    <SparkleIcon size={30} weight="bold" />
+                  </span>
+                  <div>
+                    <span className="home-band__eyebrow pixel-label">Seven cabinets open</span>
+                    <h2 id="home-cta-title" className="cabinet-row__title">
+                      Your Pokédex is waiting.
+                    </h2>
+                  </div>
+                  <div className="home-cta__actions">
+                    <Link
+                      to="/games"
+                      onClick={(event) => launch(event, '/games', 'cta-games')}
+                      className={`btn btn-primary ${
+                        launching === 'cta-games' ? 'is-launching' : ''
+                      }`}
+                    >
+                      <PlayIcon size={17} weight="fill" aria-hidden="true" />
+                      Browse all games
+                    </Link>
+                    <Link
+                      to="/leaderboard"
+                      onClick={(event) => launch(event, '/leaderboard', 'cta-leaderboard')}
+                      className={`btn bg-surface ${
+                        launching === 'cta-leaderboard' ? 'is-launching' : ''
+                      }`}
+                    >
+                      <TrophyIcon size={17} weight="bold" aria-hidden="true" />
+                      Leaderboard
+                    </Link>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

@@ -3,17 +3,12 @@ import type { CSSProperties, MouseEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   ArrowRightIcon,
-  GithubLogoIcon,
   HouseIcon,
   SquaresFourIcon,
   TrophyIcon,
 } from '@phosphor-icons/react';
 import type { Icon } from '@phosphor-icons/react';
-import ThemeToggle from './ThemeToggle';
-import Tooltip from '@/components/ui/Tooltip';
 import { usePageTransition } from '@/app/pageTransition';
-
-const GITHUB_URL = 'https://github.com/DylanZM/pokearcade';
 
 interface MenuItem {
   label: string;
@@ -160,23 +155,6 @@ export default function FullScreenMenu({ onClose, closing = false }: FullScreenM
             );
           })}
         </nav>
-      </div>
-      <div className="menu-foot">
-        <span className="pixel-label text-ink-faint">Fan-made arcade</span>
-        <div className="flex items-center gap-2">
-          <ThemeToggle />
-          <Tooltip content="GitHub" side="top" align="end">
-            <a
-              href={GITHUB_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="GitHub"
-              className="inline-flex size-11 items-center justify-center rounded-[0.85rem] border-2 border-line bg-surface text-ink shadow-hard-sm transition-[transform,box-shadow,background-color] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-surface-2 hover:shadow-hard active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
-            >
-              <GithubLogoIcon size={20} weight="bold" aria-hidden="true" />
-            </a>
-          </Tooltip>
-        </div>
       </div>
     </div>
   );

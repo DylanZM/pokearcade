@@ -1,8 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { GithubLogoIcon } from '@phosphor-icons/react';
 import FullScreenMenu from './FullScreenMenu';
+import ThemeToggle from './ThemeToggle';
+import Tooltip from '@/components/ui/Tooltip';
 import { baseUrl } from '@/lib/pokemon';
 import { useLaunchNavigation } from '@/app/useLaunchNavigation';
+
+const GITHUB_URL = 'https://github.com/DylanZM/pokearcade';
 
 type MenuState = 'open' | 'closing' | 'closed';
 
@@ -32,22 +37,6 @@ export default function SiteHeader() {
         className={`site-bar sticky top-0 ${menuMounted ? 'site-bar--menu-open' : ''}`}
       >
         <div className="mx-auto flex h-[68px] max-w-[1280px] items-center gap-5 px-3 sm:gap-8 sm:px-5">
-          <button
-            type="button"
-            onClick={toggleMenu}
-            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-            aria-haspopup="dialog"
-            aria-expanded={menuOpen}
-            aria-controls="fullscreen-menu"
-            className={`btn btn-sm menu-trigger ${menuOpen ? 'is-open' : ''}`}
-          >
-            <span className={`menu-morph ${menuOpen ? 'is-open' : ''}`} aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </span>
-          </button>
-
           <Link
             to="/"
             onClick={(event) => {
@@ -68,6 +57,36 @@ export default function SiteHeader() {
               Poké <span className="text-brand">Arcade</span>
             </span>
           </Link>
+
+          <div className="ml-auto flex items-center gap-2 sm:gap-3">
+            <ThemeToggle />
+            <Tooltip content="GitHub" side="bottom" align="end">
+              <a
+                href={GITHUB_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub"
+                className="inline-flex size-11 items-center justify-center rounded-[0.85rem] border-2 border-line bg-surface text-ink shadow-hard-sm transition-[transform,box-shadow,background-color] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-surface-2 hover:shadow-hard active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+              >
+                <GithubLogoIcon size={20} weight="bold" aria-hidden="true" />
+              </a>
+            </Tooltip>
+            <button
+              type="button"
+              onClick={toggleMenu}
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-haspopup="dialog"
+              aria-expanded={menuOpen}
+              aria-controls="fullscreen-menu"
+              className={`btn btn-sm menu-trigger ${menuOpen ? 'is-open' : ''}`}
+            >
+              <span className={`menu-morph ${menuOpen ? 'is-open' : ''}`} aria-hidden="true">
+                <span />
+                <span />
+                <span />
+              </span>
+            </button>
+          </div>
         </div>
       </header>
 
