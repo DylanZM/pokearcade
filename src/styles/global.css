@@ -1350,17 +1350,12 @@
     box-shadow: var(--shadow-hard);
   }
 
-  .home-step__num {
-    color: color-mix(in srgb, var(--game-accent) 42%, var(--ink));
-  }
-
   .home-step__icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     width: 2.75rem;
     height: 2.75rem;
-    margin-top: 0.9rem;
     border: 2px solid var(--line);
     border-radius: 0.95rem;
     background-color: var(--game-accent);
@@ -1492,27 +1487,19 @@
     transform: translateY(-3px) rotate(0deg);
   }
 
-  /* Home FAQ */
-  .home-faq__list {
-    display: grid;
-    gap: 0.75rem;
-    max-width: 52rem;
+  /* Home FAQ — cabinet bands like the menu */
+  .home-faq__board {
     margin-top: 2rem;
   }
 
   .home-faq__item {
-    overflow: hidden;
-    border: 2px solid var(--line);
-    border-radius: 1.15rem;
-    background-color: var(--surface);
-    box-shadow: var(--shadow-hard-sm);
-    transition:
-      background-color 180ms ease,
-      transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    width: 100%;
+    min-width: 0;
   }
 
-  .home-faq__item.is-open {
-    background-color: color-mix(in srgb, var(--sun) 10%, var(--surface));
+  .home-faq__row.is-open {
+    background-color: var(--game-accent);
+    color: var(--game-accent-ink);
   }
 
   .home-faq__heading {
@@ -1520,27 +1507,26 @@
   }
 
   .home-faq__trigger {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    width: 100%;
     border: 0;
     background: transparent;
-    padding: 0.95rem 1.1rem;
-    font-family: var(--font-display);
-    font-size: clamp(1.05rem, 2vw, 1.25rem);
-    font-weight: 800;
-    line-height: 1.15;
-    letter-spacing: -0.015em;
+    color: inherit;
+    font: inherit;
     text-align: left;
-    color: var(--ink);
+    cursor: pointer;
   }
 
   .home-faq__trigger:focus-visible {
     outline: 3px solid var(--focus);
-    outline-offset: -4px;
-    border-radius: 0.9rem;
+    outline-offset: -6px;
+    z-index: 1;
+  }
+
+  .home-faq__question {
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: normal;
+    font-size: clamp(1.15rem, 2.6vw, 2.15rem);
+    line-height: 1.05;
   }
 
   .home-faq__icon {
@@ -1548,21 +1534,30 @@
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    width: 2rem;
-    height: 2rem;
+    margin-left: auto;
+    width: clamp(2.5rem, 4vw, 3.5rem);
+    height: clamp(2.5rem, 4vw, 3.5rem);
     border: 2px solid var(--line);
     border-radius: 999px;
     background-color: var(--surface);
     color: var(--ink);
+    box-shadow: var(--shadow-hard-sm);
     transition:
       transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
       background-color 180ms ease,
-      color 180ms ease;
+      color 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease;
   }
 
-  .home-faq__item.is-open .home-faq__icon {
-    background-color: var(--sun);
-    color: var(--sun-ink);
+  .home-faq__row:is(:hover, :focus-visible, :focus-within, .is-open) .home-faq__icon {
+    border-color: var(--game-accent-ink);
+    background-color: var(--game-accent-ink);
+    color: var(--game-accent);
+    box-shadow: 3px 3px 0 0 color-mix(in srgb, var(--game-accent-ink) 35%, transparent);
+  }
+
+  .home-faq__row.is-open .home-faq__icon {
     transform: rotate(180deg);
   }
 
@@ -1571,12 +1566,20 @@
   }
 
   .home-faq__answer {
-    margin: 0;
-    border-top: 2px dashed var(--line-soft);
-    padding: 0.85rem 1.1rem 1.05rem;
-    font-size: 0.95rem;
+    width: 100%;
+    max-width: 1240px;
+    margin-inline: auto;
+    padding: 0 1.25rem 1.5rem;
+    transform: skewY(3.5deg);
+    font-size: 0.98rem;
     line-height: 1.6;
-    color: var(--ink-soft);
+    color: color-mix(in srgb, var(--game-accent-ink) 82%, transparent);
+  }
+
+  @media (min-width: 640px) {
+    .home-faq__answer {
+      padding-inline: 2rem;
+    }
   }
 
   @keyframes home-faq-in {

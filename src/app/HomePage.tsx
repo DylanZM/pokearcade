@@ -31,16 +31,19 @@ const HOME_FAQ = [
     question: 'Are the questions always the same?',
     answer:
       'No. There is no fixed question bank. Every round is built live at random in your browser from the local dex snapshot, so prompts change each time you play. With a finite pool, an old prompt can come back eventually.',
+    theme: 'hl',
   },
   {
     question: 'Do I need an account?',
     answer:
       'No sign-up, no email, no server. Your personal bests and top-five runs are saved in this browser only.',
+    theme: 'wit',
   },
   {
     question: 'How is Poké Dive different?',
     answer:
       'It is the one daily mode. You get one dive of seven prompts per local day, and the prompts are random for each dive — not shared between players.',
+    theme: 'imp',
   },
 ] as const;
 
@@ -96,7 +99,7 @@ export default function HomePage() {
       GAMES[GAMES.length - 1])
     : GAMES[0];
 
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [now, setNow] = useState(() => new Date());
   const [daily, setDaily] = useState<DailyDiveRecord | null>(null);
 
@@ -431,7 +434,6 @@ export default function HomePage() {
                     className={`home-step game-theme-${step.theme} animate-fade-up`}
                     style={{ animationDelay: `${index * 70}ms` }}
                   >
-                    <span className="home-step__num pixel-label">0{index + 1}</span>
                     <span className="home-step__icon" aria-hidden="true">
                       <StepIcon size={22} weight="bold" />
                     </span>
@@ -453,29 +455,41 @@ export default function HomePage() {
                 Before you <mark>press start.</mark>
               </h2>
             </div>
+          </div>
 
-            <div className="home-faq__list animate-fade-up" style={{ animationDelay: '80ms' }}>
+          <div className="home-faq__board cabinet-board animate-fade-up">
+            <div className="cabinet-stack">
               {HOME_FAQ.map((item, index) => {
                 const isOpen = openFaq === index;
                 const panelId = `home-faq-panel-${index}`;
                 return (
-                  <div key={item.question} className={`home-faq__item ${isOpen ? 'is-open' : ''}`}>
-                    <h3 className="home-faq__heading">
-                      <button
-                        type="button"
-                        className="home-faq__trigger"
-                        aria-expanded={isOpen}
-                        aria-controls={panelId}
-                        onClick={() => setOpenFaq(isOpen ? null : index)}
-                      >
-                        <span>{item.question}</span>
-                        <span className="home-faq__icon" aria-hidden="true">
-                          <CaretDownIcon size={18} weight="bold" />
-                        </span>
-                      </button>
-                    </h3>
-                    <div id={panelId} className="home-faq__panel" hidden={!isOpen}>
-                      <p className="home-faq__answer">{item.answer}</p>
+                  <div
+                    key={item.question}
+                    className={`cabinet-row home-faq__row game-theme-${item.theme} ${
+                      isOpen ? 'is-open' : ''
+                    }`}
+                  >
+                    <div className="home-faq__item">
+                      <h3 className="home-faq__heading">
+                        <button
+                          type="button"
+                          className="cabinet-row__inner home-faq__trigger"
+                          aria-expanded={isOpen}
+                          aria-controls={panelId}
+                          onClick={() => setOpenFaq(isOpen ? null : index)}
+                        >
+                          <span className="cabinet-row__num">0{index + 1}</span>
+                          <span className="cabinet-row__title home-faq__question">
+                            {item.question}
+                          </span>
+                          <span className="home-faq__icon" aria-hidden="true">
+                            <CaretDownIcon size={18} weight="bold" />
+                          </span>
+                        </button>
+                      </h3>
+                      <div id={panelId} className="home-faq__panel" hidden={!isOpen}>
+                        <p className="home-faq__answer">{item.answer}</p>
+                      </div>
                     </div>
                   </div>
                 );

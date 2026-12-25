@@ -472,14 +472,14 @@ export default function Pokedoku() {
                             answer ? `, filled with ${answer.name}` : ', empty'
                           }`}
                           aria-pressed={isSelected}
-                          className={`relative flex min-h-[96px] flex-col items-center justify-center gap-1.5 rounded-2xl border-2 p-2 transition-[transform,box-shadow,background-color,border-color] duration-150 sm:min-h-[128px] ${
+                          className={`group relative flex min-h-[96px] flex-col items-center justify-center gap-1.5 rounded-2xl border-2 p-2 transition-[transform,box-shadow,background-color,border-color] duration-150 sm:min-h-[128px] ${
                             answer
                               ? 'border-success bg-success-soft'
                               : isSelected
                                 ? '-translate-y-0.5 border-brand bg-surface shadow-hard'
                                 : isHighlighted
-                                  ? 'border-dashed border-brand/60 bg-sun/15 hover:-translate-y-0.5 hover:border-brand hover:bg-surface hover:shadow-hard-sm'
-                                  : 'border-dashed border-line-soft bg-surface/75 hover:-translate-y-0.5 hover:border-brand hover:bg-surface hover:shadow-hard-sm'
+                                  ? 'border-dashed border-brand/60 bg-sun/15 hover:-translate-y-0.5 hover:border-solid hover:border-brand hover:bg-surface hover:shadow-hard-sm'
+                                  : 'border-dashed border-line-soft bg-surface/75 hover:-translate-y-0.5 hover:border-solid hover:border-brand hover:bg-surface hover:shadow-hard-sm'
                           } disabled:cursor-default`}
                         >
                           {answer ? (
@@ -502,16 +502,16 @@ export default function Pokedoku() {
                           ) : (
                             <>
                               <span
-                                className={`flex size-10 items-center justify-center rounded-full border-2 border-dashed ${
+                                className={`flex size-10 items-center justify-center rounded-full border-2 border-dashed font-pixel text-3xl font-bold leading-none transition-colors duration-150 ${
                                   isSelected || isHighlighted
-                                    ? 'border-brand/60 font-pixel text-3xl font-bold leading-none text-brand-strong'
-                                    : 'border-line-soft font-pixel text-3xl font-bold leading-none text-line-soft'
-                                }`}
+                                    ? 'border-brand/60 text-brand-strong'
+                                    : 'border-line-soft text-line-soft'
+                                } group-hover:border-brand group-hover:text-brand-strong`}
                                 aria-hidden="true"
                               >
                                 ?
                               </span>
-                              <span className="pixel-label text-[0.6rem] text-ink-faint">
+                              <span className="pixel-label text-[0.6rem] text-ink-faint transition-colors duration-150 group-hover:text-brand-strong">
                                 {isSelected ? 'Selected' : 'Tap'}
                               </span>
                             </>
@@ -583,7 +583,7 @@ export default function Pokedoku() {
               aria-labelledby="pokedoku-modal-title"
               className="panel animate-pop w-full max-w-lg overflow-hidden"
             >
-              <div className="arena-bg flex items-center justify-between gap-3 border-b-2 border-line px-5 py-4">
+              <div className="flex items-center justify-between gap-3 border-b-2 border-line bg-surface-2 px-5 py-4">
                 <div>
                   <span className="pixel-label text-ink-faint">Pokédoku</span>
                   <h2 id="pokedoku-modal-title" className="font-pixel text-xl font-bold text-ink">
