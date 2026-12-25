@@ -455,9 +455,10 @@ export default function HomePage() {
                 Before you <mark>press start.</mark>
               </h2>
             </div>
+
           </div>
 
-          <div className="home-faq__board cabinet-board animate-fade-up">
+          <div className="home-faq__board animate-fade-up">
             <div className="cabinet-stack">
               {HOME_FAQ.map((item, index) => {
                 const isOpen = openFaq === index;

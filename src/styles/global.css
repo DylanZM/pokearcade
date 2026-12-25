@@ -1487,9 +1487,10 @@
     transform: translateY(-3px) rotate(0deg);
   }
 
-  /* Home FAQ — cabinet bands like the menu */
+  /* Home FAQ — cabinet bands like the menu, no container */
   .home-faq__board {
     margin-top: 2rem;
+    overflow-x: clip;
   }
 
   .home-faq__item {
