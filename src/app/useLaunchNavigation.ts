@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import type { MouseEvent } from 'react';
+import { usePageTransition } from './pageTransition';
 
-const LAUNCH_MS = 240;
+const LAUNCH_MS = 260;
 
 /**
- * Gives cabinet rows a short launch animation before the route changes.
- * Modified clicks (new tab, etc.) and reduced-motion users navigate normally.
+ * Gives menu-like rows a short highlight animation, then hands navigation to
+ * the shared page transition. Modified clicks (new tab, etc.) and
+ * reduced-motion users navigate normally.
  */
 export function useLaunchNavigation(duration = LAUNCH_MS) {
-  const navigate = useNavigate();
+  const { go } = usePageTransition();
   const timer = useRef<number | null>(null);
   const [launching, setLaunching] = useState<string | null>(null);
 
@@ -35,17 +36,18 @@ export function useLaunchNavigation(duration = LAUNCH_MS) {
 
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (reduced) {
-        navigate(to);
+        go(to);
         return;
       }
 
       setLaunching(id);
+      go(to);
       timer.current = window.setTimeout(() => {
         timer.current = null;
-        navigate(to);
-      }, duration);
+        setLaunching(null);
+      }, duration + 80);
     },
-    [duration, launching, navigate],
+    [duration, go, launching],
   );
 
   return { launching, launch };

@@ -6,6 +6,8 @@ import LeaderboardPage from './LeaderboardPage';
 import SiteHeader from '@/components/site/SiteHeader';
 import { baseUrl } from '@/lib/pokemon';
 import { gameMeta, type GameSlug } from './games';
+import { PageTransitionProvider } from './pageTransition';
+import { useLaunchNavigation } from './useLaunchNavigation';
 
 const HigherLower = lazy(() => import('@/components/games/higher-or-lower/HigherLower'));
 const WhoIsThat = lazy(() => import('@/components/games/whos-that-pokemon/WhoIsThat'));
@@ -61,6 +63,7 @@ function GameRoute({
 
 function NotFound() {
   usePageTitle('Page not found');
+  const { launching, launch } = useLaunchNavigation();
   return (
     <>
       <SiteHeader autoOpen={false} />
@@ -74,10 +77,18 @@ function NotFound() {
           That route does not match any game. Head back to the arcade and pick another cabinet.
         </p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-          <Link to="/games" className="btn btn-primary">
+          <Link
+            to="/games"
+            onClick={(event) => launch(event, '/games', 'notfound-games')}
+            className={`btn btn-primary ${launching === 'notfound-games' ? 'is-launching' : ''}`}
+          >
             Browse all games
           </Link>
-          <Link to="/" className="btn bg-surface">
+          <Link
+            to="/"
+            onClick={(event) => launch(event, '/', 'notfound-home')}
+            className={`btn bg-surface ${launching === 'notfound-home' ? 'is-launching' : ''}`}
+          >
             Back to home
           </Link>
         </div>
@@ -117,7 +128,8 @@ export default function App() {
   return (
     <BrowserRouter basename={basename}>
       <ScrollManager />
-      <Routes>
+      <PageTransitionProvider>
+        <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/games" element={<GamesPage />} />
         <Route path="/leaderboard" element={<LeaderboardPage />} />
@@ -178,7 +190,8 @@ export default function App() {
           }
         />
         <Route path="*" element={<NotFound />} />
-      </Routes>
+        </Routes>
+      </PageTransitionProvider>
     </BrowserRouter>
   );
 }

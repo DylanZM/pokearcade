@@ -5,6 +5,7 @@ import SiteHeader from '@/components/site/SiteHeader';
 import { GAMES, type GameSlug } from '@/app/games';
 import { RECORD_META, formatRecordValue } from '@/app/gameScores';
 import { useLocalScores } from '@/app/useLocalScores';
+import { useLaunchNavigation } from '@/app/useLaunchNavigation';
 
 const RUN_CHIP = [
   'border-line bg-[#f5c542] text-[#221900]',
@@ -61,6 +62,7 @@ export default function LeaderboardPage() {
   }, []);
 
   const scores = useLocalScores();
+  const { launching, launch } = useLaunchNavigation();
   const [openSlug, setOpenSlug] = useState<GameSlug | null>(null);
 
   const played = scores
@@ -245,9 +247,14 @@ export default function LeaderboardPage() {
                         <div className="leader-detail__inner">
                           <div className="leader-table-card">
                             <div className="leader-table-card__head">
-                              <span className="pixel-label">Top runs</span>
+                              <span className="leader-table-card__name">
+                                <span className="leader-table-card__icon" aria-hidden="true">
+                                  <GameIcon size={16} weight="bold" />
+                                </span>
+                                <span>{game.title}</span>
+                              </span>
                               <span className="leader-table-card__count pixel-label">
-                                {entries === null ? '…' : `${entries.length} / 5`}
+                                {entries === null ? '…' : `${entries.length} / 5 runs`}
                               </span>
                             </div>
 
@@ -270,7 +277,11 @@ export default function LeaderboardPage() {
                                 </thead>
                                 <tbody>
                                   {entries.map((score, rankIndex) => (
-                                    <tr key={`${score}-${rankIndex}`}>
+                                    <tr
+                                      key={`${score}-${rankIndex}`}
+                                      className={rankIndex === 0 ? 'is-best' : ''}
+                                      style={{ animationDelay: `${rankIndex * 55}ms` }}
+                                    >
                                       <td>
                                         <span
                                           className={`leader-rank ${
@@ -301,7 +312,16 @@ export default function LeaderboardPage() {
                                 ? 'Cumulative total of solved grids.'
                                 : 'Your five best runs for this cabinet.'}
                             </p>
-                            <Link to={`/games/${game.slug}`} className="btn btn-sm leader-play">
+                            <Link
+                              to={`/games/${game.slug}`}
+                              onClick={(event) =>
+                                launch(event, `/games/${game.slug}`, `leader-${game.slug}`)
+                              }
+                              aria-busy={launching === `leader-${game.slug}` || undefined}
+                              className={`btn btn-sm leader-play ${
+                                launching === `leader-${game.slug}` ? 'is-launching' : ''
+                              }`}
+                            >
                               Play {game.title}
                               <ArrowRightIcon size={15} weight="bold" aria-hidden="true" />
                             </Link>
@@ -323,7 +343,14 @@ export default function LeaderboardPage() {
               Your table is stored in this browser, so it follows this device and nothing else.
               Clearing site data resets every row.
             </p>
-            <Link to="/games" className="btn btn-sun btn-sm shrink-0 self-start sm:self-auto">
+            <Link
+              to="/games"
+              onClick={(event) => launch(event, '/games', 'leader-back')}
+              aria-busy={launching === 'leader-back' || undefined}
+              className={`btn btn-sun btn-sm shrink-0 self-start sm:self-auto ${
+                launching === 'leader-back' ? 'is-launching' : ''
+              }`}
+            >
               Back to all games
               <ArrowRightIcon size={15} weight="bold" aria-hidden="true" />
             </Link>

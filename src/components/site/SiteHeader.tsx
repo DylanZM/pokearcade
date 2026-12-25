@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import FullScreenMenu from './FullScreenMenu';
 import { baseUrl } from '@/lib/pokemon';
+import { useLaunchNavigation } from '@/app/useLaunchNavigation';
 
 let hasAutoOpenedMenu = false;
 type MenuState = 'open' | 'closing' | 'closed';
 
 export default function SiteHeader({ autoOpen = true }: { autoOpen?: boolean }) {
   const base = baseUrl();
+  const { launch } = useLaunchNavigation();
   const [menuState, setMenuState] = useState<MenuState>(() =>
     autoOpen && !hasAutoOpenedMenu ? 'open' : 'closed',
   );
@@ -55,7 +57,10 @@ export default function SiteHeader({ autoOpen = true }: { autoOpen?: boolean }) 
 
           <Link
             to="/"
-            onClick={closeMenu}
+            onClick={(event) => {
+              closeMenu();
+              launch(event, '/', 'header-home');
+            }}
             className="group flex min-w-0 shrink-0 items-center gap-2.5 no-underline"
             aria-label="PokéArcade home"
           >

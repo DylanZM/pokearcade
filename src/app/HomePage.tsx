@@ -2,6 +2,7 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRightIcon,
+  CaretDownIcon,
   LightningIcon,
   PlayIcon,
   SparkleIcon,
@@ -23,6 +24,29 @@ import { GAMES } from './games';
 import { RECORD_META, formatRecordValue } from './gameScores';
 import { useLocalScores } from './useLocalScores';
 import { useLaunchNavigation } from './useLaunchNavigation';
+
+const HOME_FAQ = [
+  {
+    question: 'Are the questions always the same?',
+    answer:
+      'No. There is no fixed question bank. Every round is built live at random in your browser from the local dex snapshot, so prompts change each time you play. With a finite pool, an old prompt can come back eventually.',
+  },
+  {
+    question: 'Do I need an account?',
+    answer:
+      'No sign-up, no email, no server. Your personal bests and top-five runs are saved in this browser only.',
+  },
+  {
+    question: 'How is Poké Dive different?',
+    answer:
+      'It is the one daily mode. You get one dive of seven prompts per local day, and the prompts are random for each dive — not shared between players.',
+  },
+  {
+    question: 'Where do the sprites come from?',
+    answer:
+      'Sprites load from the public PokeAPI sprite mirror, while stats, types and Pokédex notes ship as static JSON files with the site.',
+  },
+] as const;
 
 const HOME_STEPS = [
   {
@@ -71,6 +95,12 @@ export default function HomePage() {
       )
     : null;
 
+  const nextUp = scores
+    ? (GAMES.find((game) => scores.records[RECORD_META[game.slug].key] === 0) ??
+      GAMES[GAMES.length - 1])
+    : GAMES[0];
+
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [now, setNow] = useState(() => new Date());
   const [daily, setDaily] = useState<DailyDiveRecord | null>(null);
 
@@ -117,11 +147,21 @@ export default function HomePage() {
               </p>
 
               <div className="home-actions">
-                <Link to="/games" className="btn btn-primary px-6 text-lg">
+                <Link
+                  to="/games"
+                  onClick={(event) => launch(event, '/games', 'hero-games')}
+                  className={`btn btn-primary px-6 text-lg ${
+                    launching === 'hero-games' ? 'is-launching' : ''
+                  }`}
+                >
                   <PlayIcon size={19} weight="fill" aria-hidden="true" />
                   Browse all seven games
                 </Link>
-                <Link to="/games/poke-dive" className="btn bg-surface">
+                <Link
+                  to="/games/poke-dive"
+                  onClick={(event) => launch(event, '/games/poke-dive', 'hero-dive')}
+                  className={`btn bg-surface ${launching === 'hero-dive' ? 'is-launching' : ''}`}
+                >
                   <WavesIcon size={18} weight="bold" aria-hidden="true" />
                   Today’s Poké Dive
                   <ArrowRightIcon size={16} weight="bold" aria-hidden="true" />
@@ -296,6 +336,76 @@ export default function HomePage() {
           </div>
         </section>
 
+        {/* Your arcade card */}
+        <section className="home-card" aria-labelledby="home-card-title">
+          <div className="home-card__inner">
+            <div className="home-card__ticket animate-fade-up">
+              <div className="home-card__copy">
+                <span className="pixel-label text-ink-faint">Your arcade card</span>
+                <h2 id="home-card-title" className="home-card__title">
+                  {played === null
+                    ? 'Loading your card…'
+                    : played === 0
+                      ? 'Your card is still blank.'
+                      : `${played} of ${GAMES.length} cabinets stamped.`}
+                </h2>
+                <p className="home-card__text">
+                  {played === 0
+                    ? 'Play one round and your first stamp lands here. Every record stays in this browser.'
+                    : `You have ${runsOnBoard ?? 0} runs on the board. Next up: ${nextUp.title}.`}
+                </p>
+                <div className="home-card__actions">
+                  <Link
+                    to={`/games/${nextUp.slug}`}
+                    onClick={(event) =>
+                      launch(event, `/games/${nextUp.slug}`, `card-${nextUp.slug}`)
+                    }
+                    className={`btn btn-primary btn-sm ${
+                      launching === `card-${nextUp.slug}` ? 'is-launching' : ''
+                    }`}
+                  >
+                    <PlayIcon size={15} weight="fill" aria-hidden="true" />
+                    Play {nextUp.title}
+                  </Link>
+                  <Link
+                    to="/leaderboard"
+                    onClick={(event) => launch(event, '/leaderboard', 'card-leaderboard')}
+                    className={`btn bg-surface btn-sm ${
+                      launching === 'card-leaderboard' ? 'is-launching' : ''
+                    }`}
+                  >
+                    <TrophyIcon size={15} weight="bold" aria-hidden="true" />
+                    Open table
+                  </Link>
+                </div>
+              </div>
+
+              <ol className="home-card__stamps" aria-label="Cabinets played">
+                {GAMES.map((game) => {
+                  const GameIcon = game.icon;
+                  const hasRecord = scores
+                    ? scores.records[RECORD_META[game.slug].key] > 0
+                    : false;
+                  return (
+                    <li
+                      key={game.slug}
+                      className={`home-stamp game-theme-${game.theme} ${
+                        hasRecord ? 'is-stamped' : ''
+                      }`}
+                      title={game.title}
+                    >
+                      <GameIcon size={18} weight="bold" aria-hidden="true" />
+                      <span className="sr-only">
+                        {game.title}: {hasRecord ? 'played' : 'not played yet'}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+          </div>
+        </section>
+
         {/* How it works */}
         <section className="home-section" aria-labelledby="home-how-title">
           <div className="home-section__inner">
@@ -364,6 +474,46 @@ export default function HomePage() {
           </div>
         </section>
 
+        {/* FAQ */}
+        <section className="home-section home-faq" aria-labelledby="home-faq-title">
+          <div className="home-section__inner">
+            <div className="home-section__head animate-fade-up">
+              <span className="pixel-label text-ink-faint">Good to know</span>
+              <h2 id="home-faq-title" className="home-section__title">
+                Before you <mark>press start.</mark>
+              </h2>
+            </div>
+
+            <div className="home-faq__list animate-fade-up" style={{ animationDelay: '80ms' }}>
+              {HOME_FAQ.map((item, index) => {
+                const isOpen = openFaq === index;
+                const panelId = `home-faq-panel-${index}`;
+                return (
+                  <div key={item.question} className={`home-faq__item ${isOpen ? 'is-open' : ''}`}>
+                    <h3 className="home-faq__heading">
+                      <button
+                        type="button"
+                        className="home-faq__trigger"
+                        aria-expanded={isOpen}
+                        aria-controls={panelId}
+                        onClick={() => setOpenFaq(isOpen ? null : index)}
+                      >
+                        <span>{item.question}</span>
+                        <span className="home-faq__icon" aria-hidden="true">
+                          <CaretDownIcon size={18} weight="bold" />
+                        </span>
+                      </button>
+                    </h3>
+                    <div id={panelId} className="home-faq__panel" hidden={!isOpen}>
+                      <p className="home-faq__answer">{item.answer}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
         {/* Closing call to action */}
         <section className="home-cta" aria-labelledby="home-cta-title">
           <div className="home-cta__inner">
@@ -375,11 +525,23 @@ export default function HomePage() {
                 </h2>
               </div>
               <div className="home-cta__actions">
-                <Link to="/games" className="btn btn-primary">
+                <Link
+                  to="/games"
+                  onClick={(event) => launch(event, '/games', 'cta-games')}
+                  className={`btn btn-primary ${
+                    launching === 'cta-games' ? 'is-launching' : ''
+                  }`}
+                >
                   <PlayIcon size={17} weight="fill" aria-hidden="true" />
                   Browse all games
                 </Link>
-                <Link to="/leaderboard" className="btn bg-surface">
+                <Link
+                  to="/leaderboard"
+                  onClick={(event) => launch(event, '/leaderboard', 'cta-leaderboard')}
+                  className={`btn bg-surface ${
+                    launching === 'cta-leaderboard' ? 'is-launching' : ''
+                  }`}
+                >
                   <TrophyIcon size={17} weight="bold" aria-hidden="true" />
                   Leaderboard
                 </Link>

@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, MouseEvent } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
   ArrowRightIcon,
   GithubLogoIcon,
@@ -11,6 +11,7 @@ import {
 import type { Icon } from '@phosphor-icons/react';
 import ThemeToggle from './ThemeToggle';
 import Tooltip from '@/components/ui/Tooltip';
+import { usePageTransition } from '@/app/pageTransition';
 
 const GITHUB_URL = 'https://github.com/DylanZM/pokearcade';
 
@@ -57,8 +58,9 @@ interface FullScreenMenuProps {
 
 export default function FullScreenMenu({ onClose, closing = false }: FullScreenMenuProps) {
   const { pathname } = useLocation();
-  const navigate = useNavigate();
+  const { go } = usePageTransition();
   const dialogRef = useRef<HTMLDivElement>(null);
+  const [launchingTo, setLaunchingTo] = useState<string | null>(null);
 
   const handleNavigate = (event: MouseEvent<HTMLAnchorElement>, to: string) => {
     if (
@@ -71,9 +73,10 @@ export default function FullScreenMenu({ onClose, closing = false }: FullScreenM
       return;
     }
     event.preventDefault();
+    if (launchingTo !== null) return;
+    setLaunchingTo(to);
     onClose();
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.setTimeout(() => navigate(to), reduced ? 0 : 340);
+    go(to);
   };
 
   useEffect(() => {
@@ -131,7 +134,8 @@ export default function FullScreenMenu({ onClose, closing = false }: FullScreenM
                 to={item.to}
                 onClick={(event) => handleNavigate(event, item.to)}
                 aria-current={isActive ? 'page' : undefined}
-                className="menu-band group"
+                aria-busy={launchingTo === item.to || undefined}
+                className={`menu-band group ${launchingTo === item.to ? 'is-launching' : ''}`}
                 style={
                   {
                     '--menu-accent': item.accent,
