@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type FocusEvent, type KeyboardEvent, type ReactNode } from 'react';
 
 interface TooltipProps {
   content: string;
@@ -9,8 +9,8 @@ interface TooltipProps {
 }
 
 /**
- * Small CSS-only tooltip (popper). It shows on hover and keyboard focus and
- * never blocks pointer events, so buttons inside keep their own hover styles.
+ * Small hover/focus tooltip. Hovering or keyboard-focusing the control shows it;
+ * pointer presses hide it so it never stays stuck after a click.
  */
 export default function Tooltip({
   content,
@@ -19,24 +19,36 @@ export default function Tooltip({
   align = 'center',
   className = '',
 }: TooltipProps) {
-  const position =
-    side === 'bottom'
-      ? 'top-[calc(100%+0.5rem)] translate-y-1 group-hover/tip:translate-y-0 group-focus-within/tip:translate-y-0'
-      : 'bottom-[calc(100%+0.5rem)] -translate-y-1 group-hover/tip:translate-y-0 group-focus-within/tip:translate-y-0';
-  const horizontal =
-    align === 'start'
-      ? 'left-0'
-      : align === 'end'
-        ? 'right-0'
-        : 'left-1/2 -translate-x-1/2';
+  const [open, setOpen] = useState(false);
+
+  const handleFocus = (event: FocusEvent<HTMLSpanElement>) => {
+    const target = event.target;
+    if (target instanceof HTMLElement && target.matches(':focus-visible')) {
+      setOpen(true);
+    }
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLSpanElement>) => {
+    if (event.key === 'Escape') setOpen(false);
+  };
 
   return (
-    <span className={`group/tip relative inline-flex ${className}`}>
+    <span
+      className={`tip ${className}`}
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+      onFocusCapture={handleFocus}
+      onBlurCapture={() => setOpen(false)}
+      onPointerDown={() => setOpen(false)}
+      onKeyDown={handleKeyDown}
+    >
       {children}
       <span
         role="tooltip"
-        aria-hidden="true"
-        className={`pointer-events-none absolute z-50 whitespace-nowrap rounded-lg border-2 border-line bg-night px-2.5 py-1 font-display text-xs font-bold leading-none text-cream opacity-0 shadow-hard-sm transition-[opacity,transform] duration-150 group-hover/tip:opacity-100 group-focus-within/tip:opacity-100 ${horizontal} ${position}`}
+        aria-hidden={!open}
+        data-side={side}
+        data-align={align}
+        className={`tip__bubble ${open ? 'is-open' : ''}`}
       >
         {content}
       </span>

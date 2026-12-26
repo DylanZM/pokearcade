@@ -122,6 +122,13 @@ function createAuth() {
     },
     account: {
       modelName: 'account',
+      accountLinking: {
+        enabled: true,
+        // Link Google only via the signed-in Account page, and only to the
+        // same verified email. Never link implicitly on a sign-in attempt.
+        disableImplicitLinking: true,
+        allowDifferentEmails: false,
+      },
     },
     session: {
       modelName: 'session',

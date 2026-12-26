@@ -239,6 +239,62 @@
     text-transform: uppercase;
   }
 
+  .tip {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .tip__bubble {
+    pointer-events: none;
+    position: absolute;
+    z-index: 50;
+    white-space: nowrap;
+    border: 2px solid var(--line);
+    border-radius: 0.5rem;
+    background-color: #101828;
+    padding: 0.25rem 0.625rem;
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1;
+    color: #fff8f0;
+    box-shadow: var(--shadow-hard-sm);
+    opacity: 0;
+    --tip-x: 0px;
+    --tip-y: 4px;
+    translate: var(--tip-x) var(--tip-y);
+    transition:
+      opacity 150ms ease,
+      translate 150ms ease;
+  }
+
+  .tip__bubble[data-side='bottom'] {
+    top: calc(100% + 0.5rem);
+  }
+
+  .tip__bubble[data-side='top'] {
+    bottom: calc(100% + 0.5rem);
+    --tip-y: -4px;
+  }
+
+  .tip__bubble[data-align='center'] {
+    left: 50%;
+    --tip-x: -50%;
+  }
+
+  .tip__bubble[data-align='start'] {
+    left: 0;
+  }
+
+  .tip__bubble[data-align='end'] {
+    right: 0;
+  }
+
+  .tip__bubble.is-open {
+    opacity: 1;
+    --tip-y: 0px;
+  }
+
   .chip {
     display: inline-flex;
     align-items: center;
@@ -3122,6 +3178,7 @@
     flex-shrink: 0;
     width: 2.35rem;
     height: 2.35rem;
+    overflow: hidden;
     border: 2px solid var(--line);
     border-radius: 0.75rem;
     background-color: color-mix(in srgb, var(--game-accent) 28%, var(--surface-2));
@@ -3130,6 +3187,13 @@
     font-size: 1rem;
     font-weight: 800;
     line-height: 1;
+  }
+
+  .scoreboard-avatar img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 
   .scoreboard-player {
@@ -3358,6 +3422,176 @@
     align-items: center;
     gap: 0.85rem;
     min-width: 0;
+  }
+
+  .account-photo {
+    margin-top: 1rem;
+  }
+
+  .account-photo__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .account-photo .account-hint {
+    margin-top: 0.55rem;
+  }
+
+  .account-photo .account-feedback {
+    margin-top: 0.45rem;
+  }
+
+  .account-methods {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    margin-top: 1rem;
+  }
+
+  .account-method {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.7rem;
+    border: 2px solid var(--line-soft);
+    border-radius: 1rem;
+    background-color: var(--surface);
+    padding: 0.7rem 0.75rem;
+  }
+
+  .account-method__row {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.7rem;
+    width: 100%;
+  }
+
+  .account-method__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 2.4rem;
+    height: 2.4rem;
+    border: 2px solid var(--line);
+    border-radius: 0.75rem;
+    background-color: color-mix(in srgb, var(--sun) 75%, var(--surface));
+    color: var(--sun-ink);
+    box-shadow: 2px 2px 0 0 var(--shadow-color);
+  }
+
+  .account-method__icon--google {
+    background-color: var(--surface);
+    color: var(--ink);
+  }
+
+  .account-method__copy {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+
+  .account-method:not(.account-method--password) .account-method__copy {
+    flex-basis: 8.5rem;
+  }
+
+  .account-method > .btn,
+  .account-method > .account-method__status {
+    margin-left: auto;
+  }
+
+  .account-method__copy strong {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--ink);
+  }
+
+  .account-method__copy span {
+    overflow: hidden;
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--ink-soft);
+    text-overflow: ellipsis;
+    overflow-wrap: anywhere;
+  }
+
+  .account-method__status {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 0.25rem;
+    border: 2px solid var(--line-soft);
+    border-radius: 999px;
+    padding: 0.22rem 0.5rem;
+    font-family: var(--font-pixel);
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+
+  .account-method__status--on {
+    border-color: var(--success);
+    background-color: var(--success-soft);
+    color: var(--success);
+  }
+
+  .account-method--password {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .account-method--password > .account-hint {
+    margin-top: 0.55rem;
+  }
+
+  .account-password-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    margin-top: 0.75rem;
+  }
+
+  .account-password-form__grid {
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  @media (min-width: 640px) {
+    .account-password-form__grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+
+  .account-password-form__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .account-password-form .account-input {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  .account-password-form .account-hint,
+  .account-password-form .account-feedback {
+    margin-top: 0;
+  }
+
+  .account-password-form > .btn {
+    align-self: flex-start;
   }
 
   .account-form {

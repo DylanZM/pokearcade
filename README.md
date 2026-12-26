@@ -19,9 +19,10 @@ Every game draws from the same curated Pokédex of **1,214 entries** — all 1,0
 ## Guest play and accounts
 
 - **Guests** can play every game and browse every leaderboard. Personal bests, top-five runs and the daily Poké Dive stay in the current browser.
-- **Accounts** are optional. Sign in with Google or an email and password to post one best score per game to the global leaderboard and sync your browser records to your account. Discord sign-in is temporarily unavailable.
+- **Accounts** are optional. Sign in with Google or an email and password to post one best score per game to the global leaderboard and sync your browser records to your account. You can connect Google and set a password so both methods open the same account. Discord sign-in is temporarily unavailable.
+- **Profile** — upload a square profile photo, choose your leaderboard name and manage your sign-in methods from your account page.
 - **Global ranking** includes registered, signed-in players only — guests are never ranked. Each leaderboard shows the top 100 players for that game, with your own rank displayed below the table.
-- **Name and privacy** — choose the display name shown on the leaderboard. Your email address is never shown publicly.
+- **Privacy** — your email address is never shown publicly.
 
 ## Pages
 
@@ -30,6 +31,6 @@ Every game draws from the same curated Pokédex of **1,214 entries** — all 1,0
 - `/games/<game>` — Each game’s playable cabinet.
 - `/leaderboard` — One global leaderboard with a switcher for all seven games.
 - `/login` — Optional sign-in with Google or email and password.
-- `/account` — Your player card: leaderboard name, browser records with a sync button, and your rank on each game.
+- `/account` — Your player card: profile photo, leaderboard name, Google and password sign-in settings, browser records with a sync button, and your rank on each game.
 
 The site includes a light and dark theme that follows your system preference until you choose one, and respects reduced-motion settings for users who prefer less animation.

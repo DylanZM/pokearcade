@@ -88,7 +88,11 @@ function LeaderboardRow({ entry, game }: { entry: LeaderboardEntry; game: GameSl
       <td className="scoreboard-cell scoreboard-cell--player">
         <div className="scoreboard-player-cell">
           <span className="scoreboard-avatar" aria-hidden="true">
-            {initialOf(entry.name)}
+            {entry.image ? (
+              <img src={entry.image} alt="" referrerPolicy="no-referrer" loading="lazy" />
+            ) : (
+              initialOf(entry.name)
+            )}
           </span>
           <span className="scoreboard-player">
             <span className="scoreboard-player__name">{entry.name}</span>

@@ -83,8 +83,8 @@ export default function LoginPage() {
                     <ShieldCheckIcon size={18} weight="bold" />
                   </span>
                   <span>
-                    <strong>Pick how you sign in.</strong> Use Google in one click, or create an
-                    account with an email and password.
+                    <strong>Pick how you sign in.</strong> Use Google in one click, or your email
+                    and password — both can open the same account.
                   </span>
                 </li>
               </ul>
@@ -134,7 +134,8 @@ export default function LoginPage() {
                       Sign in to your account
                     </h2>
                     <p className="text-ink-soft mt-1 text-sm leading-relaxed font-semibold">
-                      Use Google or your email and password. You’ll come right back to the arcade.
+                      Use Google or your email and password — the same email opens the same player
+                      account. You’ll come right back to the arcade.
                     </p>
                   </div>
 
