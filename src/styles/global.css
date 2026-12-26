@@ -1801,15 +1801,13 @@
     flex: 1;
     min-height: 0;
     overflow: hidden;
-    /* Room for the skew so the first and last bands are never clipped. */
-    padding-block: max(0.75rem, 3.8vw);
   }
 
   .menu-stack {
     display: flex;
     flex: 1;
     flex-direction: column;
-    margin-block: 0;
+    margin-block: clamp(-4rem, -3.5vw, -1rem);
     transform: skewY(-3.5deg);
     transform-origin: center;
   }
@@ -1996,28 +1994,6 @@
     }
   }
 
-  @media (max-width: 340px) {
-    .menu-band__inner {
-      gap: 0.4rem;
-      padding-inline: 0.6rem;
-    }
-
-    .menu-band__label {
-      font-size: 1.25rem;
-    }
-
-    .menu-band__icon {
-      width: 2.15rem;
-      height: 2.15rem;
-      border-radius: 0.75rem;
-    }
-
-    .menu-band__arrow {
-      width: 2rem;
-      height: 2rem;
-    }
-  }
-
   .menu-band__tag {
     display: none;
     flex-shrink: 0;
@@ -2067,28 +2043,6 @@
     color: var(--menu-accent);
     box-shadow: 3px 3px 0 0 color-mix(in srgb, var(--menu-accent-ink) 35%, transparent);
     transform: translateX(4px) rotate(-45deg);
-  }
-
-  @media (max-height: 560px) {
-    .menu-band__inner {
-      gap: 0.75rem;
-      padding-block: 0.3rem;
-    }
-
-    .menu-band__label {
-      font-size: clamp(1.1rem, 6vh, 2.2rem);
-    }
-
-    .menu-band__icon {
-      width: 2rem;
-      height: 2rem;
-      border-radius: 0.7rem;
-    }
-
-    .menu-band__arrow {
-      width: 2rem;
-      height: 2rem;
-    }
   }
 
   /* ------------------------------------------------------------------ */

@@ -1,4 +1,5 @@
 import { betterAuth } from 'better-auth';
+import { sanitizeAuthName, sanitizeProfileImage } from '@/lib/profileImage';
 import { getPool, isDatabaseConfigured } from './db';
 import { readServerEnv } from './env';
 
@@ -113,9 +114,71 @@ function createAuth() {
         // Sequential integer primary keys (1, 2, 3…) for every auth table.
         generateId: 'serial',
       },
+      ipAddress: {
+        // Vercel sets x-real-ip to the client address and strips spoofed values.
+        ipAddressHeaders: ['x-real-ip', 'x-forwarded-for'],
+      },
+    },
+    rateLimit: {
+      enabled: true,
+      window: 60,
+      max: 100,
+      customRules: {
+        '/sign-in/email': { window: 60, max: 10 },
+        '/sign-up/email': { window: 60, max: 8 },
+        '/link-social': { window: 60, max: 10 },
+        '/sign-in/social': { window: 60, max: 20 },
+        '/sign-out': { window: 60, max: 30 },
+      },
+    },
+    // The app only uses session, email/password, Google OAuth and link-social.
+    // Close unused Better Auth endpoints so they cannot bypass profile checks.
+    disabledPaths: [
+      '/update-user',
+      '/update-session',
+      '/change-email',
+      '/change-password',
+      '/delete-user',
+      '/delete-user/callback',
+      '/list-sessions',
+      '/revoke-session',
+      '/revoke-sessions',
+      '/revoke-other-sessions',
+      '/list-accounts',
+      '/unlink-account',
+      '/request-password-reset',
+      '/reset-password',
+      '/verify-email',
+      '/send-verification-email',
+      '/get-access-token',
+      '/refresh-token',
+      '/account-info',
+      '/verify-password',
+    ],
+    databaseHooks: {
+      user: {
+        create: {
+          before: async (user) => ({
+            data: {
+              name: sanitizeAuthName(user.name),
+              image: sanitizeProfileImage(user.image),
+            },
+          }),
+        },
+        update: {
+          before: async (user) => {
+            const data: Record<string, unknown> = {};
+            if (typeof user.name === 'string') data.name = sanitizeAuthName(user.name);
+            if ('image' in user) data.image = sanitizeProfileImage(user.image);
+            return { data };
+          },
+        },
+      },
     },
     emailAndPassword: {
       enabled: true,
+      minPasswordLength: 8,
+      maxPasswordLength: 128,
     },
     user: {
       modelName: 'user',

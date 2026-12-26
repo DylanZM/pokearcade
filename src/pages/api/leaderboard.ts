@@ -3,6 +3,7 @@ import { isScoreGameSlug } from '@/lib/gameRules';
 import { isDatabaseConfigured, getPool } from '@/lib/server/db';
 import { getViewer, jsonResponse } from '@/lib/server/http';
 import { fetchLeaderboard } from '@/lib/server/leaderboard';
+import { rateLimit } from '@/lib/server/security';
 
 export const prerender = false;
 
@@ -11,6 +12,9 @@ export const GET: APIRoute = async ({ request, url }) => {
   if (!isScoreGameSlug(game)) {
     return jsonResponse({ error: 'invalid_game' }, 400);
   }
+
+  const limited = rateLimit(request, 'leaderboard-read', { limit: 120, windowSeconds: 60 });
+  if (limited) return limited;
   if (!isDatabaseConfigured()) {
     return jsonResponse({
       configured: false,

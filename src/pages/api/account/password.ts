@@ -3,6 +3,7 @@ import { PASSWORD_HINT, validateNewPassword } from '@/lib/credentials';
 import { getAuth, isAuthConfigured } from '@/lib/server/auth';
 import { getPool, isDatabaseConfigured } from '@/lib/server/db';
 import { getViewer, jsonResponse } from '@/lib/server/http';
+import { protectMutation, rateLimit, readJsonRequest } from '@/lib/server/security';
 
 export const prerender = false;
 
@@ -32,6 +33,9 @@ async function loadSecurity(userId: string) {
 export const GET: APIRoute = async ({ request }) => {
   if (!isAuthConfigured()) return jsonResponse({ error: 'auth_not_configured' }, 503);
 
+  const limited = rateLimit(request, 'password-status', { limit: 60, windowSeconds: 60 });
+  if (limited) return limited;
+
   const viewer = await getViewer(request);
   if (!viewer) return jsonResponse({ error: 'unauthorized' }, 401);
 
@@ -49,15 +53,26 @@ export const GET: APIRoute = async ({ request }) => {
 export const POST: APIRoute = async ({ request }) => {
   if (!isAuthConfigured()) return jsonResponse({ error: 'auth_not_configured' }, 503);
 
+  const blocked = protectMutation(request, 'password-change', {
+    limit: 20,
+    windowSeconds: 60,
+  });
+  if (blocked) return blocked;
+
   const viewer = await getViewer(request);
   if (!viewer) return jsonResponse({ error: 'unauthorized' }, 401);
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return jsonResponse({ error: 'invalid_json' }, 400);
-  }
+  const userLimited = rateLimit(
+    request,
+    'password-change-user',
+    { limit: 5, windowSeconds: 600 },
+    viewer.id,
+  );
+  if (userLimited) return userLimited;
+
+  const parsed = await readJsonRequest(request, 4 * 1024);
+  if (!parsed.ok) return parsed.response;
+  const body = parsed.data;
 
   const payload =
     body && typeof body === 'object' && !Array.isArray(body)

@@ -1,17 +1,6 @@
 import type { GameSlug } from '@/app/games';
-import { validateAvatarDataUrl } from '@/lib/avatar';
+import { sanitizeProfileImage } from '@/lib/profileImage';
 import type { Pool } from 'pg';
-
-function safeLeaderboardAvatar(image: string | null): string | null {
-  if (!image) return null;
-  if (validateAvatarDataUrl(image)) return image;
-  try {
-    const url = new URL(image);
-    return url.protocol === 'https:' && image.length <= 2048 ? image : null;
-  } catch {
-    return null;
-  }
-}
 
 export interface LeaderboardEntry {
   rank: number;
@@ -105,7 +94,7 @@ export async function fetchLeaderboard(
   const entries = entriesResult.rows.map((row) => ({
     rank: Number(row.rank),
     name: row.name,
-    image: safeLeaderboardAvatar(row.image),
+    image: sanitizeProfileImage(row.image),
     value: Number(row.value),
     isMe: viewerId !== null && row.userId === viewerId,
   }));

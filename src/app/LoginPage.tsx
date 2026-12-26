@@ -12,13 +12,7 @@ import SiteHeader from '@/components/site/SiteHeader';
 import SocialAuthButtons, { useAuthProviders } from '@/components/auth/SocialAuthButtons';
 import EmailPasswordForm from '@/components/auth/EmailPasswordForm';
 import { authClient } from '@/lib/auth-client';
-
-function safeNext(raw: string | null): string {
-  if (!raw || !raw.startsWith('/') || raw.startsWith('//') || raw.startsWith('/login')) {
-    return '/leaderboard';
-  }
-  return raw;
-}
+import { safeNext } from '@/lib/safeNext';
 
 export default function LoginPage() {
   useEffect(() => {

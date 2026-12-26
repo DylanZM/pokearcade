@@ -13,7 +13,7 @@ node_modules/
 # environment
 .env
 .env.*
-!.env.example
+.env.example
 
 # logs & OS
 *.log
@@ -25,3 +25,4 @@ node_modules/
 freebuff/
 scrits/
 scripts/
+db/

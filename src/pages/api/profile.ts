@@ -4,6 +4,7 @@ import { DISPLAY_NAME_HINT, validateDisplayName } from '@/lib/displayName';
 import { isAuthConfigured } from '@/lib/server/auth';
 import { getPool, isDatabaseConfigured } from '@/lib/server/db';
 import { getViewer, jsonResponse } from '@/lib/server/http';
+import { protectMutation, rateLimit, readJsonRequest } from '@/lib/server/security';
 
 export const prerender = false;
 
@@ -12,15 +13,26 @@ export const PATCH: APIRoute = async ({ request }) => {
     return jsonResponse({ error: 'auth_not_configured' }, 503);
   }
 
+  const blocked = protectMutation(request, 'profile-update', {
+    limit: 20,
+    windowSeconds: 60,
+  });
+  if (blocked) return blocked;
+
   const viewer = await getViewer(request);
   if (!viewer) return jsonResponse({ error: 'unauthorized' }, 401);
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return jsonResponse({ error: 'invalid_json' }, 400);
-  }
+  const userLimited = rateLimit(
+    request,
+    'profile-update-user',
+    { limit: 20, windowSeconds: 60 },
+    viewer.id,
+  );
+  if (userLimited) return userLimited;
+
+  const parsed = await readJsonRequest(request, 512 * 1024);
+  if (!parsed.ok) return parsed.response;
+  const body = parsed.data;
 
   const payload =
     body && typeof body === 'object' && !Array.isArray(body)
