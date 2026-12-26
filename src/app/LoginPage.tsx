@@ -10,6 +10,7 @@ import {
 } from '@phosphor-icons/react';
 import SiteHeader from '@/components/site/SiteHeader';
 import SocialAuthButtons, { useAuthProviders } from '@/components/auth/SocialAuthButtons';
+import EmailPasswordForm from '@/components/auth/EmailPasswordForm';
 import { authClient } from '@/lib/auth-client';
 
 function safeNext(raw: string | null): string {
@@ -75,8 +76,8 @@ export default function LoginPage() {
                     <ShieldCheckIcon size={18} weight="bold" />
                   </span>
                   <span>
-                    <strong>No passwords to remember.</strong> We only read your name, email and
-                    avatar from Google or Discord.
+                    <strong>Pick how you sign in.</strong> Use Google or Discord in one click, or
+                    create an account with an email and password.
                   </span>
                 </li>
               </ul>
@@ -123,10 +124,11 @@ export default function LoginPage() {
                   <div className="login-card__head">
                     <span className="pixel-label text-ink-faint">Player login</span>
                     <h2 className="font-display text-ink text-2xl leading-tight font-extrabold">
-                      Choose a provider
+                      Sign in to your account
                     </h2>
                     <p className="text-ink-soft mt-1 text-sm leading-relaxed font-semibold">
-                      One click, no new password. You’ll come right back to the arcade.
+                      Use Google, Discord or your email and password. You’ll come right back to the
+                      arcade.
                     </p>
                   </div>
 
@@ -141,27 +143,37 @@ export default function LoginPage() {
                       Accounts are not connected on this deployment yet. Guests can still play and
                       keep local records in this browser.
                     </p>
+                  ) : providers === null ? (
+                    <div className="auth-card-loading" aria-busy="true">
+                      <span className="skeleton inline-block h-11 w-full" />
+                      <span className="skeleton mt-3 inline-block h-11 w-full" />
+                    </div>
                   ) : (
                     <>
-                      {providers === null ? (
-                        <div className="auth-card-loading" aria-busy="true">
-                          <span className="skeleton inline-block h-11 w-full" />
-                          <span className="skeleton mt-3 inline-block h-11 w-full" />
-                        </div>
-                      ) : (
+                      {(providers.providers.google || providers.providers.discord) && (
                         <SocialAuthButtons
                           providers={providers.providers}
                           callbackURL={next}
                           errorCallbackURL={`/login?next=${encodeURIComponent(next)}&error=oauth`}
                         />
                       )}
+                      {providers.emailPassword && (
+                        <>
+                          {(providers.providers.google || providers.providers.discord) && (
+                            <div className="auth-divider">
+                              <span>or use email</span>
+                            </div>
+                          )}
+                          <EmailPasswordForm next={next} />
+                        </>
+                      )}
                     </>
                   )}
 
                   <p className="login-card__fine">
                     <GoogleLogoIcon size={14} weight="bold" aria-hidden="true" />
-                    Google and Discord are used only to verify who you are. Your email is never
-                    shown on the leaderboard.
+                    Google, Discord and email are only used to verify who you are. Your email is
+                    never shown on the leaderboard.
                   </p>
                 </>
               )}

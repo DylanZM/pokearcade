@@ -14,14 +14,14 @@ Seven fast, fan-made Pokémon mini-games — built with Astro, React, Tailwind C
 6. **Pokédoku** — fill a 3×3 grid so every pick fits both its row and column clue.
 7. **Poké Dive** — one run per local day. Answer seven prompts with any Pokémon that fits; typos within a letter or two are forgiven, and rarer picks take your sub deeper.
 
-Every game draws from the same local Pokédex snapshot: **1,214 entries** — all 1,025 base species plus 189 alternate forms (97 Mega Evolutions, 34 Gigantamax forms and 58 regional forms). Every game runs client-side and works without an account. Guest records stay in `localStorage`; signing in with Google or Discord lets you keep one best score per game on the global leaderboard and sync the records saved in your browser.
+Every game draws from the same local Pokédex snapshot: **1,214 entries** — all 1,025 base species plus 189 alternate forms (97 Mega Evolutions, 34 Gigantamax forms and 58 regional forms). Every game runs client-side and works without an account. Guest records stay in `localStorage`; signing in with Google, Discord or email + password lets you keep one best score per game on the global leaderboard and sync the records saved in your browser.
 
 ## Pages
 
 - `/` — Home: an editorial overview, the arcade pass with today’s Poké Dive status, a compact cabinet index and a pointer to the record book.
 - `/games` — Games hub with a daily Poké Dive marquee and seven illustrated cabinet cards.
 - `/leaderboard` — Global leaderboard: one scoreboard table with a game switcher for all seven cabinets. Shows the top 100 registered players per game, your own rank, and a prompt to sync local records when signed in. Guests can browse every table.
-- `/login` — Optional sign-in with Google or Discord (OAuth only, no passwords).
+- `/login` — Optional sign-in with Google, Discord or email + password.
 - `/account` — Your player card: display name, local records with a sync button, and your rank on each cabinet.
 - `/games/<slug>` — Each individual game, all sharing the same arcade interface.
 
@@ -35,7 +35,7 @@ The light/dark theme toggle follows `prefers-color-scheme` until you pick a side
 - [Phosphor Icons](https://phosphoricons.com)
 - [Fontsource](https://fontsource.org) variable fonts (Baloo 2, Nunito Sans, Pixelify Sans)
 - TypeScript and Bun for tooling and tests
-- [Better Auth](https://www.better-auth.com) for OAuth sessions (Google + Discord)
+- [Better Auth](https://www.better-auth.com) for OAuth (Google + Discord) and email/password sessions
 - [Neon Postgres](https://neon.tech) (via `pg`) for registered players and scores
 - [Vercel](https://vercel.com) adapter for hosting the static site plus API routes
 
@@ -58,7 +58,7 @@ The games work out of the box with no environment variables: without a database,
    - `DATABASE_URL` — a Postgres connection string (Neon serverless Postgres works well with Vercel functions; use the pooled URL).
    - `BETTER_AUTH_SECRET` — generate with `openssl rand -base64 32`.
    - `BETTER_AUTH_URL` — the public origin (`http://localhost:4321` locally, your Vercel URL in production).
-   - `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` and/or `DISCORD_CLIENT_ID` / `DISCORD_CLIENT_SECRET`.
+   - `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` and/or `DISCORD_CLIENT_ID` / `DISCORD_CLIENT_SECRET` — optional. Email + password sign-in is enabled as soon as `DATABASE_URL` and `BETTER_AUTH_SECRET` are set.
 2. Create the tables (Better Auth tables + `scores`):
 
    ```bash
@@ -66,7 +66,7 @@ The games work out of the box with no environment variables: without a database,
    ```
 
    The migration is idempotent and creates the schema in `db/schema.sql`.
-3. Register the OAuth callback URLs with each provider:
+3. Register the OAuth callback URLs for the providers you enable (skip if using only email + password):
    - Google: `{BETTER_AUTH_URL}/api/auth/callback/google`
    - Discord: `{BETTER_AUTH_URL}/api/auth/callback/discord`
 
@@ -106,7 +106,7 @@ scripts/
 src/
   app/                  Router shell, Home, Games hub, Global leaderboard, Login, Account, game metadata
   components/
-    auth/               Social sign-in buttons, score-sync bridge
+    auth/               Social + email/password auth forms, score-sync bridge
     games/              One folder per game with logic, tests and UI
     site/               Header, fullscreen menu, theme toggle, game top bar
     ui/                 Shared Sprite, Tooltip, TypeBadge, LoadError

@@ -12,6 +12,7 @@ import {
 } from '@phosphor-icons/react';
 import SiteHeader from '@/components/site/SiteHeader';
 import SocialAuthButtons, { useAuthProviders } from '@/components/auth/SocialAuthButtons';
+import EmailPasswordForm from '@/components/auth/EmailPasswordForm';
 import { GAMES, type GameSlug } from '@/app/games';
 import { RECORD_META, formatRecordValue } from '@/app/gameScores';
 import { useLocalScores } from '@/app/useLocalScores';
@@ -33,6 +34,7 @@ type SyncStatus =
   | { kind: 'error'; message: string };
 
 function AccountGate({ providersReady }: { providersReady: ReturnType<typeof useAuthProviders> }) {
+  const hasSocial = Boolean(providersReady?.providers.google || providersReady?.providers.discord);
   return (
     <section className="account-card account-gate animate-fade-up">
       <span className="auth-avatar auth-avatar--lg" aria-hidden="true">
@@ -51,12 +53,31 @@ function AccountGate({ providersReady }: { providersReady: ReturnType<typeof use
             <span className="skeleton inline-block h-11 w-full" />
             <span className="skeleton mt-3 inline-block h-11 w-full" />
           </div>
+        ) : !providersReady.configured ? (
+          <p className="auth-note auth-note--warn" role="status">
+            Accounts are not connected on this deployment yet. Guests can still play and keep local
+            records in this browser.
+          </p>
         ) : (
-          <SocialAuthButtons
-            providers={providersReady.providers}
-            callbackURL="/account"
-            errorCallbackURL="/login?next=%2Faccount&error=oauth"
-          />
+          <>
+            {hasSocial && (
+              <SocialAuthButtons
+                providers={providersReady.providers}
+                callbackURL="/account"
+                errorCallbackURL="/login?next=%2Faccount&error=oauth"
+              />
+            )}
+            {providersReady.emailPassword && (
+              <>
+                {hasSocial && (
+                  <div className="auth-divider">
+                    <span>or use email</span>
+                  </div>
+                )}
+                <EmailPasswordForm next="/account" />
+              </>
+            )}
+          </>
         )}
       </div>
       <Link to="/leaderboard" className="btn bg-surface mt-5">

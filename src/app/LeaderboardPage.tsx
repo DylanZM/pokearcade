@@ -337,24 +337,40 @@ export default function LeaderboardPage() {
                       </div>
                     </div>
                     <p className="leader-account-card__copy">
-                      Local records stay in this browser. Sign in with Google or Discord to post
-                      your best runs and appear in the table.
+                      Local records stay in this browser. Sign in with Google, Discord or email to
+                      post your best runs and appear in the table.
                     </p>
                     {providers === null ? (
                       <div className="auth-card-loading" aria-busy="true">
                         <span className="skeleton inline-block h-10 w-full" />
                       </div>
-                    ) : providers.configured && hasProvider(providers.providers) ? (
-                      <SocialAuthButtons
-                        providers={providers.providers}
-                        callbackURL={boardPath}
-                        errorCallbackURL={`/login?next=${encodeURIComponent(boardPath)}&error=oauth`}
-                        compact
-                        labels={{
-                          google: 'Sign in with Google',
-                          discord: 'Sign in with Discord',
-                        }}
-                      />
+                    ) : providers.configured &&
+                      (hasProvider(providers.providers) || providers.emailPassword) ? (
+                      <>
+                        {hasProvider(providers.providers) && (
+                          <SocialAuthButtons
+                            providers={providers.providers}
+                            callbackURL={boardPath}
+                            errorCallbackURL={`/login?next=${encodeURIComponent(boardPath)}&error=oauth`}
+                            compact
+                            labels={{
+                              google: 'Sign in with Google',
+                              discord: 'Sign in with Discord',
+                            }}
+                          />
+                        )}
+                        {providers.emailPassword && (
+                          <Link
+                            to={`/login?next=${encodeURIComponent(boardPath)}`}
+                            className="leader-account-card__email-link"
+                          >
+                            {hasProvider(providers.providers)
+                              ? 'Or sign in with email'
+                              : 'Sign in with email'}
+                            <ArrowRightIcon size={14} weight="bold" aria-hidden="true" />
+                          </Link>
+                        )}
+                      </>
                     ) : (
                       <Link to="/login" className="btn btn-sun btn-sm leader-account-card__cta">
                         Sign in

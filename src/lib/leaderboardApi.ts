@@ -29,6 +29,7 @@ export interface AuthProvidersResponse {
     google: boolean;
     discord: boolean;
   };
+  emailPassword: boolean;
 }
 
 export type ApiFailure = { ok: false; error: string; message?: string };
@@ -122,8 +123,13 @@ export async function fetchAuthProviders(signal?: AbortSignal): Promise<AuthProv
         google: providers.google === true,
         discord: providers.discord === true,
       },
+      emailPassword: data.emailPassword === true,
     };
   } catch {
-    return { configured: false, providers: { google: false, discord: false } };
+    return {
+      configured: false,
+      providers: { google: false, discord: false },
+      emailPassword: false,
+    };
   }
 }

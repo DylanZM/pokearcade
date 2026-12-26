@@ -85,6 +85,9 @@ function createAuth() {
     basePath: AUTH_BASE_PATH,
     trustedOrigins: trustedOrigins(),
     socialProviders: socialProviders(),
+    emailAndPassword: {
+      enabled: true,
+    },
     user: {
       modelName: 'user',
     },

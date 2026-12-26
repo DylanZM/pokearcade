@@ -9,5 +9,6 @@ export const GET: APIRoute = () => {
   return jsonResponse({
     configured,
     providers: configured ? providerAvailability() : { google: false, discord: false },
+    emailPassword: configured,
   });
 };
