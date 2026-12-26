@@ -3,7 +3,6 @@ import {
   ArrowClockwiseIcon,
   ArrowRightIcon,
   CheckCircleIcon,
-  ClockIcon,
   FlagIcon,
   HeartIcon,
   LightningIcon,
@@ -21,18 +20,12 @@ import Sprite from '@/components/ui/Sprite';
 import { pokemonNumber, type Pokemon } from '@/lib/pokemon';
 import { STORAGE_KEYS, readBest, saveBest } from '@/lib/storage';
 import { usePokedex } from '@/lib/usePokedex';
-import RoundTimer from './RoundTimer';
 import {
   IMPOSTOR_CONFIG,
   pickPuzzle,
   type ImpostorPuzzle,
   type ImpostorRuleId,
 } from './logic';
-
-const FEEDBACK_MS = {
-  correct: 1500,
-  wrong: 3200,
-} as const;
 
 const KEY_HINTS = ['1', '2', '3', '4'] as const;
 
@@ -92,17 +85,7 @@ export default function Impostor() {
     ruleId: null,
     signature: null,
   });
-  const advanceTimerRef = useRef<number | null>(null);
   const resultHeadingRef = useRef<HTMLHeadingElement>(null);
-
-  const clearAdvanceTimer = useCallback(() => {
-    if (advanceTimerRef.current !== null) {
-      window.clearTimeout(advanceTimerRef.current);
-      advanceTimerRef.current = null;
-    }
-  }, []);
-
-  useEffect(() => clearAdvanceTimer, [clearAdvanceTimer]);
 
   useEffect(() => {
     if (state.status === 'ready' && phase === 'setup') {
@@ -131,7 +114,6 @@ export default function Impostor() {
 
   const finishRun = useCallback(
     (reason: FinishReason, finalStreak: number) => {
-      clearAdvanceTimer();
       const key = STORAGE_KEYS.impostor;
       const newRecord = saveBest(key, finalStreak);
       const nextBest = Math.max(readBest(key), finalStreak);
@@ -141,35 +123,22 @@ export default function Impostor() {
       setPuzzle(null);
       setPhase('gameover');
     },
-    [clearAdvanceTimer],
+    [],
   );
 
   const proceed = useCallback(
     (nextLives: number, nextStreak: number) => {
-      clearAdvanceTimer();
       if (nextLives <= 0) {
         finishRun('out-of-lives', nextStreak);
         return;
       }
       spawnPuzzle();
     },
-    [clearAdvanceTimer, finishRun, spawnPuzzle],
-  );
-
-  const scheduleProceed = useCallback(
-    (delay: number, nextLives: number, nextStreak: number) => {
-      clearAdvanceTimer();
-      advanceTimerRef.current = window.setTimeout(() => {
-        advanceTimerRef.current = null;
-        proceed(nextLives, nextStreak);
-      }, delay);
-    },
-    [clearAdvanceTimer, proceed],
+    [finishRun, spawnPuzzle],
   );
 
   const beginRun = useCallback(() => {
     if (!pool) return;
-    clearAdvanceTimer();
     previousRef.current = { ruleId: null, signature: null };
     const first = pickPuzzle(pool);
     previousRef.current = { ruleId: first.rule.id, signature: first.signature };
@@ -182,33 +151,21 @@ export default function Impostor() {
     setRoundNumber(1);
     setRoundKey((current) => current + 1);
     setPhase('playing');
-  }, [clearAdvanceTimer, pool]);
-
-  const handleTimeout = useCallback(() => {
-    if (phase !== 'playing' || feedback !== null || !puzzle) return;
-    const nextLives = lives - 1;
-    setLives(nextLives);
-    setFeedback({ chosenId: null, correct: false, timedOut: true });
-    scheduleProceed(FEEDBACK_MS.wrong, nextLives, streak);
-  }, [feedback, lives, phase, puzzle, scheduleProceed, streak]);
+  }, [pool]);
 
   const handleChoice = useCallback(
     (pokemon: Pokemon) => {
       if (phase !== 'playing' || feedback !== null || !puzzle) return;
       const correct = pokemon.id === puzzle.impostorId;
       if (correct) {
-        const nextStreak = streak + 1;
-        setStreak(nextStreak);
+        setStreak(streak + 1);
         setFeedback({ chosenId: pokemon.id, correct: true, timedOut: false });
-        scheduleProceed(FEEDBACK_MS.correct, lives, nextStreak);
       } else {
-        const nextLives = lives - 1;
-        setLives(nextLives);
+        setLives(lives - 1);
         setFeedback({ chosenId: pokemon.id, correct: false, timedOut: false });
-        scheduleProceed(FEEDBACK_MS.wrong, nextLives, streak);
       }
     },
-    [feedback, lives, phase, puzzle, scheduleProceed, streak],
+    [feedback, lives, phase, puzzle, streak],
   );
 
   const handleNextNow = useCallback(() => {
@@ -267,7 +224,7 @@ export default function Impostor() {
         kicker="Odd one out"
         title="The Impostor"
         titleId="impostor-title"
-        description="Four Pokémon step into the lineup. Three share a rule and one breaks it — name the impostor before the clock runs out."
+        description="Four Pokémon step into the lineup. Three share a rule and one breaks it — name the impostor."
       />
 
       {state.status === 'loading' && <ImpostorSkeleton />}
@@ -289,10 +246,6 @@ export default function Impostor() {
             {
               icon: <HeartIcon size={16} weight="fill" className="text-brand" aria-hidden="true" />,
               label: `${IMPOSTOR_CONFIG.lives} lives`,
-            },
-            {
-              icon: <ClockIcon size={16} weight="bold" aria-hidden="true" />,
-              label: `${IMPOSTOR_CONFIG.roundMs / 1000} seconds per round`,
             },
             {
               icon: <LightningIcon size={16} weight="bold" aria-hidden="true" />,
@@ -329,14 +282,6 @@ export default function Impostor() {
                   <FlagIcon size={15} weight="bold" aria-hidden="true" />
                   End run
                 </button>
-              }
-              timer={
-                <RoundTimer
-                  durationMs={IMPOSTOR_CONFIG.roundMs}
-                  running={phase === 'playing' && feedback === null}
-                  resetKey={roundKey}
-                  onExpire={handleTimeout}
-                />
               }
             >
               <HudStat label="Round">{roundNumber}</HudStat>
@@ -479,21 +424,15 @@ export default function Impostor() {
                             feedback.correct ? 'text-ink' : 'text-danger'
                           }`}
                         >
-                          {feedback.correct
-                            ? 'Correct!'
-                            : feedback.timedOut
-                              ? 'Time’s up!'
-                              : 'Not quite.'}
+                          {feedback.correct ? 'Correct!' : 'Not quite.'}
                         </p>
                         <p className="mt-0.5 text-sm font-semibold leading-snug text-ink-soft">
                           <span className="font-bold text-ink">
                             The rule: {puzzle.rule.label}.
                           </span>{' '}
-                          {feedback.timedOut
-                            ? 'The clock ran out. '
-                            : !feedback.correct && chosenPokemon
-                              ? `You picked ${chosenPokemon.name}. `
-                              : ''}
+                          {!feedback.correct && chosenPokemon
+                            ? `You picked ${chosenPokemon.name}. `
+                            : ''}
                           {puzzle.explanation}
                         </p>
                       </div>
