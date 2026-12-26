@@ -19,9 +19,7 @@ export default function ThemeToggle({
   }, []);
 
   const toggle = () => {
-    const next: Theme = document.documentElement.classList.contains('dark')
-      ? 'light'
-      : 'dark';
+    const next: Theme = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
     document.documentElement.classList.toggle('dark', next === 'dark');
     try {
       window.localStorage.setItem(THEME_KEY, next);
@@ -39,10 +37,20 @@ export default function ThemeToggle({
         type="button"
         onClick={toggle}
         aria-label={label}
-        className={`inline-flex size-11 items-center justify-center rounded-[0.85rem] border-2 border-line bg-surface text-ink shadow-hard-sm transition-[transform,box-shadow,background-color] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-surface-2 hover:shadow-hard active:translate-x-0.5 active:translate-y-0.5 active:shadow-none ${className}`}
+        className={`border-line bg-surface text-ink shadow-hard-sm hover:bg-surface-2 hover:shadow-hard relative inline-flex size-11 items-center justify-center rounded-[0.85rem] border-2 transition-[transform,box-shadow,background-color] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none ${className}`}
       >
-        <SunIcon size={19} weight="bold" className="hidden dark:block" aria-hidden="true" />
-        <MoonIcon size={19} weight="bold" className="block dark:hidden" aria-hidden="true" />
+        <SunIcon
+          size={19}
+          weight="bold"
+          aria-hidden="true"
+          className="absolute scale-50 rotate-90 opacity-0 transition-[transform,opacity] duration-300 dark:scale-100 dark:rotate-0 dark:opacity-100"
+        />
+        <MoonIcon
+          size={19}
+          weight="bold"
+          aria-hidden="true"
+          className="absolute scale-100 rotate-0 opacity-100 transition-[transform,opacity] duration-300 dark:scale-50 dark:-rotate-90 dark:opacity-0"
+        />
       </button>
     </Tooltip>
   );

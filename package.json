@@ -9,7 +9,6 @@
     "preview": "astro preview",
     "check": "astro check",
     "test": "bun test",
-    "test:e2e": "bun run scripts/smoke.ts",
     "sync:data": "bun run scripts/sync-pokeapi.ts",
     "db:migrate": "bun run scripts/migrate.ts"
   },

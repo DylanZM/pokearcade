@@ -61,8 +61,8 @@ function AccountGate({ providersReady }: { providersReady: ReturnType<typeof use
           </div>
         ) : !providersReady.configured ? (
           <p className="auth-note auth-note--warn" role="status">
-            Accounts are not connected on this deployment yet. Guests can still play and keep local
-            records in this browser.
+            Accounts are unavailable right now. Guests can still play and keep records in this
+            browser.
           </p>
         ) : (
           <>
@@ -387,7 +387,7 @@ export default function AccountPage() {
                   </div>
                   <p className="text-ink-soft mt-2 text-sm leading-relaxed">
                     Guest runs stay in this browser. Sync them once to send each personal best to
-                    your account — the server keeps the higher value.
+                    your account — the higher value is kept.
                   </p>
 
                   {localRows === null ? (

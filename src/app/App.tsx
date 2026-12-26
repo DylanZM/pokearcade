@@ -12,13 +12,23 @@ import { gameMeta, type GameSlug } from './games';
 import { PageTransitionProvider } from './pageTransition';
 import { useLaunchNavigation } from './useLaunchNavigation';
 
-const HigherLower = lazy(() => import('@/components/games/higher-or-lower/HigherLower'));
-const WhoIsThat = lazy(() => import('@/components/games/whos-that-pokemon/WhoIsThat'));
-const Impostor = lazy(() => import('@/components/games/impostor/Impostor'));
-const TypeQuiz = lazy(() => import('@/components/games/type-quiz/TypeQuiz'));
-const StatStack = lazy(() => import('@/components/games/stat-stack/StatStack'));
-const Pokedoku = lazy(() => import('@/components/games/pokedoku/Pokedoku'));
-const PokeDive = lazy(() => import('@/components/games/poke-dive/PokeDive'));
+const gameImports = {
+  'higher-or-lower': () => import('@/components/games/higher-or-lower/HigherLower'),
+  'whos-that-pokemon': () => import('@/components/games/whos-that-pokemon/WhoIsThat'),
+  impostor: () => import('@/components/games/impostor/Impostor'),
+  'type-quiz': () => import('@/components/games/type-quiz/TypeQuiz'),
+  'stat-stack': () => import('@/components/games/stat-stack/StatStack'),
+  pokedoku: () => import('@/components/games/pokedoku/Pokedoku'),
+  'poke-dive': () => import('@/components/games/poke-dive/PokeDive'),
+} as const;
+
+const HigherLower = lazy(gameImports['higher-or-lower']);
+const WhoIsThat = lazy(gameImports['whos-that-pokemon']);
+const Impostor = lazy(gameImports.impostor);
+const TypeQuiz = lazy(gameImports['type-quiz']);
+const StatStack = lazy(gameImports['stat-stack']);
+const Pokedoku = lazy(gameImports.pokedoku);
+const PokeDive = lazy(gameImports['poke-dive']);
 
 function usePageTitle(title: string) {
   useEffect(() => {
@@ -46,7 +56,7 @@ function GameRoute({
           <Suspense
             fallback={
               <div
-                className="mx-auto w-full max-w-[1080px] px-5 pb-16 pt-8 sm:px-8 sm:pt-10"
+                className="mx-auto w-full max-w-[1080px] px-5 pt-8 pb-16 sm:px-8 sm:pt-10"
                 aria-busy="true"
                 aria-label={`Loading ${title}`}
               >
@@ -72,29 +82,29 @@ function NotFound() {
       <SiteHeader />
       <main id="main" className="game-stage">
         <div className="mx-auto flex min-h-[calc(100dvh-68px)] max-w-[720px] flex-col items-center justify-center px-5 py-16 text-center">
-        <span className="chip border-line bg-sun text-sun-ink">404</span>
-        <h1 className="mt-4 font-display text-4xl font-extrabold leading-none tracking-tight text-ink sm:text-5xl">
-          This cabinet is empty.
-        </h1>
-        <p className="mt-3 max-w-md text-[15px] leading-relaxed text-ink-soft">
-          That route does not match any game. Head back to the arcade and pick another cabinet.
-        </p>
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-          <Link
-            to="/games"
-            onClick={(event) => launch(event, '/games', 'notfound-games')}
-            className={`btn btn-primary ${launching === 'notfound-games' ? 'is-launching' : ''}`}
-          >
-            Browse all games
-          </Link>
-          <Link
-            to="/"
-            onClick={(event) => launch(event, '/', 'notfound-home')}
-            className={`btn bg-surface ${launching === 'notfound-home' ? 'is-launching' : ''}`}
-          >
-            Back to home
-          </Link>
-        </div>
+          <span className="chip border-line bg-sun text-sun-ink">404</span>
+          <h1 className="font-display text-ink mt-4 text-4xl leading-none font-extrabold tracking-tight sm:text-5xl">
+            This cabinet is empty.
+          </h1>
+          <p className="text-ink-soft mt-3 max-w-md text-[15px] leading-relaxed">
+            That route does not match any game. Head back to the arcade and pick another cabinet.
+          </p>
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <Link
+              to="/games"
+              onClick={(event) => launch(event, '/games', 'notfound-games')}
+              className={`btn btn-primary ${launching === 'notfound-games' ? 'is-launching' : ''}`}
+            >
+              Browse all games
+            </Link>
+            <Link
+              to="/"
+              onClick={(event) => launch(event, '/', 'notfound-home')}
+              className={`btn bg-surface ${launching === 'notfound-home' ? 'is-launching' : ''}`}
+            >
+              Back to home
+            </Link>
+          </div>
         </div>
       </main>
     </>
@@ -133,15 +143,10 @@ export default function App() {
   useEffect(() => {
     void loadPokedex().catch(() => {});
     void loadDexEntries().catch(() => {});
-    const idle = window.requestIdleCallback ?? ((callback: () => void) => window.setTimeout(callback, 1200));
+    const idle =
+      window.requestIdleCallback ?? ((callback: () => void) => window.setTimeout(callback, 1200));
     const handle = idle(() => {
-      void import('@/components/games/higher-or-lower/HigherLower');
-      void import('@/components/games/whos-that-pokemon/WhoIsThat');
-      void import('@/components/games/impostor/Impostor');
-      void import('@/components/games/type-quiz/TypeQuiz');
-      void import('@/components/games/stat-stack/StatStack');
-      void import('@/components/games/pokedoku/Pokedoku');
-      void import('@/components/games/poke-dive/PokeDive');
+      for (const loadGame of Object.values(gameImports)) void loadGame();
     });
     return () => {
       if (window.cancelIdleCallback) window.cancelIdleCallback(handle);
@@ -155,68 +160,68 @@ export default function App() {
       <ScoreSyncBridge />
       <PageTransitionProvider>
         <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/games" element={<GamesPage />} />
-        <Route path="/leaderboard" element={<LeaderboardPage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/account" element={<AccountPage />} />
-        <Route
-          path="/games/higher-or-lower"
-          element={
-            <GameRoute title="Higher or Lower" slug="higher-or-lower">
-              <HigherLower />
-            </GameRoute>
-          }
-        />
-        <Route
-          path="/games/whos-that-pokemon"
-          element={
-            <GameRoute title="Who’s That Pokémon?" slug="whos-that-pokemon">
-              <WhoIsThat />
-            </GameRoute>
-          }
-        />
-        <Route
-          path="/games/impostor"
-          element={
-            <GameRoute title="The Impostor" slug="impostor">
-              <Impostor />
-            </GameRoute>
-          }
-        />
-        <Route
-          path="/games/type-quiz"
-          element={
-            <GameRoute title="Type Quiz" slug="type-quiz">
-              <TypeQuiz />
-            </GameRoute>
-          }
-        />
-        <Route
-          path="/games/stat-stack"
-          element={
-            <GameRoute title="Stat Stack" slug="stat-stack">
-              <StatStack />
-            </GameRoute>
-          }
-        />
-        <Route
-          path="/games/pokedoku"
-          element={
-            <GameRoute title="Pokédoku" slug="pokedoku">
-              <Pokedoku />
-            </GameRoute>
-          }
-        />
-        <Route
-          path="/games/poke-dive"
-          element={
-            <GameRoute title="Poké Dive" slug="poke-dive">
-              <PokeDive />
-            </GameRoute>
-          }
-        />
-        <Route path="*" element={<NotFound />} />
+          <Route path="/" element={<HomePage />} />
+          <Route path="/games" element={<GamesPage />} />
+          <Route path="/leaderboard" element={<LeaderboardPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/account" element={<AccountPage />} />
+          <Route
+            path="/games/higher-or-lower"
+            element={
+              <GameRoute title="Higher or Lower" slug="higher-or-lower">
+                <HigherLower />
+              </GameRoute>
+            }
+          />
+          <Route
+            path="/games/whos-that-pokemon"
+            element={
+              <GameRoute title="Who’s That Pokémon?" slug="whos-that-pokemon">
+                <WhoIsThat />
+              </GameRoute>
+            }
+          />
+          <Route
+            path="/games/impostor"
+            element={
+              <GameRoute title="The Impostor" slug="impostor">
+                <Impostor />
+              </GameRoute>
+            }
+          />
+          <Route
+            path="/games/type-quiz"
+            element={
+              <GameRoute title="Type Quiz" slug="type-quiz">
+                <TypeQuiz />
+              </GameRoute>
+            }
+          />
+          <Route
+            path="/games/stat-stack"
+            element={
+              <GameRoute title="Stat Stack" slug="stat-stack">
+                <StatStack />
+              </GameRoute>
+            }
+          />
+          <Route
+            path="/games/pokedoku"
+            element={
+              <GameRoute title="Pokédoku" slug="pokedoku">
+                <Pokedoku />
+              </GameRoute>
+            }
+          />
+          <Route
+            path="/games/poke-dive"
+            element={
+              <GameRoute title="Poké Dive" slug="poke-dive">
+                <PokeDive />
+              </GameRoute>
+            }
+          />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </PageTransitionProvider>
     </BrowserRouter>

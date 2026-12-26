@@ -49,7 +49,7 @@ export async function fetchLeaderboard(
 ): Promise<LeaderboardResult> {
   const [entriesResult, totalResult] = await Promise.all([
     pool.query<EntryRow>(
-      `select s.user_id as "userId",
+      `select s.user_id::text as "userId",
               u."name" as name,
               s.value,
               row_number() over (

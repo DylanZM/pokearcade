@@ -108,6 +108,12 @@ function createAuth() {
     basePath: AUTH_BASE_PATH,
     trustedOrigins: trustedOrigins(),
     socialProviders: socialProviders(),
+    advanced: {
+      database: {
+        // Sequential integer primary keys (1, 2, 3…) for every auth table.
+        generateId: 'serial',
+      },
+    },
     emailAndPassword: {
       enabled: true,
     },

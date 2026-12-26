@@ -79,8 +79,8 @@ export default function SocialAuthButtons({
   if (available.length === 0 && disabled.length === 0) {
     return (
       <p className="auth-note auth-note--warn">
-        No sign-in providers are configured on this deployment yet. Add Google or Discord
-        credentials to enable accounts.
+        Sign-in options are unavailable right now. Guests can still play and keep records in this
+        browser.
       </p>
     );
   }

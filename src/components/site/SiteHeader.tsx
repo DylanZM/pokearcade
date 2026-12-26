@@ -122,17 +122,19 @@ export default function SiteHeader() {
                 </Tooltip>
               </span>
             )}
-            <Tooltip content="GitHub" side="bottom" align="end">
-              <a
-                href={GITHUB_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="GitHub"
-                className="border-line bg-surface text-ink shadow-hard-sm hover:bg-surface-2 hover:shadow-hard hidden size-11 items-center justify-center rounded-[0.85rem] border-2 transition-[transform,box-shadow,background-color] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none sm:inline-flex"
-              >
-                <GithubLogoIcon size={20} weight="bold" aria-hidden="true" />
-              </a>
-            </Tooltip>
+            <span className="hidden sm:inline-flex">
+              <Tooltip content="GitHub" side="bottom" align="end">
+                <a
+                  href={GITHUB_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="GitHub"
+                  className="border-line bg-surface text-ink shadow-hard-sm hover:bg-surface-2 hover:shadow-hard inline-flex size-11 items-center justify-center rounded-[0.85rem] border-2 transition-[transform,box-shadow,background-color] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+                >
+                  <GithubLogoIcon size={20} weight="bold" aria-hidden="true" />
+                </a>
+              </Tooltip>
+            </span>
             <button
               type="button"
               onClick={toggleMenu}

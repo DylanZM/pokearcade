@@ -119,7 +119,7 @@ export default function EmailPasswordForm({ next = '/leaderboard' }: EmailPasswo
 
       <form className="email-auth__form" onSubmit={handleSubmit} noValidate>
         {mode === 'signup' && (
-          <div className="email-auth__field">
+          <div className="email-auth__field animate-fade-up">
             <label htmlFor={nameId} className="pixel-label text-ink-faint">
               Leaderboard name
             </label>
@@ -190,7 +190,11 @@ export default function EmailPasswordForm({ next = '/leaderboard' }: EmailPasswo
         </div>
 
         {error && (
-          <p id={errorId} className="auth-note auth-note--error email-auth__error" role="alert">
+          <p
+            id={errorId}
+            className="auth-note auth-note--error email-auth__error animate-fade-up"
+            role="alert"
+          >
             {error}
           </p>
         )}

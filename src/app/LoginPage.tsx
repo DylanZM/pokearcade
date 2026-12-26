@@ -134,8 +134,7 @@ export default function LoginPage() {
                       Sign in to your account
                     </h2>
                     <p className="text-ink-soft mt-1 text-sm leading-relaxed font-semibold">
-                      Use Google, Discord or your email and password. You’ll come right back to the
-                      arcade.
+                      Use Google or your email and password. You’ll come right back to the arcade.
                     </p>
                   </div>
 
@@ -147,8 +146,8 @@ export default function LoginPage() {
 
                   {providers && !providers.configured ? (
                     <p className="auth-note auth-note--warn" role="status">
-                      Accounts are not connected on this deployment yet. Guests can still play and
-                      keep local records in this browser.
+                      Accounts are unavailable right now. Guests can still play and keep records in
+                      this browser.
                     </p>
                   ) : providers === null ? (
                     <div className="auth-card-loading" aria-busy="true">
@@ -180,8 +179,8 @@ export default function LoginPage() {
 
                   <p className="login-card__fine">
                     <GoogleLogoIcon size={14} weight="bold" aria-hidden="true" />
-                    Google, Discord and email are only used to verify who you are. Your email is
-                    never shown on the leaderboard.
+                    Google and email are only used to verify who you are. Your email is never shown
+                    on the leaderboard.
                   </p>
                 </>
               )}

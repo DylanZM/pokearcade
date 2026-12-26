@@ -36,7 +36,7 @@ const HOME_FAQ = [
   {
     question: 'Do I need an account?',
     answer:
-      'No — sign-up is optional. Every game works as a guest, and your personal bests and top-five runs stay in this browser. Sign in with Google, Discord or email only if you want to post best runs to the global leaderboard and sync them across devices.',
+      'No — sign-up is optional. Every game works as a guest, and your personal bests and top-five runs stay in this browser. Sign in with Google or email only if you want to post best runs to the global leaderboard and sync them across devices.',
     theme: 'wit',
   },
   {

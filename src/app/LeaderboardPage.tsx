@@ -149,7 +149,7 @@ export default function LeaderboardPage() {
         if (controller.signal.aborted) return;
         const message =
           error instanceof Error && error.message === 'database_unavailable'
-            ? 'The global leaderboard database is not responding right now.'
+            ? 'The global leaderboard is not responding right now.'
             : 'Could not load the global leaderboard. Check your connection and try again.';
         setBoard({ status: 'error', message });
       });
@@ -337,8 +337,8 @@ export default function LeaderboardPage() {
                       </div>
                     </div>
                     <p className="leader-account-card__copy">
-                      Local records stay in this browser. Sign in with Google, Discord or email to
-                      post your best runs and appear in the table.
+                      Local records stay in this browser. Sign in with Google or email to post your
+                      best runs and appear in the table.
                     </p>
                     {providers === null ? (
                       <div className="auth-card-loading" aria-busy="true">
@@ -355,7 +355,6 @@ export default function LeaderboardPage() {
                             compact
                             labels={{
                               google: 'Sign in with Google',
-                              discord: 'Sign in with Discord',
                             }}
                           />
                         )}
@@ -385,8 +384,12 @@ export default function LeaderboardPage() {
         </section>
 
         <section className="leaderboard-board" aria-labelledby="leaderboard-title">
+          {/* Scoreboard enters after the hero; its rows stagger in as data arrives. */}
           <div className="mx-auto max-w-[1180px] px-5 pb-12 sm:px-8 lg:pb-16">
-            <div className={`scoreboard game-theme-${game.theme}`}>
+            <div
+              className={`scoreboard game-theme-${game.theme} animate-fade-up`}
+              style={{ animationDelay: '140ms' }}
+            >
               <div className="scoreboard__top">
                 <div className="scoreboard__heading">
                   <span className="pixel-label text-ink-faint">Choose a cabinet</span>
@@ -532,7 +535,7 @@ export default function LeaderboardPage() {
                         ? user
                           ? `Play ${game.title} to claim first place on the board.`
                           : `Be the first registered player to set a mark in ${game.title}.`
-                        : 'Add the database credentials and run the schema migration to open the global league.'}
+                        : 'The global leaderboard is unavailable right now. Check back soon.'}
                     </p>
                     {configured ? (
                       <Link

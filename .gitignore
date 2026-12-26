@@ -19,3 +19,9 @@ node_modules/
 *.log
 .DS_Store
 .neon
+
+# local tooling and scratch folders
+.freebuff/
+freebuff/
+scrits/
+scripts/
