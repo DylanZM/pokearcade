@@ -126,12 +126,11 @@ function createAuth() {
       customRules: {
         '/sign-in/email': { window: 60, max: 10 },
         '/sign-up/email': { window: 60, max: 8 },
-        '/link-social': { window: 60, max: 10 },
         '/sign-in/social': { window: 60, max: 20 },
         '/sign-out': { window: 60, max: 30 },
       },
     },
-    // The app only uses session, email/password, Google OAuth and link-social.
+    // The app only uses session, email/password and Google OAuth.
     // Close unused Better Auth endpoints so they cannot bypass profile checks.
     disabledPaths: [
       '/update-user',
@@ -186,9 +185,9 @@ function createAuth() {
     account: {
       modelName: 'account',
       accountLinking: {
-        enabled: true,
-        // Link Google only via the signed-in Account page, and only to the
-        // same verified email. Never link implicitly on a sign-in attempt.
+        // Google and email/password are separate sign-in methods.
+        // Never merge them into one account.
+        enabled: false,
         disableImplicitLinking: true,
         allowDifferentEmails: false,
       },

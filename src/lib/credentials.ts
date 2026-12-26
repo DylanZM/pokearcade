@@ -26,12 +26,12 @@ export function validateNewPassword(raw: unknown): string | null {
 export function credentialErrorMessage(code: string | undefined, mode: CredentialMode): string {
   switch (code) {
     case 'INVALID_EMAIL_OR_PASSWORD':
-      return 'That email and password combination is not right. Check your details and try again. If you joined with Google, sign in with Google and set a password in Account settings.';
+      return 'That email and password combination is not right. Check your details and try again. If you joined with Google, sign in with Google instead.';
     case 'INVALID_EMAIL':
       return EMAIL_HINT;
     case 'USER_ALREADY_EXISTS':
     case 'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL':
-      return 'An account with that email already exists. Sign in instead — if you joined with Google, sign in with Google and set a password in Account settings.';
+      return 'An account with that email already exists. Sign in instead — if you joined with Google, use Continue with Google.';
     case 'PASSWORD_TOO_SHORT':
       return `Your password is too short. ${PASSWORD_HINT}`;
     case 'PASSWORD_TOO_LONG':

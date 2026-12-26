@@ -17,8 +17,8 @@ Every game draws from the same curated Pokédex of **1,214 entries** — all 1,0
 ## Guest play and accounts
 
 - **Guests** can play every game and browse every leaderboard. Personal bests, top-five runs and the daily Poké Dive stay in the current browser.
-- **Accounts** are optional. Sign in with Google or an email and password to post one best score per game to the global leaderboard and sync your browser records to your account. You can connect Google and set a password so both methods open the same account. Discord sign-in is temporarily unavailable.
-- **Profile** — upload a square profile photo, choose your leaderboard name and manage your sign-in methods from your account page.
+- **Accounts** are optional. Sign in with Google or an email and password to post one best score per game to the global leaderboard and sync your browser records to your account. Discord sign-in is temporarily unavailable.
+- **Profile** — upload a square profile photo, choose your leaderboard name and sync your browser records from your account page.
 - **Global ranking** includes registered, signed-in players only — guests are never ranked. Each leaderboard shows the top 100 players for that game, with your own rank displayed below the table.
 - **Privacy** — your email address is never shown publicly.
 

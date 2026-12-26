@@ -39,22 +39,6 @@ export interface AuthProvidersResponse {
 
 export type ApiFailure = { ok: false; error: string; message?: string };
 
-export interface AccountSecurity {
-  hasPassword: boolean;
-  providers: string[];
-}
-
-export type AccountSecurityResult = { ok: true; security: AccountSecurity } | ApiFailure;
-
-function parseSecurity(data: Record<string, unknown>): AccountSecurity {
-  return {
-    hasPassword: data.hasPassword === true,
-    providers: Array.isArray(data.providers)
-      ? data.providers.filter((provider): provider is string => typeof provider === 'string')
-      : [],
-  };
-}
-
 async function readJson(response: Response): Promise<Record<string, unknown>> {
   try {
     const data: unknown = await response.json();
@@ -149,52 +133,6 @@ export async function updateProfileImage(
       };
     }
     return { ok: true, image: typeof data.image === 'string' ? data.image : null };
-  } catch {
-    return { ok: false, error: 'network_error', message: 'Could not reach the server. Try again.' };
-  }
-}
-
-export async function fetchAccountSecurity(signal?: AbortSignal): Promise<AccountSecurityResult> {
-  try {
-    const response = await fetch('/api/account/password', {
-      signal,
-      credentials: 'same-origin',
-      headers: { accept: 'application/json' },
-    });
-    const data = await readJson(response);
-    if (!response.ok) {
-      return {
-        ok: false,
-        error: typeof data.error === 'string' ? data.error : 'security_unavailable',
-        message: typeof data.message === 'string' ? data.message : undefined,
-      };
-    }
-    return { ok: true, security: parseSecurity(data) };
-  } catch {
-    return { ok: false, error: 'network_error', message: 'Could not reach the server. Try again.' };
-  }
-}
-
-export async function saveAccountPassword(input: {
-  newPassword: string;
-  currentPassword?: string;
-}): Promise<AccountSecurityResult> {
-  try {
-    const response = await fetch('/api/account/password', {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: { 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify(input),
-    });
-    const data = await readJson(response);
-    if (!response.ok) {
-      return {
-        ok: false,
-        error: typeof data.error === 'string' ? data.error : 'password_update_failed',
-        message: typeof data.message === 'string' ? data.message : undefined,
-      };
-    }
-    return { ok: true, security: parseSecurity(data) };
   } catch {
     return { ok: false, error: 'network_error', message: 'Could not reach the server. Try again.' };
   }
