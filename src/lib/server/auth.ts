@@ -36,7 +36,13 @@ function trustedOrigins(): string[] {
   return [...origins];
 }
 
-function socialProviders() {
+/**
+ * Social providers temporarily turned off on the site while their setup is
+ * finished. Credentials can stay in env; remove a name here to re-enable it.
+ */
+export const TEMPORARILY_DISABLED_SOCIAL_PROVIDERS: ReadonlySet<string> = new Set(['discord']);
+
+function configuredSocialProviders() {
   const providers: Record<string, { clientId: string; clientSecret: string }> = {};
 
   const googleClientId = readServerEnv('GOOGLE_CLIENT_ID');
@@ -60,6 +66,14 @@ function socialProviders() {
   return providers;
 }
 
+function socialProviders() {
+  const providers = configuredSocialProviders();
+  for (const name of TEMPORARILY_DISABLED_SOCIAL_PROVIDERS) {
+    delete providers[name];
+  }
+  return providers;
+}
+
 export function authSecret(): string | null {
   return readServerEnv('BETTER_AUTH_SECRET') ?? null;
 }
@@ -71,6 +85,15 @@ export function isAuthConfigured(): boolean {
 export function providerAvailability(): { google: boolean; discord: boolean } {
   const { google, discord } = socialProviders();
   return { google: Boolean(google), discord: Boolean(discord) };
+}
+
+/** Providers that have credentials but are temporarily turned off. */
+export function disabledProviderAvailability(): { google: boolean; discord: boolean } {
+  const configured = configuredSocialProviders();
+  return {
+    google: Boolean(configured.google) && TEMPORARILY_DISABLED_SOCIAL_PROVIDERS.has('google'),
+    discord: Boolean(configured.discord) && TEMPORARILY_DISABLED_SOCIAL_PROVIDERS.has('discord'),
+  };
 }
 
 const AUTH_KEY = Symbol.for('pokearcade.auth');

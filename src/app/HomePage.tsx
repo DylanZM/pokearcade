@@ -36,7 +36,7 @@ const HOME_FAQ = [
   {
     question: 'Do I need an account?',
     answer:
-      'No — sign-up is optional. Every game works as a guest, and your personal bests and top-five runs stay in this browser. Sign in with Google or Discord only if you want to post best runs to the global leaderboard and sync them across devices.',
+      'No — sign-up is optional. Every game works as a guest, and your personal bests and top-five runs stay in this browser. Sign in with Google, Discord or email only if you want to post best runs to the global leaderboard and sync them across devices.',
     theme: 'wit',
   },
   {
@@ -132,12 +132,12 @@ export default function HomePage() {
 
               <p className="home-copy">
                 Seven fast mini-games built on the full National Dex. Call higher or lower, read
-                silhouettes, spot the impostor, crack the type chart, stack stats, solve a 3×3
-                grid and dive into the trench once a day.
+                silhouettes, spot the impostor, crack the type chart, stack stats, solve a 3×3 grid
+                and dive into the trench once a day.
               </p>
               <p className="home-copy home-copy--small">
-                No sign-up, no downloads and no waiting room. Pick a game and play — every
-                personal best stays in this browser, and you can sign in later to join the global
+                No sign-up, no downloads and no waiting room. Pick a game and play — every personal
+                best stays in this browser, and you can sign in later to join the global
                 leaderboard.
               </p>
 
@@ -261,8 +261,7 @@ export default function HomePage() {
                       </span>
                     </span>
                     <span className="cabinet-row__desc home-band__desc">
-                      Seven cabinets, seven rhythms — open one to read the rules and start a
-                      round.
+                      Seven cabinets, seven rhythms — open one to read the rules and start a round.
                     </span>
                   </span>
                   <span className="cabinet-row__arrow" aria-hidden="true">
@@ -316,9 +315,7 @@ export default function HomePage() {
                     <TrophyIcon size={30} weight="bold" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="home-band__eyebrow pixel-label">
-                      Global leaderboard
-                    </span>
+                    <span className="home-band__eyebrow pixel-label">Global leaderboard</span>
                     <span className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
                       <span className="cabinet-row__title">Leaderboard</span>
                       <span className="cabinet-row__meta pixel-label">
@@ -328,8 +325,8 @@ export default function HomePage() {
                       </span>
                     </span>
                     <span className="cabinet-row__desc home-band__desc">
-                      Switch between all seven cabinets to see the best registered runs. Sign in
-                      to post your own bests and sync the records saved in this browser.
+                      Switch between all seven cabinets to see the best registered runs. Sign in to
+                      post your own bests and sync the records saved in this browser.
                     </span>
                   </span>
                   <span className="cabinet-row__arrow" aria-hidden="true">
@@ -462,7 +459,6 @@ export default function HomePage() {
                 Before you <mark>press start.</mark>
               </h2>
             </div>
-
           </div>
 
           <div className="home-faq__board animate-fade-up">

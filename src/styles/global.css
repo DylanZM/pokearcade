@@ -2345,6 +2345,23 @@
     box-shadow: none;
   }
 
+  .auth-provider-btn--disabled {
+    cursor: not-allowed;
+  }
+
+  .auth-provider-btn__tag {
+    margin-left: 0.1rem;
+    border: 2px solid currentColor;
+    border-radius: 999px;
+    padding: 0.14rem 0.4rem;
+    font-family: var(--font-pixel);
+    font-size: 0.56rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
   .auth-note {
     margin-top: 0.85rem;
     border: 2px dashed var(--line-soft);

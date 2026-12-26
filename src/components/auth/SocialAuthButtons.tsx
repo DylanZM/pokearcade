@@ -24,6 +24,7 @@ type Provider = 'google' | 'discord';
 
 interface SocialAuthButtonsProps {
   providers: AuthProvidersResponse['providers'];
+  disabledProviders?: AuthProvidersResponse['disabledProviders'];
   callbackURL?: string;
   errorCallbackURL?: string;
   compact?: boolean;
@@ -37,6 +38,7 @@ const DEFAULT_LABELS: Record<Provider, string> = {
 
 export default function SocialAuthButtons({
   providers,
+  disabledProviders,
   callbackURL = '/leaderboard',
   errorCallbackURL = '/login?error=oauth',
   compact = false,
@@ -48,6 +50,11 @@ export default function SocialAuthButtons({
   const available = (Object.keys(providers) as Provider[]).filter(
     (provider) => providers[provider],
   );
+  const disabled = disabledProviders
+    ? (Object.keys(disabledProviders) as Provider[]).filter(
+        (provider) => disabledProviders[provider] && !providers[provider],
+      )
+    : [];
 
   const start = async (provider: Provider) => {
     if (pending) return;
@@ -69,7 +76,7 @@ export default function SocialAuthButtons({
     }
   };
 
-  if (available.length === 0) {
+  if (available.length === 0 && disabled.length === 0) {
     return (
       <p className="auth-note auth-note--warn">
         No sign-in providers are configured on this deployment yet. Add Google or Discord
@@ -107,6 +114,28 @@ export default function SocialAuthButtons({
             )}
             <span>{busy ? 'Opening…' : label}</span>
             {!busy && <ArrowRightIcon size={15} weight="bold" aria-hidden="true" />}
+          </button>
+        );
+      })}
+      {disabled.map((provider) => {
+        const Icon = provider === 'google' ? GoogleLogoIcon : DiscordLogoIcon;
+        const label = labels?.[provider] ?? DEFAULT_LABELS[provider];
+        return (
+          <button
+            key={provider}
+            type="button"
+            disabled
+            aria-disabled="true"
+            title="Temporarily unavailable"
+            className={`btn auth-provider-btn auth-provider-btn--${provider} auth-provider-btn--disabled ${
+              compact ? 'btn-sm' : ''
+            }`}
+          >
+            <Icon size={18} weight="bold" aria-hidden="true" />
+            <span>{label}</span>
+            <span className="auth-provider-btn__tag" aria-hidden="true">
+              Soon
+            </span>
           </button>
         );
       })}

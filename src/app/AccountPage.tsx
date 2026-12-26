@@ -34,7 +34,13 @@ type SyncStatus =
   | { kind: 'error'; message: string };
 
 function AccountGate({ providersReady }: { providersReady: ReturnType<typeof useAuthProviders> }) {
-  const hasSocial = Boolean(providersReady?.providers.google || providersReady?.providers.discord);
+  const hasSocial = Boolean(
+    providersReady &&
+    (providersReady.providers.google ||
+      providersReady.providers.discord ||
+      providersReady.disabledProviders.google ||
+      providersReady.disabledProviders.discord),
+  );
   return (
     <section className="account-card account-gate animate-fade-up">
       <span className="auth-avatar auth-avatar--lg" aria-hidden="true">
@@ -63,6 +69,7 @@ function AccountGate({ providersReady }: { providersReady: ReturnType<typeof use
             {hasSocial && (
               <SocialAuthButtons
                 providers={providersReady.providers}
+                disabledProviders={providersReady.disabledProviders}
                 callbackURL="/account"
                 errorCallbackURL="/login?next=%2Faccount&error=oauth"
               />

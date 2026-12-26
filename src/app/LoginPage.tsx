@@ -31,6 +31,13 @@ export default function LoginPage() {
   const oauthError = searchParams.get('error');
   const providers = useAuthProviders();
   const { data: session, isPending } = authClient.useSession();
+  const hasSocialArea = Boolean(
+    providers &&
+    (providers.providers.google ||
+      providers.providers.discord ||
+      providers.disabledProviders.google ||
+      providers.disabledProviders.discord),
+  );
 
   return (
     <>
@@ -76,8 +83,8 @@ export default function LoginPage() {
                     <ShieldCheckIcon size={18} weight="bold" />
                   </span>
                   <span>
-                    <strong>Pick how you sign in.</strong> Use Google or Discord in one click, or
-                    create an account with an email and password.
+                    <strong>Pick how you sign in.</strong> Use Google in one click, or create an
+                    account with an email and password.
                   </span>
                 </li>
               </ul>
@@ -150,16 +157,17 @@ export default function LoginPage() {
                     </div>
                   ) : (
                     <>
-                      {(providers.providers.google || providers.providers.discord) && (
+                      {hasSocialArea && (
                         <SocialAuthButtons
                           providers={providers.providers}
+                          disabledProviders={providers.disabledProviders}
                           callbackURL={next}
                           errorCallbackURL={`/login?next=${encodeURIComponent(next)}&error=oauth`}
                         />
                       )}
                       {providers.emailPassword && (
                         <>
-                          {(providers.providers.google || providers.providers.discord) && (
+                          {hasSocialArea && (
                             <div className="auth-divider">
                               <span>or use email</span>
                             </div>

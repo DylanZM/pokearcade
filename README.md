@@ -70,6 +70,8 @@ The games work out of the box with no environment variables: without a database,
    - Google: `{BETTER_AUTH_URL}/api/auth/callback/google`
    - Discord: `{BETTER_AUTH_URL}/api/auth/callback/discord`
 
+> Discord sign-in is currently disabled on the site. Credentials can stay in the environment; to re-enable it, remove `'discord'` from `TEMPORARILY_DISABLED_SOCIAL_PROVIDERS` in `src/lib/server/auth.ts`.
+
 Restart the dev server after changing `.env`.
 
 #### How ranking works

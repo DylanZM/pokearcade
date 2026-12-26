@@ -29,6 +29,10 @@ export interface AuthProvidersResponse {
     google: boolean;
     discord: boolean;
   };
+  disabledProviders: {
+    google: boolean;
+    discord: boolean;
+  };
   emailPassword: boolean;
 }
 
@@ -117,11 +121,16 @@ export async function fetchAuthProviders(signal?: AbortSignal): Promise<AuthProv
     });
     const data = await readJson(response);
     const providers = (data.providers ?? {}) as Record<string, unknown>;
+    const disabledProviders = (data.disabledProviders ?? {}) as Record<string, unknown>;
     return {
       configured: data.configured === true,
       providers: {
         google: providers.google === true,
         discord: providers.discord === true,
+      },
+      disabledProviders: {
+        google: disabledProviders.google === true,
+        discord: disabledProviders.discord === true,
       },
       emailPassword: data.emailPassword === true,
     };
@@ -129,6 +138,7 @@ export async function fetchAuthProviders(signal?: AbortSignal): Promise<AuthProv
     return {
       configured: false,
       providers: { google: false, discord: false },
+      disabledProviders: { google: false, discord: false },
       emailPassword: false,
     };
   }
