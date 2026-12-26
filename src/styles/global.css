@@ -1815,6 +1815,21 @@
     border-top-color: transparent;
   }
 
+  .menu-band--action {
+    width: 100%;
+    padding: 0;
+    border-right: 0;
+    border-bottom: 0;
+    border-left: 0;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .menu-band--action:disabled {
+    cursor: wait;
+  }
+
   .menu-band:is(:hover, :focus-visible) {
     background-color: var(--menu-accent);
     color: var(--menu-accent-ink);

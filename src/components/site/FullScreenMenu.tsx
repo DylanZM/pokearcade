@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, MouseEvent } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowRightIcon,
   HouseIcon,
   SignInIcon,
+  SignOutIcon,
   SquaresFourIcon,
   TrophyIcon,
   UserCircleIcon,
@@ -56,10 +57,12 @@ interface FullScreenMenuProps {
 
 export default function FullScreenMenu({ onClose, closing = false }: FullScreenMenuProps) {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const { go } = usePageTransition();
   const { data: session } = authClient.useSession();
   const dialogRef = useRef<HTMLDivElement>(null);
   const [launchingTo, setLaunchingTo] = useState<string | null>(null);
+  const [signingOut, setSigningOut] = useState(false);
 
   const accountItem: MenuItem = session?.user
     ? {
@@ -79,15 +82,23 @@ export default function FullScreenMenu({ onClose, closing = false }: FullScreenM
         match: (path) => path === '/login',
       };
   const items = [...ITEMS, accountItem];
+  const signedIn = Boolean(session?.user);
+  const totalBands = items.length + (signedIn ? 1 : 0);
+
+  const handleSignOut = async () => {
+    if (signingOut) return;
+    setSigningOut(true);
+    onClose();
+    try {
+      await authClient.signOut();
+    } finally {
+      setSigningOut(false);
+      if (pathname === '/account') navigate('/');
+    }
+  };
 
   const handleNavigate = (event: MouseEvent<HTMLAnchorElement>, to: string) => {
-    if (
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey ||
-      event.button !== 0
-    ) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
       return;
     }
     event.preventDefault();
@@ -159,7 +170,7 @@ export default function FullScreenMenu({ onClose, closing = false }: FullScreenM
                     '--menu-accent': item.accent,
                     '--menu-accent-ink': item.accentInk,
                     '--menu-delay': `${index * 95 + 90}ms`,
-                    '--menu-out-delay': `${(items.length - 1 - index) * 45}ms`,
+                    '--menu-out-delay': `${(totalBands - 1 - index) * 45}ms`,
                   } as CSSProperties
                 }
               >
@@ -177,6 +188,34 @@ export default function FullScreenMenu({ onClose, closing = false }: FullScreenM
               </Link>
             );
           })}
+          {signedIn && (
+            <button
+              type="button"
+              onClick={() => void handleSignOut()}
+              disabled={signingOut}
+              aria-busy={signingOut || undefined}
+              className={`menu-band menu-band--action group ${signingOut ? 'is-launching' : ''}`}
+              style={
+                {
+                  '--menu-accent': '#ef4444',
+                  '--menu-accent-ink': '#fff8f0',
+                  '--menu-delay': `${items.length * 95 + 90}ms`,
+                  '--menu-out-delay': '0ms',
+                } as CSSProperties
+              }
+            >
+              <span className="menu-band__inner">
+                <span className="menu-band__num">0{items.length + 1}</span>
+                <span className="menu-band__icon" aria-hidden="true">
+                  <SignOutIcon size={30} weight="bold" />
+                </span>
+                <span className="menu-band__label">{signingOut ? 'Signing out…' : 'Sign out'}</span>
+                <span className="menu-band__arrow" aria-hidden="true">
+                  <ArrowRightIcon size={20} weight="bold" />
+                </span>
+              </span>
+            </button>
+          )}
         </nav>
       </div>
     </div>
