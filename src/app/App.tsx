@@ -3,7 +3,10 @@ import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-do
 import HomePage from './HomePage';
 import GamesPage from './GamesPage';
 import LeaderboardPage from './LeaderboardPage';
+import LoginPage from './LoginPage';
+import AccountPage from './AccountPage';
 import SiteHeader from '@/components/site/SiteHeader';
+import ScoreSyncBridge from '@/components/auth/ScoreSyncBridge';
 import { baseUrl, loadDexEntries, loadPokedex } from '@/lib/pokemon';
 import { gameMeta, type GameSlug } from './games';
 import { PageTransitionProvider } from './pageTransition';
@@ -149,11 +152,14 @@ export default function App() {
   return (
     <BrowserRouter basename={basename}>
       <ScrollManager />
+      <ScoreSyncBridge />
       <PageTransitionProvider>
         <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/games" element={<GamesPage />} />
         <Route path="/leaderboard" element={<LeaderboardPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/account" element={<AccountPage />} />
         <Route
           path="/games/higher-or-lower"
           element={

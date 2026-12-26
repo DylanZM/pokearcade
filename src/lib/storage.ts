@@ -11,8 +11,13 @@ export const STORAGE_KEYS = {
   pokeDiveDaily: `${PREFIX}:poke-dive:daily`,
 } as const;
 
-/** Fired on window after any local score is saved so open views can refresh. */
 export const RECORDS_EVENT = 'pokearcade:records-changed';
+
+export interface RecordSavedDetail {
+  key: string;
+  value: number;
+  newBest: boolean;
+}
 
 export const SCORE_HISTORY_LIMIT = 5;
 const HISTORY_SUFFIX = ':history';
@@ -79,10 +84,14 @@ function historyKey(key: string): string {
   return `${key}${HISTORY_SUFFIX}`;
 }
 
-function emitRecordsChanged() {
+function emitRecordsChanged(detail?: RecordSavedDetail) {
   if (typeof window === 'undefined') return;
   try {
-    window.dispatchEvent(new Event(RECORDS_EVENT));
+    window.dispatchEvent(
+      detail
+        ? new CustomEvent<RecordSavedDetail>(RECORDS_EVENT, { detail })
+        : new Event(RECORDS_EVENT),
+    );
   } catch {
     // Custom event dispatch is best-effort only.
   }
@@ -117,7 +126,7 @@ export function saveBest(key: string, value: number, options: SaveBestOptions = 
   if (candidate > best) {
     newBest = writeRaw(key, String(candidate));
   }
-  emitRecordsChanged();
+  emitRecordsChanged({ key, value: candidate, newBest });
   return newBest;
 }
 

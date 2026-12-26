@@ -36,7 +36,7 @@ const HOME_FAQ = [
   {
     question: 'Do I need an account?',
     answer:
-      'No sign-up, no email, no server. Your personal bests and top-five runs are saved in this browser only.',
+      'No — sign-up is optional. Every game works as a guest, and your personal bests and top-five runs stay in this browser. Sign in with Google or Discord only if you want to post best runs to the global leaderboard and sync them across devices.',
     theme: 'wit',
   },
   {
@@ -62,7 +62,7 @@ const HOME_STEPS = [
   },
   {
     title: 'Set your record',
-    copy: 'Finish a run and your best score lands on the local leaderboard straight away.',
+    copy: 'Finish a run and your best score lands in this browser straight away. Sign in to post it to the global leaderboard.',
     theme: 'imp',
     icon: TrophyIcon,
   },
@@ -137,7 +137,8 @@ export default function HomePage() {
               </p>
               <p className="home-copy home-copy--small">
                 No sign-up, no downloads and no waiting room. Pick a game and play — every
-                personal best stays in this browser.
+                personal best stays in this browser, and you can sign in later to join the global
+                leaderboard.
               </p>
 
               <div className="home-actions">
@@ -316,19 +317,19 @@ export default function HomePage() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="home-band__eyebrow pixel-label">
-                      Local classification
+                      Global leaderboard
                     </span>
                     <span className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
                       <span className="cabinet-row__title">Leaderboard</span>
                       <span className="cabinet-row__meta pixel-label">
                         {played === null || runsOnBoard === null
-                          ? 'Saved in this browser'
-                          : `${played}/${GAMES.length} played · ${runsOnBoard} runs`}
+                          ? 'Local + global ranks'
+                          : `${played}/${GAMES.length} played · ${runsOnBoard} local runs`}
                       </span>
                     </span>
                     <span className="cabinet-row__desc home-band__desc">
-                      Every personal best and top-five run lives in one table — stored in this
-                      browser and updated the moment a run ends.
+                      Switch between all seven cabinets to see the best registered runs. Sign in
+                      to post your own bests and sync the records saved in this browser.
                     </span>
                   </span>
                   <span className="cabinet-row__arrow" aria-hidden="true">
@@ -360,8 +361,8 @@ export default function HomePage() {
                     </h2>
                     <p className="cabinet-row__desc home-band__desc">
                       {played === 0
-                        ? 'Play one round and your first stamp lands here. Every record stays in this browser.'
-                        : `You have ${runsOnBoard ?? 0} runs on the board. Next up: ${nextUp.title}.`}
+                        ? 'Play one round and your first stamp lands here. Every record stays in this browser until you choose to sync it.'
+                        : `You have ${runsOnBoard ?? 0} local runs on the board. Next up: ${nextUp.title}.`}
                     </p>
                     <div className="home-card__actions">
                       <Link

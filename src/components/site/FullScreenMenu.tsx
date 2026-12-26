@@ -4,11 +4,14 @@ import { Link, useLocation } from 'react-router-dom';
 import {
   ArrowRightIcon,
   HouseIcon,
+  SignInIcon,
   SquaresFourIcon,
   TrophyIcon,
+  UserCircleIcon,
 } from '@phosphor-icons/react';
 import type { Icon } from '@phosphor-icons/react';
 import { usePageTransition } from '@/app/pageTransition';
+import { authClient } from '@/lib/auth-client';
 
 interface MenuItem {
   label: string;
@@ -54,8 +57,28 @@ interface FullScreenMenuProps {
 export default function FullScreenMenu({ onClose, closing = false }: FullScreenMenuProps) {
   const { pathname } = useLocation();
   const { go } = usePageTransition();
+  const { data: session } = authClient.useSession();
   const dialogRef = useRef<HTMLDivElement>(null);
   const [launchingTo, setLaunchingTo] = useState<string | null>(null);
+
+  const accountItem: MenuItem = session?.user
+    ? {
+        label: 'Account',
+        to: '/account',
+        icon: UserCircleIcon,
+        accent: '#34d399',
+        accentInk: '#05271c',
+        match: (path) => path === '/account',
+      }
+    : {
+        label: 'Sign in',
+        to: '/login',
+        icon: SignInIcon,
+        accent: '#f5c542',
+        accentInk: '#221900',
+        match: (path) => path === '/login',
+      };
+  const items = [...ITEMS, accountItem];
 
   const handleNavigate = (event: MouseEvent<HTMLAnchorElement>, to: string) => {
     if (
@@ -120,7 +143,7 @@ export default function FullScreenMenu({ onClose, closing = false }: FullScreenM
     >
       <div className="menu-board">
         <nav aria-label="Main" className="menu-stack">
-          {ITEMS.map((item, index) => {
+          {items.map((item, index) => {
             const ItemIcon = item.icon;
             const isActive = item.match(pathname);
             return (
@@ -136,7 +159,7 @@ export default function FullScreenMenu({ onClose, closing = false }: FullScreenM
                     '--menu-accent': item.accent,
                     '--menu-accent-ink': item.accentInk,
                     '--menu-delay': `${index * 95 + 90}ms`,
-                    '--menu-out-delay': `${(ITEMS.length - 1 - index) * 45}ms`,
+                    '--menu-out-delay': `${(items.length - 1 - index) * 45}ms`,
                   } as CSSProperties
                 }
               >

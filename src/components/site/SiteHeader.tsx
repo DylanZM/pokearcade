@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { GithubLogoIcon } from '@phosphor-icons/react';
+import { GithubLogoIcon, SignInIcon } from '@phosphor-icons/react';
 import FullScreenMenu from './FullScreenMenu';
 import ThemeToggle from './ThemeToggle';
 import Tooltip from '@/components/ui/Tooltip';
 import { baseUrl } from '@/lib/pokemon';
+import { authClient } from '@/lib/auth-client';
 import { useLaunchNavigation } from '@/app/useLaunchNavigation';
 
 const GITHUB_URL = 'https://github.com/DylanZM/pokearcade';
@@ -14,6 +15,8 @@ type MenuState = 'open' | 'closing' | 'closed';
 export default function SiteHeader() {
   const base = baseUrl();
   const { launch } = useLaunchNavigation();
+  const { data: session } = authClient.useSession();
+  const user = session?.user;
   const [menuState, setMenuState] = useState<MenuState>('closed');
 
   const menuOpen = menuState === 'open';
@@ -36,7 +39,7 @@ export default function SiteHeader() {
         id="top"
         className={`site-bar sticky top-0 ${menuMounted ? 'site-bar--menu-open' : ''}`}
       >
-        <div className="mx-auto flex h-[68px] max-w-[1280px] items-center gap-5 px-3 sm:gap-8 sm:px-5">
+        <div className="mx-auto flex h-[68px] max-w-[1280px] items-center gap-2 px-3 sm:gap-8 sm:px-5">
           <Link
             to="/"
             onClick={(event) => {
@@ -58,15 +61,40 @@ export default function SiteHeader() {
             </span>
           </Link>
 
-          <div className="ml-auto flex items-center gap-2 sm:gap-3">
+          <div className="ml-auto flex items-center gap-1.5 sm:gap-3">
             <ThemeToggle />
+            {user ? (
+              <Link
+                to="/account"
+                aria-label={`Account settings for ${user.name}`}
+                className="header-account"
+              >
+                <span className="header-account__avatar" aria-hidden="true">
+                  {user.image ? (
+                    <img src={user.image} alt="" referrerPolicy="no-referrer" />
+                  ) : (
+                    Array.from(user.name.trim())[0]?.toUpperCase() ?? '?'
+                  )}
+                </span>
+                <span className="header-account__label hidden md:inline">{user.name}</span>
+              </Link>
+            ) : (
+              <Link
+                to="/login"
+                aria-label="Sign in"
+                className="btn btn-sm header-signin"
+              >
+                <SignInIcon size={17} weight="bold" aria-hidden="true" />
+                <span className="hidden sm:inline">Sign in</span>
+              </Link>
+            )}
             <Tooltip content="GitHub" side="bottom" align="end">
               <a
                 href={GITHUB_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="GitHub"
-                className="inline-flex size-11 items-center justify-center rounded-[0.85rem] border-2 border-line bg-surface text-ink shadow-hard-sm transition-[transform,box-shadow,background-color] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-surface-2 hover:shadow-hard active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+                className="hidden size-11 items-center justify-center rounded-[0.85rem] border-2 border-line bg-surface text-ink shadow-hard-sm transition-[transform,box-shadow,background-color] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-surface-2 hover:shadow-hard active:translate-x-0.5 active:translate-y-0.5 active:shadow-none sm:inline-flex"
               >
                 <GithubLogoIcon size={20} weight="bold" aria-hidden="true" />
               </a>
