@@ -3,14 +3,16 @@ import { Link } from 'react-router-dom';
 import {
   AnchorIcon,
   ArrowElbowDownLeftIcon,
+  ArrowLeftIcon,
   ArrowRightIcon,
+  CheckIcon,
+  CopyIcon,
   FlagIcon,
   LockSimpleIcon,
   PlayIcon,
   TimerIcon,
   TrophyIcon,
   WavesIcon,
-  XCircleIcon,
   XIcon,
 } from '@phosphor-icons/react';
 import AnimatedScore from '@/components/games/AnimatedScore';
@@ -100,8 +102,10 @@ export default function PokeDive() {
   const [runKey, setRunKey] = useState(0);
   const [now, setNow] = useState(() => new Date());
   const [dailyRecord, setDailyRecord] = useState<DailyDiveRecord | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const timeoutRef = useRef<number | null>(null);
+  const copiedTimerRef = useRef<number | null>(null);
   const resolvedRef = useRef(false);
   const depthRef = useRef(0);
   const historyRef = useRef<DiveHistoryEntry[]>([]);
@@ -115,6 +119,13 @@ export default function PokeDive() {
   }, []);
 
   useEffect(() => clearTimer, [clearTimer]);
+
+  useEffect(
+    () => () => {
+      if (copiedTimerRef.current !== null) window.clearTimeout(copiedTimerRef.current);
+    },
+    [],
+  );
 
   // One local-calendar tick per second keeps the countdown accurate and
   // unlocks a fresh dive right after local midnight.
@@ -380,8 +391,39 @@ export default function PokeDive() {
     );
   };
 
+  const handleCopyResult = () => {
+    if (!result) return;
+    const text = [
+      `Poké Dive — ${formatMetres(result.depth)} (${diveZone(result.depth)})`,
+      ...result.history.map(
+        (entry, index) =>
+          `${index + 1}. Name ${entry.prompt.label}: ${entry.answerName ?? 'No answer'}${
+            entry.answerName ? ` (+${entry.gained} m)` : ''
+          }`,
+      ),
+    ].join('\n');
+    const markCopied = () => {
+      setCopied(true);
+      if (copiedTimerRef.current !== null) window.clearTimeout(copiedTimerRef.current);
+      copiedTimerRef.current = window.setTimeout(() => {
+        copiedTimerRef.current = null;
+        setCopied(false);
+      }, 2000);
+    };
+    const clipboard = navigator.clipboard;
+    if (!clipboard) return;
+    clipboard.writeText(text).then(markCopied).catch(() => {});
+  };
+
   const currentPrompt = prompts[promptIndex];
   const zone = diveZone(depth);
+  const spotlightEntry = result
+    ? result.history.reduce<DiveHistoryEntry | null>((bestEntry, entry) => {
+        if (!entry.answerName || entry.spriteId == null) return bestEntry;
+        if (!bestEntry) return entry;
+        return entry.gained > bestEntry.gained ? entry : bestEntry;
+      }, null)
+    : null;
   const progress = Math.max(0, Math.min(100, (depth / DIVE_CONFIG.maxDepth) * 100));
 
   return (
@@ -776,144 +818,175 @@ export default function PokeDive() {
 
       {state.status === 'ready' && phase === 'gameover' && result && (
         <div className="animate-fade-up">
-          <div className="px-5 py-8 text-center sm:px-8 sm:py-10">
-            <h2
-              ref={resultHeadingRef}
-              tabIndex={-1}
-              className="font-display text-4xl font-extrabold leading-none tracking-tight text-ink outline-none sm:text-5xl"
-            >
-              {result.depth > 0 ? `You reached ${formatMetres(result.depth)}!` : 'Back to the surface.'}
-            </h2>
-            <p className="mx-auto mt-3 max-w-md text-[15px] text-ink-soft">
-              {mode === 'practice'
-                ? 'Practice runs do not use your daily dive or change your best depth.'
-                : result.newRecord
-                  ? 'That’s a new personal best. The trench remembers your name.'
-                  : `${zone}. A new dive unlocks at local midnight.`}
-            </p>
+          <div className="mx-auto max-w-[560px]">
+            <div className="rounded-[1.75rem] border-2 border-line bg-surface p-5 shadow-hard sm:p-7">
+              <div className="text-center">
+                <span className="inline-flex items-center rounded-lg bg-night px-3 py-1.5 font-pixel text-[11px] font-bold uppercase leading-none tracking-[0.1em] text-cream">
+                  {mode === 'practice' ? 'Practice dive' : 'Daily dive'}
+                </span>
+                <h2
+                  ref={resultHeadingRef}
+                  tabIndex={-1}
+                  className="mt-4 flex items-end justify-center gap-1.5 font-pixel text-5xl font-bold leading-none tracking-tight text-ink outline-none sm:text-6xl"
+                >
+                  {formatMetres(result.depth).replace(/ m$/, '')}
+                  <span className="font-display text-2xl font-extrabold text-ink-soft">m</span>
+                </h2>
+                <p className="sr-only">
+                  {result.depth > 0 ? `You reached ${formatMetres(result.depth)}.` : 'Back to the surface.'}
+                </p>
+                <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                  <span className="inline-flex items-center rounded-lg border-2 border-line bg-sun px-3 py-1 font-pixel text-[11px] font-bold uppercase tracking-[0.08em] text-sun-ink shadow-hard-sm">
+                    {diveZone(result.depth)}
+                  </span>
+                  <span className="chip border-line bg-canvas text-ink-soft">
+                    Best · {formatMetres(result.best)}
+                  </span>
+                  {result.newRecord && (
+                    <span className="chip border-success bg-success-soft text-success">
+                      <TrophyIcon size={13} weight="bold" aria-hidden="true" />
+                      New best!
+                    </span>
+                  )}
+                </div>
 
-            <div className="mt-6 flex flex-wrap justify-center gap-3">
-              <div className="min-w-[9.5rem] rounded-2xl border-2 border-line bg-canvas px-6 py-4">
-                <span className="pixel-label text-ink-faint">This dive</span>
-                <span className="mt-1 block font-pixel text-4xl font-bold leading-none text-ink">
-                  {formatMetres(result.depth)}
-                </span>
-              </div>
-              <div className="min-w-[9.5rem] rounded-2xl border-2 border-line bg-sun px-6 py-4 text-sun-ink">
-                <span className="pixel-label">Best depth</span>
-                <span className="mt-1 block font-pixel text-4xl font-bold leading-none">
-                  {formatMetres(result.best)}
-                </span>
-              </div>
-            </div>
+                {spotlightEntry?.spriteId != null && spotlightEntry.answerName && (
+                  <div className="mt-5 flex justify-center">
+                    <div className="flex size-24 items-center justify-center rounded-full border-2 border-line bg-sun shadow-hard-sm">
+                      <Sprite
+                        id={spotlightEntry.spriteId}
+                        alt={spotlightEntry.answerName}
+                        eager
+                        className="h-28 w-28"
+                        imgClassName="animate-pop drop-shadow-[0_8px_0_rgba(17,24,39,0.16)]"
+                      />
+                    </div>
+                  </div>
+                )}
 
-            {result.newRecord && (
-              <p className="mt-4 inline-flex">
-                <span className="chip border-success bg-success-soft text-success">
-                  <TrophyIcon size={14} weight="bold" aria-hidden="true" />
-                  New best!
-                </span>
-              </p>
-            )}
-
-            <div className="mx-auto mt-6 max-w-2xl text-left">
-              <div className="flex items-center justify-between gap-2">
-                <span className="pixel-label text-ink-faint">Your dive</span>
-                <span className="pixel-label text-ink-faint">
-                  {result.history.filter((entry) => entry.answerName).length}/{result.history.length}{' '}
-                  answered
-                </span>
-              </div>
-              <ol className="mt-2 divide-y-2 divide-dashed divide-line-soft border-y-2 border-dashed border-line-soft">
-                {result.history.map((entry, index) => {
-                  const typed = entry.typedName ?? entry.answerName;
-                  return (
+                <ol className="mt-5 flex items-center gap-1.5" aria-label="Prompt results">
+                  {result.history.map((entry, index) => (
                     <li
                       key={entry.prompt.id}
-                      className="flex items-center gap-3.5 py-3"
-                    >
-                      <div className="flex size-14 shrink-0 items-center justify-center">
-                        {entry.spriteId != null && entry.answerName ? (
-                          <Sprite
-                            id={entry.spriteId}
-                            alt={entry.answerName}
-                            className="h-14 w-14"
-                            imgClassName="drop-shadow-[0_4px_0_rgba(17,24,39,0.12)]"
-                          />
-                        ) : (
-                          <span className="flex size-9 items-center justify-center rounded-full border-2 border-dashed border-line-soft text-ink-faint">
-                            <XCircleIcon size={16} weight="bold" aria-hidden="true" />
-                          </span>
-                        )}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="pixel-label text-ink-faint">
-                          {index + 1}. {entry.prompt.label}
-                        </p>
-                        <p
-                          className={`mt-1 font-display text-lg font-extrabold leading-tight ${
-                            entry.answerName ? 'text-ink' : 'text-ink-faint'
-                          }`}
-                        >
-                          {typed ?? 'No answer'}
-                        </p>
-                        {entry.answerName && entry.typedName && (
-                          <p className="mt-0.5 text-xs font-semibold text-ink-faint">
-                            Counted as “{entry.answerName}”
-                          </p>
-                        )}
-                      </div>
-                      <span
-                        className={`shrink-0 ${
-                          entry.answerName
-                            ? 'font-pixel text-sm font-bold text-ink'
-                            : 'text-xs font-bold uppercase tracking-wide text-ink-faint'
+                      aria-label={`Prompt ${index + 1}: ${
+                        entry.answerName ? 'answered' : 'missed'
+                      }`}
+                      className={`h-4 flex-1 rounded-md border-2 border-line shadow-[2px_2px_0_0_rgba(17,24,39,0.4)] ${
+                        entry.answerName ? 'bg-sun' : 'bg-danger'
+                      }`}
+                    />
+                  ))}
+                </ol>
+              </div>
+
+              <div className="mt-5 border-t-2 border-line" />
+
+              <ol className="divide-y-2 divide-dashed divide-line-soft">
+                {result.history.map((entry, index) => (
+                  <li key={entry.prompt.id} className="flex items-center gap-3 py-3">
+                    <div className="flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-line bg-canvas">
+                      {entry.spriteId != null && entry.answerName ? (
+                        <Sprite
+                          id={entry.spriteId}
+                          alt={entry.answerName}
+                          className="h-10 w-10"
+                          imgClassName="drop-shadow-[0_3px_0_rgba(17,24,39,0.12)]"
+                        />
+                      ) : (
+                        <XIcon size={16} weight="bold" className="text-ink-faint" aria-hidden="true" />
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="pixel-label text-ink-faint">
+                        {index + 1}. Name {entry.prompt.label}
+                      </p>
+                      <p
+                        className={`mt-1 font-display text-lg font-extrabold leading-tight ${
+                          entry.answerName ? 'text-ink' : 'text-ink-faint'
                         }`}
                       >
-                        {entry.answerName ? `+${formatMetres(entry.gained)}` : 'Missed'}
+                        {entry.typedName ?? entry.answerName ?? 'No answer'}
+                      </p>
+                      {entry.answerName && entry.typedName && (
+                        <p className="mt-0.5 text-xs font-semibold text-ink-faint">
+                          Counted as “{entry.answerName}”
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex shrink-0 flex-col items-end gap-1">
+                      <span
+                        className={`font-pixel text-sm font-bold ${
+                          entry.answerName ? 'text-ink' : 'text-ink-faint'
+                        }`}
+                      >
+                        {entry.answerName ? `+${formatMetres(entry.gained)}` : '+0'}
                       </span>
-                    </li>
-                  );
-                })}
+                      <span
+                        className={`rounded-md border-2 px-1.5 py-0.5 font-pixel text-[9px] font-bold uppercase leading-none tracking-[0.08em] ${
+                          entry.tier
+                            ? 'border-line bg-surface-2 text-ink'
+                            : 'border-line-soft bg-canvas text-ink-faint'
+                        }`}
+                      >
+                        {entry.tier ?? 'Not a catch'}
+                      </span>
+                    </div>
+                  </li>
+                ))}
               </ol>
-            </div>
 
-            {mode === 'daily' && (
-              <p className="mt-5 inline-flex flex-wrap items-center justify-center gap-2 text-sm font-semibold text-ink-soft">
-                <LockSimpleIcon size={15} weight="bold" aria-hidden="true" />
-                Next dive unlocks in{' '}
-                <span className="chip border-line bg-surface text-ink">
-                  <strong className="font-pixel text-sm leading-none">{nextDiveIn}</strong>
-                </span>
-              </p>
-            )}
+              {mode === 'daily' && (
+                <p className="mt-4 flex flex-wrap items-center justify-center gap-2 text-sm font-semibold text-ink-soft">
+                  <LockSimpleIcon size={15} weight="bold" aria-hidden="true" />
+                  Next dive unlocks in{' '}
+                  <span className="chip border-line bg-surface text-ink">
+                    <strong className="font-pixel text-sm leading-none">{nextDiveIn}</strong>
+                  </span>
+                </p>
+              )}
 
-            <div className="mt-7 flex flex-col-reverse justify-center gap-3 sm:flex-row">
-              {mode === 'practice' ? (
-                <>
-                  <Link to="/games" className="btn bg-surface">
-                    Back to games
-                  </Link>
+              <div className="mt-5 grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  className="btn justify-center py-3"
+                  onClick={handleCopyResult}
+                >
+                  {copied ? (
+                    <CheckIcon size={16} weight="bold" aria-hidden="true" />
+                  ) : (
+                    <CopyIcon size={16} weight="bold" aria-hidden="true" />
+                  )}
+                  {copied ? 'Copied!' : 'Copy result'}
+                </button>
+                {mode === 'practice' ? (
                   <button
                     type="button"
-                    className="btn btn-primary"
+                    className="btn btn-sun justify-center py-3"
                     onClick={() => startDive('practice')}
                   >
-                    <PlayIcon size={17} weight="fill" aria-hidden="true" />
+                    <PlayIcon size={16} weight="fill" aria-hidden="true" />
                     Practice again
                   </button>
-                </>
-              ) : (
-                <>
-                  <Link to="/games" className="btn btn-primary">
-                    Back to games
-                    <ArrowRightIcon size={17} weight="bold" aria-hidden="true" />
-                  </Link>
-                  <button type="button" className="btn bg-surface" onClick={handleQuit}>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn btn-sun justify-center py-3"
+                    onClick={handleQuit}
+                  >
                     Back to start
                   </button>
-                </>
-              )}
+                )}
+              </div>
+            </div>
+
+            <div className="mt-5 flex justify-center">
+              <Link
+                to="/games"
+                className="inline-flex items-center gap-1.5 font-pixel text-[11px] font-bold uppercase tracking-[0.12em] text-ink-soft transition-colors hover:text-ink"
+              >
+                <ArrowLeftIcon size={13} weight="bold" aria-hidden="true" />
+                Back to surface
+              </Link>
             </div>
           </div>
         </div>
